@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="$PROJECT_DIR$" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/apex/log" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/davecgh/go-spew" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/dgrijalva/jwt-go" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/go-kit/kit" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/go-logfmt/logfmt" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/go-stack/stack" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/labstack/echo" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/labstack/gommon" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/mattn/go-colorable" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/mattn/go-isatty" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/pkg/errors" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/pmezard/go-difflib" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/rs/zerolog" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/sirupsen/logrus" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/stretchr/testify" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/github.com/valyala/fasttemplate" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/go.mongodb.org/mongo-driver" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/go.uber.org/atomic" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/go.uber.org/multierr" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/go.uber.org/zap" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/golang.org/x/crypto" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/golang.org/x/net" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/golang.org/x/sys" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/golang.org/x/text" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/golang.org/x/time" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/google.golang.org/grpc" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/gopkg.in/inconshreveable/log15.v2" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/gopkg.in/yaml.v2" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/source/src/gopkg.in/yaml.v3" vcs="Git" />
+  </component>
+</project>
