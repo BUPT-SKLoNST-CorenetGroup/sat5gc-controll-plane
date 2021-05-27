@@ -88,8 +88,6 @@ import (
 
 func PostPDUSession(c echo.Context) error{
 	var sessionData models.PduSessionCreateData
-	//entity := "{\"mnc\":\"ramzes666\", \"mcc\":\"kiko\"}"
-
 
 	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
@@ -109,6 +107,6 @@ func PostPDUSession(c echo.Context) error{
 	print(sessionData.Supi + strconv.Itoa(int(sessionData.PduSessionId)))
 	logs.GetCommonLogger().Infow("From AMF" + string(result))
 
-	return c.String(http.StatusOK, "Fuck U")
+	return c.String(http.StatusOK, "??")
 }
 
