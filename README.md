@@ -1,4 +1,4 @@
-## 开发文档
+﻿## 开发文档
 
 ### 1. 目录结构
 
@@ -15,34 +15,32 @@
 ​	目录树如下：
 
 ```
---SKL6G
-  |
-  |--bin
-  |--pkg
-  |--src
-  	  |
-      |--github.com  		// github go项目的源码，减少网络依赖
-      |--go.uber.com 		// zap源码
-      |--go.mongodb.org		// mongodb-go源码
-      |--golang.org			// golang官方源码
-      |--google.golang.org	// google第三方库
-      |--gopkg.in
-      |--skl6g				// 项目源代码根目录
-          |
-          |--config			// 配置目录
-          |--logs			// log目录，暂时还有些问题
-          |--utils			// 其他工具组件目录，包含协议栈目录
-          |--nf_services	// 服务化接口目录
-             |
-             |--amf 		// 以amf为例
-                |
-                |--models	// 经由OpenAPI生成的所有AMF微服务的models
-                |--Namf_communication	// 微服务目录
-          			|
-          			|--auth				// TLS所用pem
-          			|--logger			// 该服务初始化的logger
-          			|--services			// 经由OpenAPI生成的所有AMF微服务的api
-          			|--namf_communication.go	// 微服务运行的入口，包含main函数
+ROOT PATH OF THE PROJECT, BOTH ON WINDOWS AND LINUX (using Goland) !
+.
+├── bin
+├── pkg
+│   └── windows_amd64
+└── src							
+    ├── github.com					// github go项目的源码，减少网络依赖
+    ├── golang.org					// mongodb-go源码
+    ├── go.mongodb.org					// golang官方源码
+    ├── google.golang.org				// google第三方库
+    ├── gopkg.in						
+    └── skl6g						// 项目目录
+        ├── config					// 配置目录
+        │   ├── cfgfile
+        │   └── cfginstance
+        ├── logs					// log目录,bad for ehco.log so far
+        └── nf_services				// 服务化接口目录
+            ├── amf
+            │   └── namf_communication
+            │       └── auth
+            └── smf
+                ├── models			// OpenAPI生成的所有SMF微服务的models
+                └── nsmf_pdusession		// 微服务目录
+                    ├── auth			// TLS所用pem
+                    ├── logger		// 该服务初始化的logger
+                    └── services		// OpenAPI生成的所有AMF微服务的api
 ```
 
 
