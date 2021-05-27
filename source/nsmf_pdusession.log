@@ -1,4 +1,0 @@
-{"level_name":"\u001b[34mINFO\u001b[0m","ts":"2021-05-24 18:46:38","caller_line":"[smf][nsmf_pdusession][api_pdu_sessions_collection_service.go:110]","msg":"From AMF{\"supi\":\"ramzes\", \"pduSessionId\":666}"}
-{"level_name":"\u001b[34mINFO\u001b[0m","ts":"2021-05-24 18:58:48","caller_line":"[smf][nsmf_pdusession][api_pdu_sessions_collection_service.go:110]","msg":"From AMF{\"supi\":\"ramzes\", \"pduSessionId\":666}"}
-{"level_name":"\u001b[34mINFO\u001b[0m","ts":"2021-05-24 19:00:49","caller_line":"[smf][nsmf_pdusession][api_pdu_sessions_collection_service.go:110]","msg":"From AMF{\"supi\":\"ramzes\", \"pduSessionId\":666}"}
-{"level_name":"\u001b[34mINFO\u001b[0m","ts":"2021-05-24 20:28:43","caller_line":"[smf][nsmf_pdusession][api_pdu_sessions_collection_service.go:110]","msg":"From AMF{\"supi\":\"ramzes\", \"pduSessionId\":666}"}
