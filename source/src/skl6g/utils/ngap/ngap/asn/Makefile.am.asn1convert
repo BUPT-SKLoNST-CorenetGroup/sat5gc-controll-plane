@@ -1,0 +1,14 @@
+include ngap/Makefile.am.libasncodec
+
+bin_PROGRAMS += asn1convert
+asn1convert_CFLAGS = $(ASN_MODULE_CFLAGS) -DASN_DISABLE_OER_SUPPORT -DASN_PDU_COLLECTION 
+asn1convert_CPPFLAGS = -I$(top_srcdir)/ngap/
+asn1convert_LDADD = libasncodec.la
+asn1convert_SOURCES = \
+	ngap/converter-example.c\
+	ngap/pdu_collection.c
+regen: regenerate-from-asn1-source
+
+regenerate-from-asn1-source:
+	asn1c -fcompound-names -pdu=all -findirect-choice -fno-include-deps -no-gen-OER -D ngap NGAP-CommonDataTypes.asn NGAP-Constants.asn NGAP-Containers.asn NGAP-IEs.asn NGAP-PDU-Contents.asn NGAP-PDU-Descriptions.asn
+

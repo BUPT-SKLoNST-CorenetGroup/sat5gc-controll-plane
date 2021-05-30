@@ -1,0 +1,148 @@
+#pragma once
+#include <string.h>
+#include <asn_application.h>
+#include <NGAP-PDU.h>
+#include <ProcedureCode.h>
+#include <InitiatingMessage.h>
+#include <SuccessfulOutcome.h>
+#include <UnsuccessfulOutcome.h>
+#include <ProtocolIE-Field.h>
+#include <ProtocolIE-ID.h>
+#include <NGSetupResponse.h>
+#include <PLMNSupportItem.h>
+#include <OCTET_STRING.h>
+#include <ServedGUAMIItem.h>
+#include <asn_SET_OF.h>
+
+enum NGAPMessageType {
+	//似乎不全？！
+	AMFConfigurationUpdate = 0,
+	HandoverCancel,
+	HandoverRequired,
+	HandoverRequest,
+	InitialContextSetupRequest,
+	NGReset,
+	NGSetupRequest,
+	PathSwitchRequest,
+	PDUSessionResourceModifyRequest,
+	PDUSessionResourceModifyIndication,
+	PDUSessionResourceReleaseCommand,
+	PDUSessionResourceSetupRequest,
+	PWSCancelRequest,
+	RANConfigurationUpdate,
+	UEContextModificationRequest,
+	UEContextReleaseCommand,
+	UEContextResumeRequest,
+	UEContextSuspendRequest,
+	UERadioCapabilityCheckRequest,
+	UERadioCapabilityIDMappingRequest,
+	WriteReplaceWarningRequest,
+	AMFCPRelocationIndication,
+	AMFStatusIndication,
+	ConnectionEstablishmentIndication,
+	DeactivateTrace,
+	DownlinkNASTransport,
+	DownlinkNonUEAssociatedNRPPaTransport,
+	DownlinkRANConfigurationTransfer,
+	DownlinkRANEarlyStatusTransfer,
+	DownlinkRANStatusTransfer,
+	DownlinkRIMInformationTransfer,
+	DownlinkUEAssociatedNRPPaTransport,
+	ErrorIndication,
+	HandoverNotify,
+	HandoverSuccess,
+	InitialUEMessage,
+	LocationReport,
+	LocationReportingControl,
+	LocationReportingFailureIndication,
+	NASNonDeliveryIndication,
+	OverloadStart,
+	OverloadStop,
+	Paging,
+	PDUSessionResourceNotify,
+	PrivateMessage,
+	PWSFailureIndication,
+	PWSRestartIndication,
+	RANCPRelocationIndication,
+	RerouteNASRequest,
+	RetrieveUEInformation,
+	RRCInactiveTransitionReport,
+	SecondaryRATDataUsageReport,
+	TraceFailureIndication,
+	TraceStart,
+	UEContextReleaseRequest,
+	UEInformationTransfer,
+	UERadioCapabilityInfoIndication,
+	UETNLABindingReleaseRequest,
+	UplinkNASTransport,
+	UplinkNonUEAssociatedNRPPaTransport,
+	UplinkRANConfigurationTransfer,
+	UplinkRANEarlyStatusTransfer,
+	UplinkRANStatusTransfer,
+	UplinkRIMInformationTransfer,
+	UplinkUEAssociatedNRPPaTransport,
+
+	AMFConfigurationUpdateAcknowledge,
+	HandoverCancelAcknowledge,
+	HandoverCommand,
+	HandoverRequestAcknowledge,
+	InitialContextSetupResponse,
+	NGResetAcknowledge,
+	NGSetupResponse,
+	PathSwitchRequestAcknowledge,
+	PDUSessionResourceModifyResponse,
+	PDUSessionResourceModifyConfirm,
+	PDUSessionResourceReleaseResponse,
+	PDUSessionResourceSetupResponse,
+	PWSCancelResponse,
+	RANConfigurationUpdateAcknowledge,
+	UEContextModificationResponse,
+	UEContextReleaseComplete,
+	UEContextResumeResponse,
+	UEContextSuspendResponse,
+	UERadioCapabilityCheckResponse,
+	UERadioCapabilityIDMappingResponse,
+	WriteReplaceWarningResponse,
+
+	AMFConfigurationUpdateFailure,
+	HandoverPreparationFailure,
+	HandoverFailure,
+	InitialContextSetupFailure,
+	NGSetupFailure,
+	PathSwitchRequestFailure,
+	RANConfigurationUpdateFailure,
+	UEContextModificationFailure,
+	UEContextResumeFailure,
+	UEContextSuspendFailure
+}MessageType;
+
+
+//功能：根据messageType获取procedurePresent的值
+//返回值：procedurePresent值
+//参数：ngap pdu type，messagetype
+int getProcedurePresent(int NgapPduType, enum NGAPMessageType msgType);
+
+//功能：生成对应的NGSetupResponse
+//返回值：指向NGAP_PDU_t的指针
+//参数:len一定要填写
+NGAP_PDU_t* newNGSetupResponse(GUAMI_t guami[], int guamiLen, const char* AMFName, RelativeAMFCapacity_t relativeAMFCapacity, PLMNSupportItem_t PLMNSupport[], int PLMNSupportLen);
+
+//功能：根据msgType向对应的pduValue中加入ie,默认ie顺序正确
+//返回值：无
+//参数：pduValue，ie ,messagetype
+void addProtocolIE(void* pduValue, void* IE, enum NGAPMessageType msgType);
+
+//功能：根据messageType获取ProcedureCriticality的值
+//返回值：ProcedureCriticality的值
+//参数：ngap pdu type，messagetype
+Criticality_t getProcedureCriticality(int NgapPduType, enum NGAPMessageType msgType);
+
+//功能：根据messageType新建一个NGAP
+//返回值：指向initatingMessage/succsessfuloutcome/unsuccessfuloutcome 的指针
+//参数：ngap pdu type， procedureCode，messageType，指向ngap pdu中对应value的指针（未分配内存）
+void* newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enum NGAPMessageType msgType, void* pduValue);
+
+//功能：根据ngap pdu type，procedure code, messageType, IEs新建一个NGAP PDU, 默认IEs符合ASN definition order
+//返回值：指向NGAP PDU的指针
+//参数：ngap pdu type， procedureCode，messageType，IE的指针数组，IEs数组长度
+NGAP_PDU_t* newNgapMsgPDU(int NgapPduType, ProcedureCode_t procedureCode, enum NGAPMessageType msgType, void* IEs[], int length);
