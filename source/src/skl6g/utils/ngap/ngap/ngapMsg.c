@@ -1,10 +1,10 @@
 #include"ngapMsg.h"
 
 NGAP_PDU_t* newNgapMsgPDU(int NgapPduType, ProcedureCode_t procedureCode, enum NGAPMessageType msgType, void* IEs[], int length) {
-	//1. ¸ù¾İProcedureCodeÍÆ²â³öNGAP-PDU¡ªtype£¨3Ñ¡1£©¡£ÕâÑù²»ĞĞ£¬»¹ÊÇÒª×Ô¼ºĞ´Ò»¸ömessageType²ÅĞĞ
-	//1.5 ¸ù¾İmessageTYPE·´Ïò»ñÈ¡NgapPduTypeºÍprocedureCode
-	//2. ¸ù¾İProcedureCode£¬NGAP - PDU¡ªtype´´½¨¶ÔÓ¦µÄprocedureµÄ½á¹¹Ìå²¢·µ»ØÖ¸Õë
-	//3. ´´½¨¶ÔÓ¦µÄNGAP_PDU_t²¢Ìî³äÏàÓ¦×Ö¶Î£¬·µ»Ø
+	//1. æ ¹æ®ProcedureCodeæ¨æµ‹å‡ºNGAP-PDUâ€”typeï¼ˆ3é€‰1ï¼‰ã€‚è¿™æ ·ä¸è¡Œï¼Œè¿˜æ˜¯è¦è‡ªå·±å†™ä¸€ä¸ªmessageTypeæ‰è¡Œ
+	//1.5 æ ¹æ®messageTYPEåå‘è·å–NgapPduTypeå’ŒprocedureCode
+	//2. æ ¹æ®ProcedureCodeï¼ŒNGAP - PDUâ€”typeåˆ›å»ºå¯¹åº”çš„procedureçš„ç»“æ„ä½“å¹¶è¿”å›æŒ‡é’ˆ
+	//3. åˆ›å»ºå¯¹åº”çš„NGAP_PDU_tå¹¶å¡«å……ç›¸åº”å­—æ®µï¼Œè¿”å›
 
 	void* desc = NULL;
 	void* pduValue = NULL;
@@ -12,7 +12,7 @@ NGAP_PDU_t* newNgapMsgPDU(int NgapPduType, ProcedureCode_t procedureCode, enum N
 
 	int i;
 	for (i = 0; i < length; i++) {
-		addProtocolIE(pduValue, IEs[i], msgType); //Ä¬ÈÏIEs[]µÄË³ĞòÒÑ¾­·ûºÏASN definition orderµÄ
+		addProtocolIE(pduValue, IEs[i], msgType); //é»˜è®¤IEs[]çš„é¡ºåºå·²ç»ç¬¦åˆASN definition orderçš„
 	}
 
 	switch (NgapPduType)
@@ -39,9 +39,9 @@ NGAP_PDU_t* newNgapMsgPDU(int NgapPduType, ProcedureCode_t procedureCode, enum N
 		return pdu3;
 	}
 	default:
-		fprintf(stderr, "NGAP PDU TYPE´íÎó£¬Î´ÖªNGAP PDU TYPE");
+		fprintf(stderr, "NGAP PDU TYPEé”™è¯¯ï¼ŒæœªçŸ¥NGAP PDU TYPE");
 		return NULL;
-		//exit(1); //Ö±½ÓÍË³öÊÇ²»ÊÇ²»ºÃ£¿»¹ÊÇreturn null
+		//exit(1); //ç›´æ¥é€€å‡ºæ˜¯ä¸æ˜¯ä¸å¥½ï¼Ÿè¿˜æ˜¯return null
 	}
 
 }
@@ -188,7 +188,7 @@ void* newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enu
 		case UplinkUEAssociatedNRPPaTransport:
 			return &desc->value.choice.UplinkUEAssociatedNRPPaTransport;
 		default:
-			fprintf(stderr, "´íÎóµÄNGAP massage type");
+			fprintf(stderr, "é”™è¯¯çš„NGAP massage type");
 			return NULL;
 		}
 	}
@@ -243,7 +243,7 @@ void* newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enu
 		case WriteReplaceWarningResponse:
 			return &desc->value.choice.WriteReplaceWarningResponse;
 		default:
-			fprintf(stderr, "´íÎóµÄNGAP massage type");
+			fprintf(stderr, "é”™è¯¯çš„NGAP massage type");
 			return NULL;
 		}
 	}
@@ -276,24 +276,24 @@ void* newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enu
 		case UEContextSuspendFailure:
 			return &desc->value.choice.UEContextSuspendFailure;
 		default:
-			fprintf(stderr, "´íÎóµÄNGAP massage type");
+			fprintf(stderr, "é”™è¯¯çš„NGAP massage type");
 			return NULL;
 		}
 	}
 	else {
-		fprintf(stderr, "´íÎóµÄNGAP PDU TYPE");
+		fprintf(stderr, "é”™è¯¯çš„NGAP PDU TYPE");
 		return NULL;
 	}
 }
 
 int getNgapPduType() {
-	//TO-DO: Î´Ê¹ÓÃÇÒÎŞ·¨Ê¹ÓÃ£¬²ÎÊı¼°×÷ÓÃ´ıÈ·¶¨
+	//TO-DO: æœªä½¿ç”¨ä¸”æ— æ³•ä½¿ç”¨ï¼Œå‚æ•°åŠä½œç”¨å¾…ç¡®å®š
 	return -1;
 }
 
 void addProtocolIE(void* pduValue, void* IE, enum NGAPMessageType msgType) {
-	//Ä¿Ç°µÄ×ö·¨ÊÇ²»¹ÜpresentµÄË³Ğò,¶øÊÇÖ±½ÓÌí¼Ó
-	//TO-DO:°´presentµÄË³ĞòÔö¼ÓIE,ÒòÎªIE fields±ØĞë·ûºÏASN definition order
+	//ç›®å‰çš„åšæ³•æ˜¯ä¸ç®¡presentçš„é¡ºåº,è€Œæ˜¯ç›´æ¥æ·»åŠ 
+	//TO-DO:æŒ‰presentçš„é¡ºåºå¢åŠ IE,å› ä¸ºIE fieldså¿…é¡»ç¬¦åˆASN definition order
 	switch (msgType)
 	{
 	case AMFConfigurationUpdate:
@@ -512,7 +512,7 @@ void addProtocolIE(void* pduValue, void* IE, enum NGAPMessageType msgType) {
 		break;
 	case NGSetupResponse:
 	{
-		//TO-DO:¸ù¾İpresentµ÷ÕûË³Ğò
+		//TO-DO:æ ¹æ®presentè°ƒæ•´é¡ºåº
 		NGSetupResponse_t* tempPduValue71 = (NGSetupResponse_t*)calloc(1, sizeof(NGSetupResponse_t));
 		NGSetupResponseIEs_t* ie71 = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponse_t));
 		ASN_SEQUENCE_ADD(&tempPduValue71->protocolIEs.list, ie71);
@@ -998,22 +998,22 @@ int getProcedurePresent(int NgapPduType, enum NGAPMessageType msgType) {
 		return UnsuccessfulOutcome__value_PR_UEContextSuspendFailure;
 
 	default:
-		fprintf(stderr, "NGAP message type´íÎó");
+		fprintf(stderr, "NGAP message typeé”™è¯¯");
 		return -1;
 	}
 }
 
 NGAP_PDU_t* newNGSetupResponse(GUAMI_t guami[], int guamiLen, const char* AMFName, RelativeAMFCapacity_t relativeAMFCapacity, PLMNSupportItem_t PLMNSupport[], int PLMNSupportLen) {
-	//¹¹½¨id-AMFName
+	//æ„å»ºid-AMFName
 	NGSetupResponseIEs_t* ieAMFName = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponseIEs_t));
 	ieAMFName->id = ProtocolIE_ID_id_AMFName;
 	ieAMFName->criticality = Criticality_reject;
 	ieAMFName->value.present = NGSetupResponseIEs__value_PR_AMFName;
 	if (OCTET_STRING_fromString(&ieAMFName->value.choice.AMFName, AMFName) != 0) {
-		fprintf(stderr, "OCTET_STRING_fromString ³ö´í");
+		fprintf(stderr, "OCTET_STRING_fromString å‡ºé”™");
 	}
 
-	//¹¹½¨id-ServedGUAMIList
+	//æ„å»ºid-ServedGUAMIList
 	NGSetupResponseIEs_t* ieServedGUAMUList = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponseIEs_t));
 	ieServedGUAMUList->id = ProtocolIE_ID_id_ServedGUAMIList;
 	ieServedGUAMUList->criticality = Criticality_reject;
@@ -1025,14 +1025,14 @@ NGAP_PDU_t* newNGSetupResponse(GUAMI_t guami[], int guamiLen, const char* AMFNam
 		ASN_SEQUENCE_ADD(ieServedGUAMUList, item);
 	}
 
-	//¹¹½¨id-RelativeAMFCapacity
+	//æ„å»ºid-RelativeAMFCapacity
 	NGSetupResponseIEs_t* ieRelativeAMFCapacity = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponseIEs_t));
 	ieRelativeAMFCapacity->id = ProtocolIE_ID_id_RelativeAMFCapacity;
 	ieRelativeAMFCapacity->criticality = Criticality_ignore;
 	ieRelativeAMFCapacity->value.present = NGSetupResponseIEs__value_PR_RelativeAMFCapacity;
 	ieRelativeAMFCapacity->value.choice.RelativeAMFCapacity = relativeAMFCapacity;
 
-	//¹¹½¨id-PLMNSupportList
+	//æ„å»ºid-PLMNSupportList
 	NGSetupResponseIEs_t* iePLMNSupportList = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponseIEs_t));
 	iePLMNSupportList->id = ProtocolIE_ID_id_PLMNSupportList;
 	iePLMNSupportList->criticality = Criticality_reject;

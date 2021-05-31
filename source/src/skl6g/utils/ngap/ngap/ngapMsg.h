@@ -15,7 +15,7 @@
 #include <asn_SET_OF.h>
 
 enum NGAPMessageType {
-	//ËÆºõ²»È«£¿£¡
+	//ä¼¼ä¹ä¸å…¨ï¼Ÿï¼
 	AMFConfigurationUpdate = 0,
 	HandoverCancel,
 	HandoverRequired,
@@ -117,32 +117,32 @@ enum NGAPMessageType {
 }MessageType;
 
 
-//¹¦ÄÜ£º¸ù¾İmessageType»ñÈ¡procedurePresentµÄÖµ
-//·µ»ØÖµ£ºprocedurePresentÖµ
-//²ÎÊı£ºngap pdu type£¬messagetype
+//åŠŸèƒ½ï¼šæ ¹æ®messageTypeè·å–procedurePresentçš„å€¼
+//è¿”å›å€¼ï¼šprocedurePresentå€¼
+//å‚æ•°ï¼šngap pdu typeï¼Œmessagetype
 int getProcedurePresent(int NgapPduType, enum NGAPMessageType msgType);
 
-//¹¦ÄÜ£ºÉú³É¶ÔÓ¦µÄNGSetupResponse
-//·µ»ØÖµ£ºÖ¸ÏòNGAP_PDU_tµÄÖ¸Õë
-//²ÎÊı:lenÒ»¶¨ÒªÌîĞ´
+//åŠŸèƒ½ï¼šç”Ÿæˆå¯¹åº”çš„NGSetupResponse
+//è¿”å›å€¼ï¼šæŒ‡å‘NGAP_PDU_tçš„æŒ‡é’ˆ
+//å‚æ•°:lenä¸€å®šè¦å¡«å†™
 NGAP_PDU_t* newNGSetupResponse(GUAMI_t guami[], int guamiLen, const char* AMFName, RelativeAMFCapacity_t relativeAMFCapacity, PLMNSupportItem_t PLMNSupport[], int PLMNSupportLen);
 
-//¹¦ÄÜ£º¸ù¾İmsgTypeÏò¶ÔÓ¦µÄpduValueÖĞ¼ÓÈëie,Ä¬ÈÏieË³ĞòÕıÈ·
-//·µ»ØÖµ£ºÎŞ
-//²ÎÊı£ºpduValue£¬ie ,messagetype
+//åŠŸèƒ½ï¼šæ ¹æ®msgTypeå‘å¯¹åº”çš„pduValueä¸­åŠ å…¥ie,é»˜è®¤ieé¡ºåºæ­£ç¡®
+//è¿”å›å€¼ï¼šæ— 
+//å‚æ•°ï¼špduValueï¼Œie ,messagetype
 void addProtocolIE(void* pduValue, void* IE, enum NGAPMessageType msgType);
 
-//¹¦ÄÜ£º¸ù¾İmessageType»ñÈ¡ProcedureCriticalityµÄÖµ
-//·µ»ØÖµ£ºProcedureCriticalityµÄÖµ
-//²ÎÊı£ºngap pdu type£¬messagetype
+//åŠŸèƒ½ï¼šæ ¹æ®messageTypeè·å–ProcedureCriticalityçš„å€¼
+//è¿”å›å€¼ï¼šProcedureCriticalityçš„å€¼
+//å‚æ•°ï¼šngap pdu typeï¼Œmessagetype
 Criticality_t getProcedureCriticality(int NgapPduType, enum NGAPMessageType msgType);
 
-//¹¦ÄÜ£º¸ù¾İmessageTypeĞÂ½¨Ò»¸öNGAP
-//·µ»ØÖµ£ºÖ¸ÏòinitatingMessage/succsessfuloutcome/unsuccessfuloutcome µÄÖ¸Õë
-//²ÎÊı£ºngap pdu type£¬ procedureCode£¬messageType£¬Ö¸Ïòngap pduÖĞ¶ÔÓ¦valueµÄÖ¸Õë£¨Î´·ÖÅäÄÚ´æ£©
+//åŠŸèƒ½ï¼šæ ¹æ®messageTypeæ–°å»ºä¸€ä¸ªNGAP
+//è¿”å›å€¼ï¼šæŒ‡å‘initatingMessage/succsessfuloutcome/unsuccessfuloutcome çš„æŒ‡é’ˆ
+//å‚æ•°ï¼šngap pdu typeï¼Œ procedureCodeï¼ŒmessageTypeï¼ŒæŒ‡å‘ngap pduä¸­å¯¹åº”valueçš„æŒ‡é’ˆï¼ˆæœªåˆ†é…å†…å­˜ï¼‰
 void* newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enum NGAPMessageType msgType, void* pduValue);
 
-//¹¦ÄÜ£º¸ù¾İngap pdu type£¬procedure code, messageType, IEsĞÂ½¨Ò»¸öNGAP PDU, Ä¬ÈÏIEs·ûºÏASN definition order
-//·µ»ØÖµ£ºÖ¸ÏòNGAP PDUµÄÖ¸Õë
-//²ÎÊı£ºngap pdu type£¬ procedureCode£¬messageType£¬IEµÄÖ¸ÕëÊı×é£¬IEsÊı×é³¤¶È
+//åŠŸèƒ½ï¼šæ ¹æ®ngap pdu typeï¼Œprocedure code, messageType, IEsæ–°å»ºä¸€ä¸ªNGAP PDU, é»˜è®¤IEsç¬¦åˆASN definition order
+//è¿”å›å€¼ï¼šæŒ‡å‘NGAP PDUçš„æŒ‡é’ˆ
+//å‚æ•°ï¼šngap pdu typeï¼Œ procedureCodeï¼ŒmessageTypeï¼ŒIEçš„æŒ‡é’ˆæ•°ç»„ï¼ŒIEsæ•°ç»„é•¿åº¦
 NGAP_PDU_t* newNgapMsgPDU(int NgapPduType, ProcedureCode_t procedureCode, enum NGAPMessageType msgType, void* IEs[], int length);

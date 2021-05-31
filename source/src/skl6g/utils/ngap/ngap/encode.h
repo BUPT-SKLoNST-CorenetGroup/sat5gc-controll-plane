@@ -3,7 +3,7 @@
 #include <asn_application.h>
 
 
-//¹¦ÄÜ£ºÊ¹ÓÃPER±àÂë¹¹½¨ngapÏûÏ¢
-//·µ»ØÖµ£ºÈç¹û±àÂë³É¹¦·µ»Øtrue£¬ngapÏûÏ¢´æ·ÅÔÚbufferÖĞ.·ñÔòfalse.
-//²ÎÊı£ºÀàĞÍÃèÊö·û£¬ngapµÄpdu£¬buffer(Î´ÉêÇëÄÚ´æ)
+//åŠŸèƒ½ï¼šä½¿ç”¨aperç¼–ç å¯¹ngap pduæ¶ˆæ¯è¿›è¡Œç¼–ç 
+//è¿”å›å€¼ï¼šæˆåŠŸä¸ºtrueï¼Œå¦åˆ™false
+//å‚æ•°ï¼šdescï¼ŒNGAP_PDU_t pduï¼Œbuffer(æœªåˆ†é…å†…å­˜)
 bool Encode(const asn_TYPE_descriptor_t desc, void* pdu, uint8_t* buffer);

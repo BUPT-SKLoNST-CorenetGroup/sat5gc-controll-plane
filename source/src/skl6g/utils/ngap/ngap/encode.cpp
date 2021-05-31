@@ -4,7 +4,7 @@
 
 bool Encode(const asn_TYPE_descriptor_t desc, void* pdu, uint8_t* buffer) {
 	asn_encode_to_new_buffer_result_t res = asn_encode_to_new_buffer(0, ATS_ALIGNED_CANONICAL_PER, &desc, pdu);
-	// UERAMSIM 用的是ATS_ALIGNED_CANONICAL_PER，标准上说是ATS_ALIGNED_BASIC_PER
+	// UERAMSIM 鐢ㄧ殑鏄疉TS_ALIGNED_CANONICAL_PER锛屾爣鍑嗕笂璇存槸ATS_ALIGNED_BASIC_PER
 	
 	ssize_t encoded = res.result.encoded;
 
