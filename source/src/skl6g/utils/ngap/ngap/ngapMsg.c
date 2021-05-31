@@ -291,9 +291,9 @@ void addProtocolIE(void* pduValue, void* IE, enum NGAPMessageType msgType) {
 	switch (msgType)
 	{
 	case AMFConfigurationUpdate:
+		//TO-DO
 		AMFConfigurationUpdate_t* tempPduValue = (AMFConfigurationUpdate_t*)pduValue;
 		AMFConfigurationUpdateIEs_t* tempIE = (AMFConfigurationUpdateIEs_t*)IE;
-		//TO-DO
 		break;
 	case HandoverCancel:
 		//TO-DO
@@ -507,7 +507,7 @@ void addProtocolIE(void* pduValue, void* IE, enum NGAPMessageType msgType) {
 		//TO-DO
 		break;
 	case NGSetupResponse:
-		//TO-DO
+		//TO-DO:根据present调整顺序
 		NGSetupResponse_t* tempPduValue = (NGSetupResponse_t*)pduValue;
 		NGSetupResponseIEs_t* ie = (NGSetupResponseIEs_t*)IE;
 		ASN_SEQUENCE_ADD(&tempPduValue->protocolIEs.list, ie);
