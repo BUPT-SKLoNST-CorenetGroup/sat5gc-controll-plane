@@ -255,7 +255,6 @@
     <ClCompile Include="asn\constr_SET_OF_uper.c" />
     <ClCompile Include="asn\constr_SET_OF_xer.c" />
     <ClCompile Include="asn\constr_TYPE.c" />
-    <ClCompile Include="asn\converter-example.c" />
     <ClCompile Include="asn\CoreNetworkAssistanceInformationForInactive.c" />
     <ClCompile Include="asn\COUNTValueForPDCP-SN12.c" />
     <ClCompile Include="asn\COUNTValueForPDCP-SN18.c" />

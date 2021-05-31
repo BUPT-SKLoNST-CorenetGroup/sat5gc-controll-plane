@@ -4,6 +4,6 @@
 
 int main()
 {
-    printf("%s 向你问好!\n", "ngap");
+    printf("这里是%s!\n", "ngap");
     return 0;
 }

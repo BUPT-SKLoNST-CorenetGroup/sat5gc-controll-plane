@@ -18,20 +18,26 @@ NGAP_PDU_t* newNgapMsgPDU(int NgapPduType, ProcedureCode_t procedureCode, enum N
 	switch (NgapPduType)
 	{
 	case 0:
-		NGAP_PDU_t * pdu = (NGAP_PDU_t*)calloc(1, sizeof(NGAP_PDU_t));
-		pdu->present = NGAP_PDU_PR_initiatingMessage;
-		pdu->choice.initiatingMessage = (InitiatingMessage_t*)desc;
-		return pdu;
+	{
+		NGAP_PDU_t* pdu1 = (NGAP_PDU_t*)calloc(1, sizeof(NGAP_PDU_t));
+		pdu1->present = NGAP_PDU_PR_initiatingMessage;
+		pdu1->choice.initiatingMessage = (InitiatingMessage_t*)desc;
+		return pdu1;
+	}
 	case 1:
-		NGAP_PDU_t * pdu = (NGAP_PDU_t*)calloc(1, sizeof(NGAP_PDU_t));
-		pdu->present = NGAP_PDU_PR_successfulOutcome;
-		pdu->choice.successfulOutcome = (SuccessfulOutcome_t*)desc;
-		return pdu;
+	{
+		NGAP_PDU_t* pdu2 = (NGAP_PDU_t*)calloc(1, sizeof(NGAP_PDU_t));
+		pdu2->present = NGAP_PDU_PR_successfulOutcome;
+		pdu2->choice.successfulOutcome = (SuccessfulOutcome_t*)desc;
+		return pdu2;
+	}
 	case 2:
-		NGAP_PDU_t * pdu = (NGAP_PDU_t*)calloc(1, sizeof(NGAP_PDU_t));
-		pdu->present = NGAP_PDU_PR_unsuccessfulOutcome;
-		pdu->choice.unsuccessfulOutcome = (UnsuccessfulOutcome_t*)desc;
-		return pdu;
+	{
+		NGAP_PDU_t* pdu3 = (NGAP_PDU_t*)calloc(1, sizeof(NGAP_PDU_t));
+		pdu3->present = NGAP_PDU_PR_unsuccessfulOutcome;
+		pdu3->choice.unsuccessfulOutcome = (UnsuccessfulOutcome_t*)desc;
+		return pdu3;
+	}
 	default:
 		fprintf(stderr, "NGAP PDU TYPE错误，未知NGAP PDU TYPE");
 		return NULL;
@@ -292,8 +298,6 @@ void addProtocolIE(void* pduValue, void* IE, enum NGAPMessageType msgType) {
 	{
 	case AMFConfigurationUpdate:
 		//TO-DO
-		AMFConfigurationUpdate_t* tempPduValue = (AMFConfigurationUpdate_t*)pduValue;
-		AMFConfigurationUpdateIEs_t* tempIE = (AMFConfigurationUpdateIEs_t*)IE;
 		break;
 	case HandoverCancel:
 		//TO-DO
@@ -507,11 +511,13 @@ void addProtocolIE(void* pduValue, void* IE, enum NGAPMessageType msgType) {
 		//TO-DO
 		break;
 	case NGSetupResponse:
+	{
 		//TO-DO:根据present调整顺序
-		NGSetupResponse_t* tempPduValue = (NGSetupResponse_t*)pduValue;
-		NGSetupResponseIEs_t* ie = (NGSetupResponseIEs_t*)IE;
-		ASN_SEQUENCE_ADD(&tempPduValue->protocolIEs.list, ie);
+		NGSetupResponse_t* tempPduValue71 = (NGSetupResponse_t*)calloc(1, sizeof(NGSetupResponse_t));
+		NGSetupResponseIEs_t* ie71 = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponse_t));
+		ASN_SEQUENCE_ADD(&tempPduValue71->protocolIEs.list, ie71);
 		break;
+	}
 	case PathSwitchRequestAcknowledge:
 		//TO-DO
 		break;
@@ -588,6 +594,7 @@ void addProtocolIE(void* pduValue, void* IE, enum NGAPMessageType msgType) {
 	default:
 		break;
 	}
+	return;
 }
 
 Criticality_t getProcedureCriticality(int NgapPduType, enum NGAPMessageType msgType) {
