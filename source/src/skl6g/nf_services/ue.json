@@ -1,0 +1,27 @@
+{
+  'supi': 'imsi-460001357924680',
+  'dnn': 'DNN',
+  's_nssai': {
+    'sst': 1,
+    'sd': None
+  },
+  'pdu_session_id': 0,
+  'amf_id': '000000000000000000000000',
+  'request_type': 'INITIAL_REQUEST',
+  'u1_sm_Container': {
+    'pdu_session_establishment_request': {
+      'pdu_session_id': 0,
+      'request_type': 'INITIAL_REQUEST',
+      'ssc_mode': '1',
+      'max_integrity_protected_data_rate': 'MAX_UE_RATE'
+    }
+  },
+  'user_position': None,
+  'pcf_id': None,
+  'prior': None,
+  'connect_type': None,
+  'pei': None,
+  'ladn_info': None,
+  'ssc_mode': '1',
+  'dnn_type': True
+}

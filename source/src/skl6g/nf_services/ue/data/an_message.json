@@ -1,0 +1,14 @@
+{
+  "AN_parameters": {
+    "5G-S-TMSI": "",
+    "PLMN-ID": "",
+    "NSSAI": "",
+    "Establishment_cause": ""
+  },
+  "Registration_Request": {
+    "Registration_type":"",
+    "5G-GUTI": "",
+    "Security_parameters": "",
+    "PEI": ""
+  }
+}
