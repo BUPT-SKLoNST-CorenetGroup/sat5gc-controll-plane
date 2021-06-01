@@ -8,7 +8,7 @@ NGAP_PDU_t* newNgapMsgPDU(int NgapPduType, ProcedureCode_t procedureCode, enum N
 
 	void* desc = NULL;
 	void* pduValue = NULL;
-	pduValue = newDescFromMessageType(NgapPduType, procedureCode, msgType, desc);
+	pduValue = newDescFromMessageType(NgapPduType, procedureCode, msgType, &desc);
 
 	int i;
 	for (i = 0; i < length; i++) {
@@ -46,7 +46,7 @@ NGAP_PDU_t* newNgapMsgPDU(int NgapPduType, ProcedureCode_t procedureCode, enum N
 
 }
 
-void* newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enum NGAPMessageType msgType, void* pDesc) {
+void* newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enum NGAPMessageType msgType, void** pDesc) {
 	assert(NgapPduType >= 0 && NgapPduType <= 2);
 
 	if (NgapPduType == 0) {
@@ -54,7 +54,7 @@ void* newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enu
 		desc->procedureCode = procedureCode;
 		desc->criticality = getProcedureCriticality(NgapPduType, msgType);
 		desc->value.present = (InitiatingMessage__value_PR)getProcedurePresent(NgapPduType, msgType);
-		pDesc = desc;
+		*pDesc = desc;
 		switch (msgType)
 		{
 		case AMFConfigurationUpdate:
@@ -197,7 +197,7 @@ void* newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enu
 		desc->procedureCode = procedureCode;
 		desc->criticality = getProcedureCriticality(NgapPduType, msgType);
 		desc->value.present = (SuccessfulOutcome__value_PR)getProcedurePresent(NgapPduType, msgType);
-
+        *pDesc = desc;
 		switch (msgType)
 		{
 		case AMFConfigurationUpdateAcknowledge:
@@ -252,7 +252,7 @@ void* newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enu
 		desc->procedureCode = procedureCode;
 		desc->criticality = getProcedureCriticality(NgapPduType, msgType);
 		desc->value.present = (UnsuccessfulOutcome__value_PR)getProcedurePresent(NgapPduType, msgType);
-
+        *pDesc = desc;
 		switch (msgType)
 		{
 		case AMFConfigurationUpdateFailure:

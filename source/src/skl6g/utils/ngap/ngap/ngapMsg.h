@@ -140,7 +140,7 @@ Criticality_t getProcedureCriticality(int NgapPduType, enum NGAPMessageType msgT
 //功能：根据messageType新建一个NGAP
 //返回值：指向initatingMessage/succsessfuloutcome/unsuccessfuloutcome 的指针
 //参数：ngap pdu type， procedureCode，messageType，指向ngap pdu中对应value的指针（未分配内存）
-void* newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enum NGAPMessageType msgType, void* pduValue);
+void* newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enum NGAPMessageType msgType, void** pDesc);
 
 //功能：根据ngap pdu type，procedure code, messageType, IEs新建一个NGAP PDU, 默认IEs符合ASN definition order
 //返回值：指向NGAP PDU的指针
