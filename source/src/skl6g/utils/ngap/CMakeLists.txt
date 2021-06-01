@@ -1895,9 +1895,9 @@ add_executable(ngap
         ngap/asn/XnTNLConfigurationInfo.h
         ngap/utils/utils.c
         ngap/utils/utils.h
-        ngap/encode.cpp
+        ngap/encode.c
         ngap/encode.h
-        ngap/main.cpp
+        ngap/main.c
         ngap/ngapIE.c
         ngap/ngapIE.h
         ngap/ngapMsg.c

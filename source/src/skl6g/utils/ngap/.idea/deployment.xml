@@ -12,6 +12,23 @@
           </excludedPaths>
         </serverdata>
       </paths>
+      <paths name="Remote Host (deda43bb-050b-4ace-9b93-2c80289fc536)">
+        <serverdata>
+          <mappings>
+            <mapping deploy="/tmp/tmp.kxPOLUt5ps" local="$PROJECT_DIR$" />
+          </mappings>
+          <excludedPaths>
+            <excludedPath local="true" path="$PROJECT_DIR$/cmake-build-debug-remote-host" />
+          </excludedPaths>
+        </serverdata>
+      </paths>
+      <paths name="WSL_ngap (65e5c3c0-ce49-4862-b21f-3a4bbf94d392)">
+        <serverdata>
+          <mappings>
+            <mapping local="$PROJECT_DIR$" web="/" />
+          </mappings>
+        </serverdata>
+      </paths>
       <paths name="wsl_ubuntu">
         <serverdata>
           <mappings>

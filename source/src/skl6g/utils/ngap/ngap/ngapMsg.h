@@ -14,8 +14,8 @@
 #include <ServedGUAMIItem.h>
 #include <asn_SET_OF.h>
 
+//似乎不全？
 enum NGAPMessageType {
-	//似乎不全？！
 	AMFConfigurationUpdate = 0,
 	HandoverCancel,
 	HandoverRequired,
