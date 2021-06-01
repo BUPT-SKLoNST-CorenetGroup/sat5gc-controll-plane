@@ -1,4 +1,4 @@
-package models
+package c_models
 
 type AmfId struct{
 	AmfRegionId string `json:"amfRegionId"`

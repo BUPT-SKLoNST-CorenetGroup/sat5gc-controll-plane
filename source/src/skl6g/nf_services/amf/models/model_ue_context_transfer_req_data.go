@@ -9,7 +9,7 @@
 
 package models
 import (
-	"../../models"
+	"../../c_models"
 )
 type UeContextTransferReqData struct {
 	//must
@@ -37,5 +37,5 @@ type UeContextTransferReqData struct {
 
 	//测试添加
 	//注意：仅用于测试，非标准定义
-	RegistrationRequest models.RegistrationRequest `json:"registrationRequest,omitempty"`
+	RegistrationRequest c_models.RegistrationRequest `json:"registrationRequest,omitempty"`
 }

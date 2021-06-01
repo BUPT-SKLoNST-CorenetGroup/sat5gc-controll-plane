@@ -1,4 +1,4 @@
-package models
+package c_models
 
 type PlmnId struct {
 

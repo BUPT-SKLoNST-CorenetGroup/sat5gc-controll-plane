@@ -1,4 +1,4 @@
-package models
+package c_models
 type RegistrationType string
 const(
 	UE_INIT_REG RegistrationType = "UE_INIT_REG"//初始注册

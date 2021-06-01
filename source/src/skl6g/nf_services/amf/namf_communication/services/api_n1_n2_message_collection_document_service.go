@@ -13,17 +13,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/labstack/echo"
-	"github.com/skl6g/amf/models"
+	"../../models"
 	"io/ioutil"
 	"net/http"
+	"../handler"
 )
-
-type struct db{
-	 supi
-	 pdusessionId
-}
-
-[]db
 
 // N1N2MessageTransfer - Namf_Communication N1N2 Message Transfer (UE Specific) service Operation
 //func (s *N1N2MessageCollectionDocumentApiService) N1N2MessageTransfer(ctx context.Context, ueContextId string, n1N2MessageTransferReqData N1N2MessageTransferReqData) (ImplResponse, error) {
@@ -34,10 +28,10 @@ func N1N2MessageTransfer(c echo.Context) error{
 	var N1N2MessageTransferError models.N1N2MessageTransferError
 	ueContextId := c.Param("ueContextId")
 
-	models.G3PP_ACCESS
+	//models.G3PP_ACCESS
 
 	//根据ueContextId找到对应的UEContext
-	ueContext,err := GetUEContext(ueContextId)
+	ueContext,err := handler.GetUEContext(ueContextId)
 	if err != nil{
 		ProblemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
 		ProblemDetailsJson,err := json.Marshal(ProblemDetails)

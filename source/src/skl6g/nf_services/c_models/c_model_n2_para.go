@@ -1,9 +1,7 @@
-package models
-
-type AnParameters struct{
-	Tmsi string `json:"tmsi"`
+package c_models
+type N2Parameters struct {
 	PlmnId PlmnId `json:"plmnId"`
-	Snssai Snssai `json:"snssai"`
 	EstablishmentCause EstablishmentCause `json:"establishmentCause,omitempty"`
 	IABIndication string `json:"iABIndication,omitempty"`
+	NssaiMappingList []NssaiMapping `json:"nssaiMappingList,omitempty"`
 }

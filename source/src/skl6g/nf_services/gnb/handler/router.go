@@ -7,5 +7,5 @@ import (
 
 func NewRouter(c echo.Group){
 	c.POST("/gnb/AnMessage",HandleAnMessage)
-	fmt.Println("Router registration succeeded")
+	fmt.Println("Gnb router registration succeeded")
 }

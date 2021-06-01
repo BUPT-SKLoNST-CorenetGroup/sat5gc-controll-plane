@@ -16,8 +16,10 @@ import (
 	"io/ioutil"
 	"net/http"
 	"../../models"
+	"os"
+
 	//"github.com/skl6g/amf/namf_communication/handler"
-	. "../handler"
+	"../handler"
 )
 
 // CancelRelocateUEContext - Namf_Communication CancelRelocateUEContext service Operation
@@ -46,7 +48,7 @@ func RegistrationStatusUpdate(c echo.Context)error{
 	ueContextId := c.Param("ueContextId")
 
 	//根据ueContextId找到对应的UEContext
-	_,err := GetUEContext(ueContextId)
+	_,err := handler.GetUEContext(ueContextId)
 	if err != nil{
 		ProblemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
 		ProblemDetailsJson,err := json.Marshal(ProblemDetails)
@@ -149,42 +151,40 @@ func RelocateUEContext(c echo.Context)error{
 func UEContextTransfer(c echo.Context) error{
 	var ueContextTransferReqData models.UeContextTransferReqData
 	var ueContextTransferRspData models.UeContextTransferRspData
-	ueContextId := c.Param("ueContextId")
-
-	//根据ueContextId找到对应的UEContext
-	ueContext,err := GetUEContext(ueContextId)
-	if err != nil{
-		ProblemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
-		ProblemDetailsJson,err := json.Marshal(ProblemDetails)
-		if err != nil{
-			fmt.Println("json.Marshal(ProblemDetails) err",err)
-		}
-		return c.JSON(http.StatusNotFound,ProblemDetailsJson)
-	}
 
 	// 从request中取body
-	var result []byte
-	result, err = ioutil.ReadAll(c.Request().Body)
+	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
-		fmt.Println("ioutil.ReadAll err:", err)
-		return err
+		fmt.Println("ioutil.ReadAll err", err)
+		return c.String(http.StatusInternalServerError,"Old AMF accept ueContextTransferReqData failed")
 	}
 	//以json格式解码
 	err = json.Unmarshal(result, &ueContextTransferReqData)
 	if err != nil {
-		fmt.Println("json.Unmarshal err:", err)
-		return err
+		fmt.Println("json.Unmarshal err", err)
+		return c.String(http.StatusInternalServerError,"Old AMF accept ueContextTransferReqData failed")
 	}
 
-	//print(ueContextTransferReqData.Supi + strconv.Itoa(int(ueContextTransferReqData.PduSessionId)))
-
+	ueContextId := c.Param("ueContextId")
+	var ueContext *models.UeContext
+	//根据ueContextId找到对应的UEContext
+	ueContext3GPP := handler.GetUEContext(ueContextId,models.G3PP_ACCESS)
+	ueContextNon3GPP := handler.GetUEContext(ueContextId,models.NON_3_GPP_ACCESS)
+	if ueContext3GPP == nil && ueContextNon3GPP == nil{
+		ProblemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
+		ProblemDetailsJson,err := json.Marshal(ProblemDetails)
+		if err != nil{
+			fmt.Println("json.Marshal ProblemDetails err",err)
+		}
+		return c.JSON(http.StatusNotFound,ProblemDetailsJson)
+	}
 	// 用定义的logger记录具体消息
 	//logs.GetCommonLogger().Infow("From AMF" + string(result))
 
 	//INIT_REG和MOBI_REG需要检查完整性，MOBI_REG_UE_VALIDATED则不用
 	//完整性检测——NAS-MM层
 	if ueContextTransferReqData.Reason == "INIT_REG" || ueContextTransferReqData.Reason == "MOBI_REG" {
-		err = IntegrityCheck(&ueContextTransferReqData)
+		err = handler.IntegrityCheck(&ueContextTransferReqData)
 		if err != nil {
 			ProblemDetails := models.ProblemDetails{Cause: "INTEGRITY_CHECK_FAIL"}
 			ProblemDetailsJson, err := json.Marshal(ProblemDetails)
@@ -196,27 +196,49 @@ func UEContextTransfer(c echo.Context) error{
 	}
 	//Reason类型为INIT_REG或MOBI_REG
 	if ueContextTransferReqData.Reason == "INIT_REG"{
-		//TODO - 根据ueContextId找到对应的ueContext
-		//如果如果UE在（源）AMF中以不同的访问类型注册，并且源AMF根据（目标）AMF的PLMN
-		//ID确定不能将N2接口重定位到（目标）AMF，则UE Context只含有supi
-		if NonN2Relocation(&ueContextTransferReqData){
-			ueContext = models.UeContext{Supi: "213"}
+		//1.如果UE在（源）AMF中以不同的访问类型注册
+		//2.并且源AMF根据（目标）AMF的PLMN ID确定不能将N2接口重定位到（目标）AMF
+		//  则UE Context只含有supi
+		if handler.GetUEContext(ueContextId,ueContextTransferReqData.AccessType) == nil &&
+			handler.N2Relocation(ueContextTransferReqData.PlmnId) == false{
+			if ueContextTransferReqData.AccessType == models.G3PP_ACCESS{
+				ueContext = ueContextNon3GPP
+			}else{
+				ueContext = ueContext3GPP
+			}
+			ueContext = &models.UeContext{Supi: ueContext.Supi}
 		}else{//否则，UE Context只把PDU Session Contexts置为空
-			ueContext = models.UeContext{SessionContextList: []models.PduSessionContext{}}
+			ueContext = handler.GetUEContext(ueContextId,ueContextTransferReqData.AccessType)
+			ueContext.SessionContextList=[]models.PduSessionContext{}
 		}
 	}else if ueContextTransferReqData.Reason == "MOBI_REG" {
-		//如果在（源）AMF中为3GPP和非3GPP接入都注册了UE，并且源AMF根据（目标）AMF
-		//的PLMN ID确定不能重新定位N2接口到非3GPP接入的（目标）AMF
-		//则发送包含有available MM and PDU Session Contexts的requested ueContext
-
-		//否则发送包含有available MM and PDU Session Contexts的complete ueContext
-		//注：两者貌似没有区别
-		ueContext = models.UeContext{SessionContextList: []models.PduSessionContext{}}
+		//1.如果在（源）AMF中为3GPP和非3GPP接入都注册了UE
+		//2.并且源AMF根据（目标）AMF的PLMN ID确定不能将N2接口重定位到非3GPP接入的（目标）AMF
+		//则发送包含有available MM和PDU Session Contexts的以3GPP接入的requested ueContext
+		if handler.GetUEContext(ueContextId,models.G3PP_ACCESS) != nil &&
+			handler.GetUEContext(ueContextId,models.NON_3_GPP_ACCESS) != nil &&
+			ueContextTransferReqData.AccessType == models.NON_3_GPP_ACCESS &&
+			handler.N2Relocation(ueContextTransferReqData.PlmnId) == false{
+			ueContext = ueContext3GPP
+		}else{//否则发送包含有available MM和PDU Session Contexts的complete ueContext，这里认为是非3gpp的
+			ueContext = ueContextNon3GPP
+		}
+		//注：两者区别在于一个返回的3gpp的uecontext，一个返回的是non3gpp的uecontext
 	}else if ueContextTransferReqData.Reason == "MOBI_REG_UE_VALIDATED"{
-		//包含完整的UEContext，也有PDU session
-		ueContext = models.UeContext{SessionContextList: []models.PduSessionContext{}}
+		//返回值为200，UE Context包含PDU Session Contexts，不包含SeafData
+		ueContext = handler.GetUEContext(ueContextId,ueContextTransferReqData.AccessType)
+		if ueContext == nil{
+			ProblemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
+			ProblemDetailsJson,err := json.Marshal(ProblemDetails)
+			if err != nil{
+				fmt.Println("json.Marshal ProblemDetails err",err)
+			}
+			return c.JSON(http.StatusNotFound,ProblemDetailsJson)
+		}
+		ueContext.SeafData = models.SeafData{}
+		ueContext.SessionContextList = handler.GetPduSessionList(ueContextId)
 	}
-	ueContextTransferRspData = models.UeContextTransferRspData{UeContext: ueContext}
+	ueContextTransferRspData = models.UeContextTransferRspData{UeContext: *ueContext}
 	ueContextTransferRspDataJson,err := json.Marshal(ueContextTransferRspData)
 	if err != nil{
 		fmt.Println("json.Marshal error",err)

@@ -36,7 +36,7 @@ func HandleIndex(c echo.Context)error{
 func NewRouter(e *echo.Group){
 	ServicesRouterRegistration(e)
 	//TODO 注册成功，进行log记录
-	fmt.Println("注册成功")
+	fmt.Println("AMF standard api router registration succeed")
 }
 
 //服务注册
