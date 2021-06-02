@@ -52,8 +52,9 @@ int main()
     slicesupportitem1.s_NSSAI.sST.buf = (uint8_t *) 0x01;
     slicesupportitem1.s_NSSAI.sST.size = 1;
 
-    SliceSupportList_t * sliceSupportList = (SliceSupportList_t *) calloc(1, sizeof(SliceSupportList_t));
-    plmnSupportItem1.sliceSupportList = *sliceSupportList;
+
+    plmnSupportItem1.sliceSupportList.list.count = 0;
+    plmnSupportItem1.sliceSupportList.list.size = 0;
     ASN_SEQUENCE_ADD(&plmnSupportItem1.sliceSupportList, &slicesupportitem1);
     PLMNSupportItem_t plmns[1] = {plmnSupportItem1};
 
