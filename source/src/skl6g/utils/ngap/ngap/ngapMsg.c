@@ -513,9 +513,9 @@ void addProtocolIE(void* pduValue, void* IE, enum NGAPMessageType msgType) {
 	case NGSetupResponse:
 	{
 		//TO-DO:根据present调整顺序
-		NGSetupResponse_t* tempPduValue71 = (NGSetupResponse_t*)calloc(1, sizeof(NGSetupResponse_t));
-		NGSetupResponseIEs_t* ie71 = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponse_t));
-		ASN_SEQUENCE_ADD(&tempPduValue71->protocolIEs.list, ie71);
+        NGSetupResponse_t* pduValue71 = (NGSetupResponse_t*)pduValue;
+		NGSetupResponseIEs_t* ie71 = (NGSetupResponseIEs_t*)IE;
+		ASN_SEQUENCE_ADD(&pduValue71->protocolIEs.list, ie71);
 		break;
 	}
 	case PathSwitchRequestAcknowledge:
@@ -1003,7 +1003,7 @@ int getProcedurePresent(int NgapPduType, enum NGAPMessageType msgType) {
 	}
 }
 
-NGAP_PDU_t* newNGSetupResponse(GUAMI_t guami[], int guamiLen, const char* AMFName, RelativeAMFCapacity_t relativeAMFCapacity, PLMNSupportItem_t PLMNSupport[], int PLMNSupportLen) {
+NGAP_PDU_t* newNGSetupResponse(ServedGUAMIItem_t* servedGuamiItem[], int servedGuamiLen, const char* AMFName, RelativeAMFCapacity_t relativeAMFCapacity, PLMNSupportItem_t* PLMNSupportItem[], int PLMNSupportLen) {
 	//构建id-AMFName
 	NGSetupResponseIEs_t* ieAMFName = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponseIEs_t));
 	ieAMFName->id = ProtocolIE_ID_id_AMFName;
@@ -1019,10 +1019,8 @@ NGAP_PDU_t* newNGSetupResponse(GUAMI_t guami[], int guamiLen, const char* AMFNam
 	ieServedGUAMUList->criticality = Criticality_reject;
 	ieServedGUAMUList->value.present = NGSetupResponseIEs__value_PR_ServedGUAMIList;
 	int i;
-	for (i = 0; i < guamiLen; i++) {
-		ServedGUAMIItem_t* item = (ServedGUAMIItem_t*)calloc(1, sizeof(ServedGUAMIItem_t));
-		item->gUAMI = guami[i];
-		ASN_SEQUENCE_ADD(ieServedGUAMUList, item);
+	for (i = 0; i < servedGuamiLen; i++) {
+		ASN_SEQUENCE_ADD(&ieServedGUAMUList->value.choice.ServedGUAMIList.list, servedGuamiItem[i]);
 	}
 
 	//构建id-RelativeAMFCapacity
@@ -1038,7 +1036,7 @@ NGAP_PDU_t* newNGSetupResponse(GUAMI_t guami[], int guamiLen, const char* AMFNam
 	iePLMNSupportList->criticality = Criticality_reject;
 	iePLMNSupportList->value.present = NGSetupResponseIEs__value_PR_PLMNSupportList;
 	for (i = 0; i < PLMNSupportLen; i++) {
-		ASN_SEQUENCE_ADD(&iePLMNSupportList->value.choice.PLMNSupportList, &PLMNSupport[i]);
+		ASN_SEQUENCE_ADD(&iePLMNSupportList->value.choice.PLMNSupportList.list, PLMNSupportItem[i]);
 	}
 
 	void* p1 = ieAMFName;

@@ -125,7 +125,7 @@ int getProcedurePresent(int NgapPduType, enum NGAPMessageType msgType);
 //功能：生成对应的NGSetupResponse
 //返回值：指向NGAP_PDU_t的指针
 //参数:len一定要填写
-NGAP_PDU_t* newNGSetupResponse(GUAMI_t guami[], int guamiLen, const char* AMFName, RelativeAMFCapacity_t relativeAMFCapacity, PLMNSupportItem_t PLMNSupport[], int PLMNSupportLen);
+NGAP_PDU_t* newNGSetupResponse(ServedGUAMIItem_t* servedGuamiItem[], int servedGuamiLen, const char* AMFName, RelativeAMFCapacity_t relativeAMFCapacity, PLMNSupportItem_t* PLMNSupportItem[], int PLMNSupportLen);
 
 //功能：根据msgType向对应的pduValue中加入ie,默认ie顺序正确
 //返回值：无
