@@ -1,5 +1,7 @@
 package handler
-
+/*
+*路由注册
+*/
 import (
 	"fmt"
 	"github.com/labstack/echo"

@@ -1,16 +1,16 @@
 package handler
 
 import (
-	"../../c_models"
+	"../../amf/models"
 	"bytes"
 	"encoding/json"
 	"fmt"
 	"io/ioutil"
 	"net/http"
 )
-func TransferAnMessageToN2Message(AnMessage *c_models.AnMessage) c_models.N2Message{
-	var N2Message c_models.N2Message
-	var N2Parameters c_models.N2Parameters
+func TransferAnMessageToN2Message(AnMessage *models.AnMessage) models.N2Message{
+	var N2Message models.N2Message
+	var N2Parameters models.N2Parameters
 	N2Parameters.PlmnId = AnMessage.AnParameters.PlmnId
 	N2Parameters.EstablishmentCause = AnMessage.AnParameters.EstablishmentCause
 	N2Parameters.IABIndication = AnMessage.AnParameters.IABIndication
@@ -20,7 +20,7 @@ func TransferAnMessageToN2Message(AnMessage *c_models.AnMessage) c_models.N2Mess
 	return N2Message
 }
 
-func SendN2Message(N2Message c_models.N2Message,AmfAddress string){
+func SendN2Message(N2Message models.N2Message,AmfAddress string){
 	N2MessageJson,err := json.Marshal(N2Message)
 	if err != nil{
 		fmt.Println("json marshal err",err)

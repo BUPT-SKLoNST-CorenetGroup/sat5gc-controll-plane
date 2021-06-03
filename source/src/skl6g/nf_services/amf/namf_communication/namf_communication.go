@@ -6,6 +6,7 @@ import (
 	"github.com/labstack/echo"
 	"../../config"
 	"./handler"
+	"os"
 )
 
 func main(){
@@ -13,9 +14,9 @@ func main(){
 	//注册标准接口服务
 	communication.NewRouter(e.Group(""))
 	//注册自定义服务
-	handler.NewRouter(e.Group(""))
+	handler.Init(e.Group(""))
 	//启动http server, 并监听8080端口，冒号（:）前面为空的意思就是绑定网卡所有Ip地址，本机支持的所有ip地址都可以访问
-	AMFAddress := config.Ip+":"+config.NewAmf
+	AMFAddress := config.Ip+":"+os.Args[1]
 	fmt.Printf("AMF server address:%s\n",AMFAddress)
 	e.Start(AMFAddress)
 }

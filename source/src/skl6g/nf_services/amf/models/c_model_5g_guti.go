@@ -1,4 +1,4 @@
-package c_models
+package models
 //5G-GUTI
 type G5_GUTI struct{
 	PlmnId PlmnId `json:"plmnId"`

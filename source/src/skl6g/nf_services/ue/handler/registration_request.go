@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"../../c_models"
+	"../../amf/models"
 	"encoding/json"
 	"fmt"
 )
@@ -11,7 +11,7 @@ func GetAnMessageJson()([]byte,error){
 	//1.编写AnMessage
 	AnParameters := GetAnParameters()
 	RegistrationRequest := GetRegistrationRequest()
-	AnMessage := c_models.AnMessage{
+	AnMessage := models.AnMessage{
 		AnParameters: AnParameters,
 		RegistrationRequest: RegistrationRequest,
 	}
@@ -25,18 +25,18 @@ func GetAnMessageJson()([]byte,error){
 }
 
 //生成An参数
-func GetAnParameters() c_models.AnParameters{
-	AnParameters := c_models.AnParameters{
-		G5_S_Tmsi: c_models.G5_S_Tmsi{
+func GetAnParameters() models.AnParameters{
+	AnParameters := models.AnParameters{
+		G5_S_Tmsi: models.G5_S_Tmsi{
 			AmfSetId: "000",
 			AmfPointer: "0",
 			Tmsi: "00000000",
 		},
-		PlmnId: c_models.PlmnId{
+		PlmnId: models.PlmnId{
 			Mcc: "460",
 			Mnc: "00",
 		},
-		Snssai: c_models.Snssai{
+		Snssai: models.Snssai{
 			Sst: 1,
 			Sd: "",
 		},
@@ -44,15 +44,15 @@ func GetAnParameters() c_models.AnParameters{
 	return AnParameters
 }
 //生成注册请求
-func GetRegistrationRequest() c_models.RegistrationRequest{
-	RegistrationRequest := c_models.RegistrationRequest{
-		RegistrationType: c_models.UE_INIT_REG,
-		G5_GUTI: c_models.G5_GUTI{
-			PlmnId: c_models.PlmnId{
+func GetRegistrationRequest() models.RegistrationRequest{
+	RegistrationRequest := models.RegistrationRequest{
+		RegistrationType: models.UE_INIT_REG,
+		G5_GUTI: models.G5_GUTI{
+			PlmnId: models.PlmnId{
 				Mcc: "460",//中国
 				Mnc: "00",//中国移动
 			},
-			AmfId: c_models.AmfId{
+			AmfId: models.AmfId{
 				AmfRegionId: "00",
 				AmfSetId: "000",
 				AmfPointer: "0",

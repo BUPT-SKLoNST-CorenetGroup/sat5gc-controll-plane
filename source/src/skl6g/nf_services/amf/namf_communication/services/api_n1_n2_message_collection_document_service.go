@@ -10,13 +10,13 @@
 package communication
 
 import (
-	"encoding/json"
-	"fmt"
-	"github.com/labstack/echo"
 	"../../models"
+	"fmt"
 	"io/ioutil"
 	"net/http"
+	"github.com/labstack/echo"
 	"../handler"
+	"encoding/json"
 )
 
 // N1N2MessageTransfer - Namf_Communication N1N2 Message Transfer (UE Specific) service Operation
@@ -31,8 +31,8 @@ func N1N2MessageTransfer(c echo.Context) error{
 	//models.G3PP_ACCESS
 
 	//根据ueContextId找到对应的UEContext
-	ueContext,err := handler.GetUEContext(ueContextId)
-	if err != nil{
+	ueContext := handler.GetUEContext(ueContextId,models.G3PP_ACCESS)
+	if ueContext == nil{
 		ProblemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
 		ProblemDetailsJson,err := json.Marshal(ProblemDetails)
 		if err != nil{
@@ -42,8 +42,7 @@ func N1N2MessageTransfer(c echo.Context) error{
 	}
 
 	// 从request中取body
-	var result []byte
-	result, err = ioutil.ReadAll(c.Request().Body)
+	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
 		fmt.Println("ioutil.ReadAll err:", err)
 		return err
@@ -55,7 +54,10 @@ func N1N2MessageTransfer(c echo.Context) error{
 		return err
 	}
 	var returncode = 200
+
+
 	/*-----------------------------------错误处理----------------------------------*/
+
 	if GetUEAccessType(ueContext) == "3GPP" &&
 		AlreadyExistOngoingHigherORSamePriorityPagingProcedure(){
 		returncode = http.StatusConflict
@@ -65,7 +67,7 @@ func N1N2MessageTransfer(c echo.Context) error{
 		ProblemDetails.Cause = "TEMPORARY_REJECT_REGISTRATION_ONGOING"
 	}else if TransferN2PDUSessionResourceModifyRequestTo5GAN() == true ||
 		TransferN2PDUSessionResourceReleaseCommandTo5GAN() == true &&
-		GetUEState(ueContext,GetCurrentPDUSessionAccessType()) == "CM-IDLE"{
+		GetUEState(*ueContext,GetCurrentPDUSessionAccessType()) == "CM-IDLE"{
 		returncode = http.StatusConflict
 		ProblemDetails.Cause = "UE_IN_CM_IDLE_STATE"
 	}else if ExistOngoingN2HandoverProcedure() ||
@@ -103,7 +105,7 @@ func N1N2MessageTransfer(c echo.Context) error{
 	/*-----------------------------------业务逻辑-----------------------------------*/
 
 	//TS 29.518 5.2.2.3.1.2 2xx Response Cases case A
-	if  GetUEState(ueContext,"3GPP") == "CM-IDLE" &&
+	if  GetUEState(*ueContext,"3GPP") == "CM-IDLE" &&
 		GetUEAccessType(ueContext) == "3GPP"{
 		if N1N2MessageTransferReqData.SkipInd == true{
 			N1N2MessageTransferRspData.Cause = models.N1_MSG_NOT_TRANSFERRED
@@ -127,12 +129,12 @@ func N1N2MessageTransfer(c echo.Context) error{
 			N1N2MessageTransferRspData.Cause = models.ATTEMPTING_TO_REACH_UE
 			returncode = http.StatusAccepted
 		}
-	}else if GetUEState(ueContext,"Non_3GPP") == "CM-IDLE" &&
-			 GetUEState(ueContext,"3GPP") == "CM-CONNECTED" &&
+	}else if GetUEState(*ueContext,"Non_3GPP") == "CM-IDLE" &&
+			 GetUEState(*ueContext,"3GPP") == "CM-CONNECTED" &&
 			 GetUEAccessType(ueContext) == "Non_3GPP"{//TS 29.518 5.2.2.3.1.2 2xx Response Cases case B
 		if OnlyN1NASSMmessageWithoutAssociatedN2SMInformation() &&
 			GetCurrentPDUSessionAccessType() == "Non_3GPP" &&
-			GetUEState(ueContext,"3GPP") == "CM-CONNECTED"{
+			GetUEState(*ueContext,"3GPP") == "CM-CONNECTED"{
 			N1N2MessageTransferRspData.Cause = models.N1_N2_TRANSFER_INITIATED
 			returncode = http.StatusOK
 			InitN1NASSMmessageVia3GPPAccess()//通过3GPP接入初始化N1 NAS SM message
@@ -140,8 +142,8 @@ func N1N2MessageTransfer(c echo.Context) error{
 			N1N2MessageTransferRspData.Cause = models.ATTEMPTING_TO_REACH_UE
 			returncode = http.StatusOK
 		}
-	}else if GetUEState(ueContext,"Non_3GPP") == "CM-IDLE" &&
-			 GetUEState(ueContext,"3GPP") == "CM-IDLE" &&
+	}else if GetUEState(*ueContext,"Non_3GPP") == "CM-IDLE" &&
+			 GetUEState(*ueContext,"3GPP") == "CM-IDLE" &&
 			 GetUEAccessType(ueContext) == "Non_3GPP"{
 			//TODO-1. All the bullets specified in Case A are applicable.
 
@@ -173,6 +175,10 @@ func N1N2MessageTransfer(c echo.Context) error{
 		return err
 	}
 	return c.JSON(returncode,N1N2MessageTransferRspDataJson)
+}
+
+func GetUEAccessType(context *models.UeContext) string {
+	return "3gpp"
 }
 
 //TS 29.518 5.2.2.3.1.2 更新UE上下文
@@ -246,3 +252,4 @@ func NFSendN1LPPMessageToUe()bool{return false}
 //UE声明在注册阶段不支持N1模式的LPP
 func UESupportLPPInN1Mode()bool{return false}
 //
+

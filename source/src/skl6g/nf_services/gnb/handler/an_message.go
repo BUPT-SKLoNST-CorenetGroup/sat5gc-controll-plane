@@ -6,7 +6,7 @@ import (
 	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
-	"../../c_models"
+	"../../amf/models"
 )
 //对应TS23.502 4.2.2.2.2 step2,3
 func HandleAnMessage(c echo.Context)error{
@@ -23,8 +23,8 @@ func HandleAnMessage(c echo.Context)error{
 	return err
 }
 //把AnMessage Json转化为models.AnMessage结构体
-func TransferAnMessage(c echo.Context)(*c_models.AnMessage,error){
-	var AnMessage c_models.AnMessage
+func TransferAnMessage(c echo.Context)(*models.AnMessage,error){
+	var AnMessage models.AnMessage
 	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
 		fmt.Println("ioutil.ReadAll err:", err)

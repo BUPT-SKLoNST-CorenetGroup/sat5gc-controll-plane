@@ -1,7 +1,7 @@
-package c_models
+package models
 
-type G5_S_Tmsi struct {
+type AmfId struct{
+	AmfRegionId string `json:"amfRegionId"`
 	AmfSetId string `json:"amfSetId"`
 	AmfPointer string `json:"amfPointer"`
-	Tmsi string `json:"tmsi"`
 }
