@@ -187,8 +187,6 @@ func InitCommunicationWithUE5GAN(){}
 func AMFProvideURIInLocation(){}
 //TS 29.518 5.2.2.3.1.2 判断UE的状态
 func GetUEState(ueContext models.UeContext,AccessType string)string{return "CM-IDLE"}
-//TS 29.518 5.2.2.3.1.2 判断UE的接入类型
-func GetUEAccessType(ueContext models.UeContext)models.AccessType{return "3GPP"}
 //TS 29.518 5.2.2.3.1.2 判断异步类型通信是否被唤起且未寻呼UE
 func InvokedAsynchronousTypeCommunication()bool{return false}
 //TS 29.518 5.2.2.3.1.2 当UE处于CM-IDLE状态且可达3GPP接入，发起寻呼

@@ -27,15 +27,6 @@ func GetG5_GUTI(RegistrationRequest c_models.RegistrationRequest)string{
 	return G5_GUTI
 }
 
-//得到UE的接入类型，默认为3gpp
-func GetUEAccessType(UEContextId string)models.AccessType{
-	if GetUEContext(UEContextId,models.G3PP_ACCESS) != nil{
-		return &models.G3PP_ACCESS
-	}else{
-		return models.NON_3_GPP_ACCESS
-	}
-}
-
 //得到UE的pdu会话列表
 func GetPduSessionList(UEContextId string)[]models.PduSessionContext{
 	return nil

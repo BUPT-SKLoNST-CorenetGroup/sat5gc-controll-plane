@@ -27,7 +27,11 @@ func GetAnMessageJson()([]byte,error){
 //生成An参数
 func GetAnParameters() c_models.AnParameters{
 	AnParameters := c_models.AnParameters{
-		Tmsi: "00000000",
+		G5_S_Tmsi: c_models.G5_S_Tmsi{
+			AmfSetId: "000",
+			AmfPointer: "0",
+			Tmsi: "00000000",
+		},
 		PlmnId: c_models.PlmnId{
 			Mcc: "460",
 			Mnc: "00",

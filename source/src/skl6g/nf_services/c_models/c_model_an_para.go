@@ -1,7 +1,7 @@
 package c_models
 
 type AnParameters struct{
-	Tmsi string `json:"tmsi"`
+	G5_S_Tmsi G5_S_Tmsi `json:"g5_S_Tmsi"`
 	PlmnId PlmnId `json:"plmnId"`
 	Snssai Snssai `json:"snssai"`
 	EstablishmentCause EstablishmentCause `json:"establishmentCause,omitempty"`

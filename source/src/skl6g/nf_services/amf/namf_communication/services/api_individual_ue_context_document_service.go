@@ -16,7 +16,7 @@ import (
 	"io/ioutil"
 	"net/http"
 	"../../models"
-	"os"
+
 
 	//"github.com/skl6g/amf/namf_communication/handler"
 	"../handler"
@@ -45,22 +45,10 @@ func EBIAssignment(c echo.Context)error {
 func RegistrationStatusUpdate(c echo.Context)error{
 	var UeRegStatusUpdateReqData models.UeRegStatusUpdateReqData
 	var UeRegStatusUpdateRspData models.UeRegStatusUpdateRspData
-	ueContextId := c.Param("ueContextId")
-
-	//根据ueContextId找到对应的UEContext
-	_,err := handler.GetUEContext(ueContextId)
-	if err != nil{
-		ProblemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
-		ProblemDetailsJson,err := json.Marshal(ProblemDetails)
-		if err != nil{
-			fmt.Println("json.Marshal(ProblemDetails) err",err)
-		}
-		return c.JSON(http.StatusNotFound,ProblemDetailsJson)
-	}
-
+	
 	// 从request中取body
 	var result []byte
-	result, err = ioutil.ReadAll(c.Request().Body)
+	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
 		fmt.Println("ioutil.ReadAll err:", err)
 		return err
@@ -72,30 +60,41 @@ func RegistrationStatusUpdate(c echo.Context)error{
 		fmt.Println("json.Unmarshal err:", err)
 		return err
 	}
-	
-	if UeRegStatusUpdateReqData.TransferStatus == "TRANSFERRED"{
-		if  SendCompleteUEContext() {
+
+	//根据ueContextId找到对应的UEContext
+	ueContextId := c.Param("ueContextId")
+	ueContext := handler.GetUEContext(ueContextId,)
+	if ueContext != nil{
+		ProblemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
+		ProblemDetailsJson,err := json.Marshal(ProblemDetails)
+		if err != nil{
+			fmt.Println("json.Marshal(ProblemDetails) err",err)
+		}
+		return c.JSON(http.StatusNotFound,ProblemDetailsJson)
+	}
+	if UeRegStatusUpdateReqData.TransferStatus == models.TRANSFERRED{
+		if  handler.SendCompleteUEContext() {
 			//移除individual ueContext resource
-			RemoveIndividualUEContextResource()
+			handler.RemoveIndividualUEContextResource()
 		}else{//old amf 没有对non-3GPP接入的new amf发送MM和PDU
 			//保持仅含有MM和PDU的non-3GPP接入的UEContext
-			Keepnon_3GPPMMPDUUEContext()
+			handler.Keepnon_3GPPMMPDUUEContext()
 		}
 		//释放所有的toReleaseSessionList 中的PDU会话
 		for _, p := range UeRegStatusUpdateReqData.ToReleaseSessionList {
-			err = ReleasePDUSession(p)
+			err = handler.ReleasePDUSession(p)
 			if err != nil {
 				fmt.Println("release pdu session err",err)
 				return err
 			}
 		}
 	}else if UeRegStatusUpdateReqData.TransferStatus == "NOT_TRANSFERRED"{
-		keepUEContext()
+		handler.keepUEContext()
 	}
 
 	//结束AM Policy Association 和/或 UE Policy Association
 	if UeRegStatusUpdateReqData.PcfReselectedInd == true{
-		TerminateAMPolicyAssociationOrAndUEPolicyAssociation()
+		handler.TerminateAMPolicyAssociationOrAndUEPolicyAssociation()
 	}
 	//
 	if len(UeRegStatusUpdateReqData.SmfChangeInfoList)>0{
@@ -116,23 +115,7 @@ func RegistrationStatusUpdate(c echo.Context)error{
 	//TODO: Uncomment the next line to return response Response(404, ProblemDetails{}) or use other options such as http.Ok ...
 	//return Response(404, ProblemDetails{}), nil
 }
-//TS 29.518 5.2.2.2.2.1 释放PDU会话
-func ReleasePDUSession(a int32)error{
-	return nil
-}
-//TS 29.518 5.2.2.2.2.1 判断是否发送包含MM和PDU的完整的UEContext
-func SendCompleteUEContext()bool{
-	return false
-}
-//TS 29.518 5.2.2.2.2.1 结束AM Policy Association 并且/或者 UE Policy Association
-func TerminateAMPolicyAssociationOrAndUEPolicyAssociation(){
-}
-//TS 29.518 5.2.2.2.2.1 移除individual ueContext resource
-func RemoveIndividualUEContextResource(){}
-//TS 29.518 5.2.2.2.2.1 保持仅含有non-3GPP接入相关的MM和PDU的UEContext
-func Keepnon_3GPPMMPDUUEContext(){}
-//TS 29.518 5.2.2.2.2.1 保持UEContext，好像没有发生transfer
-func keepUEContext(){}
+
 // ReleaseUEContext - Namf_Communication ReleaseUEContext service Operation
 //func (s *IndividualUeContextDocumentApiService) ReleaseUEContext(ctx context.Context, ueContextId string, ueContextRelease UeContextRelease) (ImplResponse, error) {
 func ReleaseUEContext(c echo.Context)error {
