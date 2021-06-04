@@ -1,10 +1,13 @@
 package main
 
 import (
-
-	"github.com/labstack/echo"
+	"fmt"
+	"math/rand"
 )
 
 func main(){
-	e := echo.New()
+	for i:=0;i<10;i++{
+		fmt.Println(rand.Intn(10))
+	}
+
 }

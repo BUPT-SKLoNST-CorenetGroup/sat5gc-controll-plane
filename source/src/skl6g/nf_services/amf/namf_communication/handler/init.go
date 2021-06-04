@@ -5,15 +5,16 @@ import (
 	"../../models"
 	"fmt"
 	"github.com/labstack/echo"
+	"math/rand"
 )
 /*
 *用于AMF的初始化处理
-*1.初始化AMF数据结构
+*1.初始化AMF数据结构和一些全局变量
 *2.注册路由
 *3.如果是Old AMF,则初始化一个用于测试的UEContext
 */
 var AMF models.AMFInfo
-
+var ChinaMobileMNC = []string{"00","02","04","07","08"}
 //customized
 //功能:初始化AMF相关数据结构和功能
 func Init(c *echo.Group,port string){
@@ -32,13 +33,15 @@ func initAMF(){
 		AmfSetId: "00",
 		AmfPointer: "0",
 	}
+	AMF.PlmnId = GenerateRandomPlmnId()
 	AMF.ListOfUeContextTransferReqData = make(map[string] *models.UeContextTransferReqData)
 	AMF.ListOfPDUSessionUE = make(map[int32]string)
 	AMF.ListOfPduSessionContext = make(map[int32] *models.PduSessionContext)
+	fmt.Println("AMF info:",AMF)
 }
 
 //customized
-//功能:初始化UeContext
+//功能:初始化一个UeContext
 func initUeContext(port string){
 	//对应Old AMF的port,生成一个测试用的UEContext
 	supi := models.Supi{
@@ -69,5 +72,13 @@ func initUeContext(port string){
 		AMF.ListOfG3PPUe[TransferG5_GUTI(g5GUTI)] = &ueContext
 		fmt.Print("Init ueContext succeed\n")
 	}
+}
 
+//customized
+//功能:随机生成一个中国移动的Plmn id
+func GenerateRandomPlmnId()models.PlmnId{
+	var plmnid models.PlmnId
+	plmnid.Mcc = "460"//代表中国
+	plmnid.Mnc = ChinaMobileMNC[rand.Intn(len(ChinaMobileMNC))]
+	return plmnid
 }

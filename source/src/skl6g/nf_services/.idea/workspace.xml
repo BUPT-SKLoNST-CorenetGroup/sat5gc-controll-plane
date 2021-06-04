@@ -26,15 +26,40 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="d1670e56-d362-4f3f-99f0-6c74d7b42776" name="Default Changelist" comment="">
+      <change afterPath="$PROJECT_DIR$/../../../../document/images/image-20210604182735995.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../../../../document/images/image-20210604182751638.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../../../../document/images/image-20210604182811845.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../../../../document/images/image-20210604182843042.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../../../../document/images/image-20210604182924081.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../../../../document/images/image-20210604183011596.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../../../../document/images/image-20210604183138675.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../../../../document/images/image-20210604183310995.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../../../../document/images/image-20210604184548158.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../../../../document/images/ue_registration_procedure.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../../../../document/代码流程图.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../../../../document/测试截图.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../../../../learning/images/image-20210604112234737.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../../../../learning/images/image-20210604112236732.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/amf/models/c_model_registration_accept.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/amf/models/c_model_suci.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/amf/namf_communication/handler/registration_accept.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/gnb/handler/registration_accept.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ue/procedures/accept_registration_accept.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../../document/ue_amf.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../../../document/ue_amf.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../../document/问题及注意.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../../../document/问题及注意.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../../document/项目进度.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../../../document/项目进度.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../../learning/5g_noun.md" beforeDir="false" afterPath="$PROJECT_DIR$/../../../../learning/5g_noun.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/amf/models/c_model_registration_request.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/models/c_model_registration_request.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/models/c_model_amf.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/models/c_model_amf.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/amf_func.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/amf_func.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/init.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/init.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/n2_message.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/n2_message.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/amf/namf_communication/namf_communication.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/namf_communication.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/amf/namf_communication/services/api_individual_ue_context_document_service.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/services/api_individual_ue_context_document_service.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/config/config.go" beforeDir="false" afterPath="$PROJECT_DIR$/config/service_config.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ue/handler/registration_request.go" beforeDir="false" afterPath="$PROJECT_DIR$/ue/handler/registration_request.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/ue_context.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/ue_context_transfer.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/test/test1/test.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/test/test1/test.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/c_models/a.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/gnb/handler/router.go" beforeDir="false" afterPath="$PROJECT_DIR$/gnb/handler/router.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test_connection/ue/test.go" beforeDir="false" afterPath="$PROJECT_DIR$/test_connection/test.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ue/procedures/router.go" beforeDir="false" afterPath="$PROJECT_DIR$/ue/procedures/router.go" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -67,7 +92,7 @@
     <property name="go.import.settings.migrated" value="true" />
     <property name="go.sdk.automatically.set" value="true" />
     <property name="go.tried.to.enable.integration.vgo.integrator" value="true" />
-    <property name="last_opened_file_path" value="$PROJECT_DIR$/c_models" />
+    <property name="last_opened_file_path" value="$USER_HOME$" />
     <property name="node.js.detected.package.eslint" value="true" />
     <property name="node.js.detected.package.tslint" value="true" />
     <property name="node.js.path.for.package.eslint" value="project" />
@@ -76,17 +101,18 @@
     <property name="node.js.selected.package.tslint" value="(autodetect)" />
   </component>
   <component name="RecentsManager">
-    <key name="MoveFile.RECENT_KEYS">
-      <recent name="C:\my_pro\source\source\src\skl6g\nf_services\amf\models" />
-      <recent name="C:\my_pro\source\source\src\skl6g\nf_services\ue\procedures" />
-      <recent name="C:\my_pro\source\source\src\skl6g\nf_services" />
-      <recent name="C:\my_pro\source\source\src\skl6g\nf_services\ue\service" />
-    </key>
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\my_pro\source\source\src\skl6g\nf_services\c_models" />
       <recent name="C:\my_pro\source\source\src\skl6g\nf_services\amf\models" />
       <recent name="C:\my_pro\source\source\src\skl6g\nf_services\models" />
       <recent name="C:\my_pro\source\source\src\skl6g\nf_services\ue\models" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\my_pro\source\source\src\skl6g\nf_services\test_connection" />
+      <recent name="C:\my_pro\source\source\src\skl6g\nf_services\amf\models" />
+      <recent name="C:\my_pro\source\source\src\skl6g\nf_services\ue\procedures" />
+      <recent name="C:\my_pro\source\source\src\skl6g\nf_services" />
+      <recent name="C:\my_pro\source\source\src\skl6g\nf_services\ue\service" />
     </key>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
@@ -129,9 +155,9 @@
       <screen x="0" y="0" width="1280" height="720" />
     </state>
     <state x="211" y="102" width="723" height="594" key="find.popup/0.0.1280.720@0.0.1280.720" timestamp="1622770033835" />
-    <state x="303" y="41" width="672" height="678" key="search.everywhere.popup" timestamp="1622723379661">
+    <state x="303" y="41" width="672" height="678" key="search.everywhere.popup" timestamp="1622796142635">
       <screen x="0" y="0" width="1280" height="720" />
     </state>
-    <state x="303" y="41" width="672" height="678" key="search.everywhere.popup/0.0.1280.720@0.0.1280.720" timestamp="1622723379661" />
+    <state x="303" y="41" width="672" height="678" key="search.everywhere.popup/0.0.1280.720@0.0.1280.720" timestamp="1622796142635" />
   </component>
 </project>

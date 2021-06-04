@@ -967,11 +967,11 @@ UE返回含有SUCI的 Identity Response message，UE通过使用HPLMN的公钥�
 
 > When the serving AMF has changed, the new serving AMF notifies the SMF for each PDU Session that it has  taken over the responsibility of the signalling path towards the UE: the new serving AMF invokes the  **Nsmf_PDUSession_UpdateSMContext** service operation using SMF information received from the old AMF at  step 5. It also indicates whether the PDU Session is to be re-activated.
 
-IF
+**IF**
 
 ​		服务的AMF发生了改变
 
-THEN
+**THEN**
 
 ​		New AMF通知每个PDU Session的SMF它已经接管了对UE的responsibility of the signalling path，通过
 
@@ -1005,9 +1005,173 @@ THEN
 
 ### 20.Void
 
-### 21.New AMF--->UE
+### 21.New AMF--->UE(Send Registration Accept)
+
+本步骤只看了与5G-GUTI和Registration Area相关的信息，具体的参数信息未看
 
 > New AMF to UE: Registration Accept (5G-GUTI, Registration Area, [Mobility restrictions], [PDU Session  status], [Allowed NSSAI], [Mapping Of Allowed NSSAI], [Configured NSSAI for the Serving PLMN],  [Mapping Of Configured NSSAI], [rejected S-NSSAIs], [Pending NSSAI], [Mapping Of Pending NSSAI],[Periodic Registration Update timer], [Active Time], [Strictly Periodic Registration Timer Indication], [LADN  Information], [accepted MICO mode], [IMS Voice over PS session supported Indication], [Emergency Service  Support indicator], [Accepted DRX parameters for E-UTRA and NR], [Accepted DRX parameters for NB-IoT],  [extended idle mode DRX parameters], [Paging Time Window], [Network support of Interworking without  N26], [Access Stratum Connection Establishment NSSAI Inclusion Mode], [Network Slicing Subscription  Change Indication], [Operator-defined access category definitions], [List of equivalent PLMNs], [Enhanced  Coverage Restricted information], [Supported Network Behaviour], [Service Gap Time], [PLMN-assigned UE  Radio Capability ID], [PLMN-assigned UE Radio Capability ID deletion], [WUS Assistance Information],  [Truncated 5G-S-TMSI Configuration]).
+
+---
+
+> The AMF sends a Registration Accept message to the UE indicating that the Registration Request has been  accepted. **5G-GUTI** is included if the AMF allocates a new 5G-GUTI.    
+
+**IF**
+
+​		AMF为UE分配了新的5G-GUTI
+
+**THEN**
+
+​		Registration Accept message中要包含新的5G-GUTI
+
+<font color ="orange">已实现</font>
+
+---
+
+> Upon receiving a Registration Request  message of type "**Initial Registration**" or "**mobility registration update**" from the UE, the AMF shall include a  new 5G-GUTI in the Registration Accept message.
+>
+> Upon receiving a Registration Request message of type  "**periodic registration update**" from the UE, the AMF should include a new 5G-GUTI in the Registration Accept  message.
+
+**IF**
+
+​		Registration Request中的注册类型为**Initial Registration**或**mobility registration update**或
+
+​		**periodic registration update**
+
+**THEN**
+
+​		Registration Accept message中要包含一个新的5G-GUTI
+
+<font color ="orange">已实现</font>
+
+---
+
+> If the UE is already in RM-REGISTERED state via another access in the same PLMN, the UE shall  use the **5G-GUTI** received in the Registration Accept for both registrations.
+
+**IF**
+
+​		UE已经通过另一个接入在同样的PLMN处于RM-REGISTERED状态
+
+**THEN**
+
+​		UE应该对两个注册都使用Registration Accept中收到的5G-GUTI
+
+<font color="red">未实现</font>
+
+---
+
+> If no **5G-GUTI** is included in the Registration Accept, then the UE uses the 5G-GUTI assigned for the existing registration also for the new  registration.
+
+**IF**
+
+​		Registration Accept中没有5G-GUTI
+
+**THEN**
+
+​		UE对新的注册也使用已有注册分配的5G-GUTI
+
+<font color ="orange">已实现</font>
+
+---
+
+>  If the AMF allocates a new **Registration area**, it shall send the Registration area to the UE via  Registration Accept message. 
+
+**IF**
+
+​		AMF分配了新的Registration area
+
+**THEN**
+
+​		Registration Accept message中要包含Registration area
+
+<font color ="orange">已实现</font>
+
+---
+
+> If there is no **Registration area** included in the Registration Accept message, the  UE shall consider the old Registration Area as valid.
+
+**IF**
+
+​		Registration Accept message中没有Registration area
+
+**THEN**
+
+​		UE应该认为旧的Registration Area有效
+
+<font color ="orange">已实现</font>
+
+---
+
+> **Mobility Restrictions** is included if mobility restrictions  applies for the UE and Registration Type is not Emergency Registration. 
+
+**IF**
+
+​		1.**mobility restrictions**应用在UE
+
+​		2.注册类型不是**Emergency Registration**
+
+**THEN**
+
+​		Registration Accept message中包含Mobility Restrictions
+
+<font color="red">未实现</font>
+
+---
+
+>  The AMF indicates the established  PDU Sessions to the UE in the PDU Session status. The UE removes locally any internal resources related to  PDU Sessions that are not marked as established in the received PDU Session status.
+
+1.AMF在PDU Session status中指出了UE建立的PDU Session
+
+2.UE在本地移除所有没有在收到的PDU Session status中标出的PDU Sessions的任何内部资源
+
+<font color="red">未实现</font>
+
+---
+
+> If the AMF invokes the  Nsmf_PDUSession_UpdateSMContext procedure for UP activation of PDU Session(s) in step 18 and receives  rejection from the SMF, then the AMF indicates to the UE the PDU Session ID and the cause why the User  Plane resources were not activated.
+
+**IF**
+
+​		1.AMF在step18中使用了**Nsmf_PDUSession_UpdateSMContext**
+
+​		2.收到了SMF的拒绝
+
+**THEN**
+
+​		AMF给UE指出对应的PDU Session ID和User Plane资源没有激活的原因
+
+<font color="red">未实现</font>
+
+---
+
+> When the UE is connected to the two AMFs belonging to different PLMN  via 3GPP access and non-3GPP access then the UE removes locally any internal resources related to the PDU  Session of the current PLMN that are not marked as established in received PDU Session status.
+
+**IF**
+
+​		UE通过3GPP和非3GPP连接到了两个属于不同PLMN的AMF(意思应该就是两个不同PLMN的AMF，UE
+
+​		一个通过3GPP连接，一个通过非3GPP连接，不是说对两个AMF同时建立了3GPP和非3GPP连接)
+
+**THEN**	
+
+​		UE在本地移除所有没有在收到的PDU Session status中标出建立的且与当前PLMN的PDU Session相关的内部
+
+​		资源
+
+<font color="red">未实现</font>
+
+---
+
+>  If the PDU Session status information was in the Registration Request, the AMF shall indicate the PDU Session status to the  UE. 
+
+**IF**
+
+​		Registration Request中包含PDU  Session status信息
+
+**THEN**
+
+​		AMF应该在Registration Accept message中给UE指出
+
+<font color="red">未实现</font>
 
 # PDU会话建立
 

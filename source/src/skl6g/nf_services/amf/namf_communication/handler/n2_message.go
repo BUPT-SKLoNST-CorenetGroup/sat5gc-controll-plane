@@ -137,6 +137,8 @@ func HandleN2Message(c echo.Context)error{
 	}else{
 		//UEContext就在本AMF中，不用请求Old AMF恢复UEContext——跳过step 4,5
 	}
+	fmt.Println("UE registration steps 6——20 skip")
+	SendUERegistrationAccept(N2Message.RegistrationRequest)
 	return nil
 }
 

@@ -15,10 +15,10 @@ func N2Relocation(Plmnid models.PlmnId)bool{
 	//old amf判断N2接口不能重定位到new amf，return true
 	//中国移动的MCC为460，MNC可为00,02,04,07,08
 	//这里定义如果plmnid不是中国移动，则判定无法重定位
-	chinaMobileMNC := []string{"00","02","04","07","08"}
+
 	chinaMCC := "460"
 	plmnid := Plmnid.Mcc+Plmnid.Mnc
-	for _,MNC := range chinaMobileMNC{
+	for _,MNC := range ChinaMobileMNC{
 		if plmnid == chinaMCC + MNC{
 			return true
 		}

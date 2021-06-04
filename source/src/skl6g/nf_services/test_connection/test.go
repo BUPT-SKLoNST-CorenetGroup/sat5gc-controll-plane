@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"io/ioutil"
 	"net/http"
-	"../../config"
+	"../config"
 	"strings"
 )
 
 func main(){
-	Address := fmt.Sprintf("http://%s:%s/ue/registration_request",config.Ip,config.UePort)
+	Address := fmt.Sprintf("http://%s:%s/ue/RegistrationRequest",config.Ip,config.UePort)
 	fmt.Println(Address)
 	resp, err := http.Post(Address,
 		"application/json;charset=utf-8",

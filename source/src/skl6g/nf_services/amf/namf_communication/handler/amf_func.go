@@ -37,6 +37,11 @@ func TransferSupi(supi models.Supi)string{
 }
 
 //customized
+//功能:得到Old AMF返回给New AMF的UE的suci
+func GetUESuci(ueContext *models.UeContext)string{
+	return ""
+}
+//customized
 //功能:保存请求得到的UEContext
 func SaveUEContext(ueContextID string,ueContext *models.UeContext,accessType models.AccessType){
 	if accessType == models.G3PP_ACCESS{

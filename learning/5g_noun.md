@@ -64,6 +64,8 @@ FROM：https://www.techplayon.com/5g-identifiers-supi-and-suci/
 
 FROM：https://www.techplayon.com/5g-identifiers-supi-and-suci/
 
+<img src="images/image-20210604112236732.png" alt="image-20210604112236732" style="zoom:50%;" />
+
 <img src="./images/v2-266009a4beecf1d445a705b328414276_1440w.jpg" style="zoom:47%;" />
 
 <img src="https://res-static.hc-cdn.cn/fms/img/c678ca9a3abf0a0d9295b55f621207591603441139168.png" alt="5G系统——5G-GUTI、5G-TMSI、5G-S-TMSI、SUPI、SUCI2" style="zoom:50%;" />
@@ -171,3 +173,5 @@ FROM：https://zh.wikipedia.org/wiki/%E7%A7%BB%E5%8A%A8%E8%AE%BE%E5%A4%87%E7%BD%
 ### RACS——Radio Capabilities Signalling optimisation
 
 ### MICO——Mobile Initiated Connection Only
+
+### USIM ——Universal Subscriber Identity Module
