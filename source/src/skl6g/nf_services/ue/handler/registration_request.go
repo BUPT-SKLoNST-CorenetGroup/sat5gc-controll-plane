@@ -4,6 +4,7 @@ import (
 	"../../amf/models"
 	"encoding/json"
 	"fmt"
+	"../../config"
 )
 
 //生成An message json
@@ -40,6 +41,7 @@ func GetAnParameters() models.AnParameters{
 			Sst: 1,
 			Sd: "",
 		},
+		EstablishmentCause : models.INIT_REG,
 	}
 	return AnParameters
 }
@@ -59,7 +61,16 @@ func GetRegistrationRequest() models.RegistrationRequest{
 			},
 			Tmsi: "00000000",
 		},
+		Pei: config.Pei,
+		Supi:models.Supi{
+			PlmnId: models.PlmnId{
+				Mcc: "460",
+				Mnc: "00",
+			},
+			Msin: "1357924680",
+		},
 		UseG5_GUTI: true,
+		AccessType: models.G3PP_ACCESS,
 	}
 	return RegistrationRequest
 }

@@ -12,6 +12,7 @@ import (
 	"../../../config"
 	"../../models"
 )
+
 //customized
 //功能:处理N2Message
 func HandleN2Message(c echo.Context)error{
@@ -32,9 +33,9 @@ func HandleN2Message(c echo.Context)error{
 	fmt.Println("Accept N2Message succeed")
 	fmt.Println("N2Message:",N2Message)
 	/*------------------------------主逻辑------------------------------*/
-	G5_GUTI := GetG5_GUTI(N2Message.RegistrationRequest)
+	G5_GUTI := TransferG5_GUTI(N2Message.RegistrationRequest.G5_GUTI)
 	if N2Message.RegistrationRequest.UseG5_GUTI == true &&
-		GetUEContext(G5_GUTI,models.AccessType(N2Message.RegistrationRequest.AccessType)) == nil{
+		GetUEContext(G5_GUTI,N2Message.RegistrationRequest.AccessType) == nil{
 		//1.请求Old AMF的UeContextTransfer服务
 		//根据N2Message生成UEContextTransferReqData
 		UEContextTransferReqData := GenerateUEContextTransferReqData(N2Message)
@@ -59,13 +60,29 @@ func HandleN2Message(c echo.Context)error{
 			fmt.Println("ioutil error",err)
 			return err
 		}
+		if resp.StatusCode == http.StatusForbidden{
+			fmt.Println(string(body))
+			return fmt.Errorf("Old AMF err")
+		}else if resp.StatusCode == http.StatusNotFound{
+			var ProblemDetails models.ProblemDetails
+			err := json.Unmarshal(body,&ProblemDetails)
+			if err != nil{
+				fmt.Println("json.Marshal ProblemDetails err",err)
+				return err
+			}
+			fmt.Println(ProblemDetails)
+			return fmt.Errorf("Old AMF err")
+		}
 		var UEContextTransferRspData models.UeContextTransferRspData
 		err = json.Unmarshal(body,&UEContextTransferRspData)
 		if err != nil{
 			fmt.Println("json unmarshal err",err)
 			return err
 		}
-		fmt.Println("Receive UEContextTransferRspData succeed",UEContextTransferRspData)
+		//保存请求得到的UEContext
+		SaveUEContext(G5_GUTI,&UEContextTransferRspData.UeContext,UEContextTransferReqData.AccessType)
+		fmt.Println("Receive UEContextTransferRspData succeed")
+		fmt.Println("UEContextTransferRspData:",UEContextTransferRspData)
 
 		//2.UeContextTransfer服务成功，请求Old AMF的RegistrationStatusUpdate服务
 		var UeRegStatusUpdateReqData *models.UeRegStatusUpdateReqData
@@ -77,7 +94,7 @@ func HandleN2Message(c echo.Context)error{
 		}
 		UeRegStatusUpdateReqDataJson,err := json.Marshal(UeRegStatusUpdateReqData)
 		if err != nil{
-			fmt.Println("json marshl err",err)
+			fmt.Println("json marshal err",err)
 			return err
 		}
 		reader = bytes.NewReader(UeRegStatusUpdateReqDataJson)
@@ -96,15 +113,29 @@ func HandleN2Message(c echo.Context)error{
 			fmt.Println("ioutil error",err)
 			return err
 		}
+		if resp.StatusCode == http.StatusForbidden{
+			fmt.Println(string(body))
+			return fmt.Errorf("Old AMF err")
+		}else if resp.StatusCode == http.StatusNotFound{
+			var ProblemDetails models.ProblemDetails
+			err := json.Unmarshal(body,&ProblemDetails)
+			if err != nil{
+				fmt.Println("json.Marshal ProblemDetails err",err)
+				return err
+			}
+			fmt.Println(ProblemDetails)
+			return fmt.Errorf("Old AMF err")
+		}
 		var RegStatusUpdateRspData models.UeRegStatusUpdateRspData
 		err = json.Unmarshal(body,&RegStatusUpdateRspData)
 		if err != nil{
 			fmt.Println("json unmarshal err",err)
 			return err
 		}
-		fmt.Println("Receive RegStatusUpdateRspData succeed",RegStatusUpdateRspData)
+		fmt.Println("Receive RegStatusUpdateRspData succeed")
+		fmt.Println("RegStatusUpdateRspData:",RegStatusUpdateRspData)
 	}else{
-
+		//UEContext就在本AMF中，不用请求Old AMF恢复UEContext——跳过step 4,5
 	}
 	return nil
 }

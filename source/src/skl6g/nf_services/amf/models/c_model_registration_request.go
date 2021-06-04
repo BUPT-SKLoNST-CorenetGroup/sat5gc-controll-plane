@@ -7,7 +7,7 @@ type RegistrationRequest struct {
 	Pei string `json:"pei,omitempty"`
 	//optional
 	NssaiMappingList []NssaiMapping `json:"nssaiMappingList,omitempty"`
-	Supi string `json:"supi,omitempty"`
+	Supi Supi `json:"supi,omitempty"`
 	// customized
 	UseG5_GUTI bool `json:"useG5_GUTI"`
 	AccessType AccessType `json:"accessType"`

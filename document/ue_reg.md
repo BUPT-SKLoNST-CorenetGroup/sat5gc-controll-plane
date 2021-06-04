@@ -138,6 +138,8 @@ AMF返回的——UeContextTransferRspData：
 
 <font color="orange">已实现</font>
 
+---
+
 > If the reason attribute is "**MOBI_REG**" and integrity check is successful, the (source) AMF shall respond with the status code "200 OK". The payload of the response shall be an object of "UeContextTransferRspData" data type, containing:
 >
 > a)  the representation of the complete UE Context including **available** **MM** and **PDU Session Contexts**; or
@@ -164,7 +166,7 @@ AMF返回的——UeContextTransferRspData：
 
 ​		**ELSE**
 
-​				以Non_3GPP接入时的UE Context中包含可用的MM和PDU Session Contexts
+​				请求的接入类型对应的UE Context中包含可用的MM和PDU Session Contexts
 
 ​		AMF respond **200 OK** && return **UeContextTransferRspData**
 
@@ -351,36 +353,48 @@ New AMF发送POST请求到Old AMF的RegistrationStatusUpdate服务
 
 > Once the update is received, the source AMF shall:
 >
-> \-  **remove** the individual ueContext resource and **release** any PDU session(s) in the toReleaseSessionList attribute, **if** the transferStatus attribute included in the POST request body is set to "**TRANSFERRED**" and if the source AMF **transferred** the complete UE Context including all MM contexts and PDU Session Contexts. The source AMF **may choose** to start a timer to supervise the release of the UE context resource and may keep the individual ueContext resource until the timer expires. If the pcfReselectedInd is set to true, the source AMF shall **terminate** the AM Policy Association and/or the UE Policy Association that the source AMF has to the old PCF.
+> \-  **remove** the individual ueContext resource and **release** any PDU session(s) in the toReleaseSessionList attribute, **if** the transferStatus attribute included in the POST request body is set to "**TRANSFERRED**" and if the source AMF **transferred** the complete UE Context including all MM contexts and PDU Session Contexts. The source AMF **may choose** to start a timer to supervise the release of the UE context resource and may keep the individual ueContext resource until the timer expires. If the **pcfReselectedInd** is set to true, the source AMF shall **terminate** the AM Policy Association and/or the UE Policy Association that the source AMF has to the old PCF.
 >
 
 **IF**
 
-​		1.transferStatus == TRANSFERRED
+​		1.transferStatus == **TRANSFERRED**
 
- 		2.old amf发送了完整的包含MM和PDU的UE Context
+ 		2.old amf发送了完整的**包含MM和PDU会话的UE Context**（对应于reason == MOBI_REG **&&** integrity
+
+​		 check）
 
 **THEN**
 
-​		old amf移除individual ueContext resource，释放PDU in toReleaseSessionList 
+​		old amf**移除**individual ueContext resource，**释放**PDU in toReleaseSessionList 
 
 **IF** 
 
-​		pcfReselectedInd == true
+​		**pcfReselectedInd** == true
 
 **THEN**
 
 ​		old amf 应该对old pcf结束其有的AM Policy Association 并且/或者UE Policy Association
 
-> \-  keep the UE context only including the MM context and PDU session(s) associated to the non-3GPP access, **if** the transferStatus attribute included in the POST request body is set to " TRANSFERRED" and **if** the source AMF did not transfer the MM context and PDU Session Contexts for the non-3GPP access type; the AMF shall release any PDU session(s) in the **toReleaseSessionList** attribute. The source AMF may choose to start a timer and keep the MM context and PDU session(s) associated to the 3GPP access until the timer expires.
+<font color="orange">已实现</font>
+
+---
+
+> \-  keep the UE context only including the MM context and PDU session(s) associated to the non-3GPP access, **if** the transferStatus attribute included in the POST request body is set to " **TRANSFERRED**" and **if** the source AMF did not transfer the MM context and PDU Session Contexts for the non-3GPP access type; the AMF shall release any PDU session(s) in the **toReleaseSessionList** attribute. The source AMF may choose to start a timer and keep the MM context and PDU session(s) associated to the 3GPP access until the timer expires.
 
 **IF**
 
-​		transferStatus == TRANSFERRED **&&** old amf 没有对non-3GPP接入的new amf发送MM和PDU
+​		1.transferStatus == **TRANSFERRED**
+
+​		2.old amf 没有对non-3GPP接入的new amf发送MM和PDU——对应UEContextTransfer 2a条件中的逆
 
 **THEN**
 
-​		old amf 保持仅含有non-3GPP接入相关的MM和PDU的UEContext，释放PDU in toReleaseSessionList 
+​		old amf **保持**仅含有non-3GPP接入相关的MM和PDU的UEContext，**释放**PDU in toReleaseSessionList 
+
+<font color="orange">已实现</font>
+
+---
 
 > \-  keep the UE Context as if the context transfer procedure had not happened if the transferStatus attribute included in the POST request body is set to "NOT_TRANSFERRED".
 
@@ -391,6 +405,10 @@ New AMF发送POST请求到Old AMF的RegistrationStatusUpdate服务
 **THEN**
 
 ​		保持UE Context，好似context transfer procedure未发生
+
+<font color="orange">已实现</font>
+
+---
 
 ##### 2a.  On Success——Old AMF returns
 
@@ -404,6 +422,10 @@ New AMF发送POST请求到Old AMF的RegistrationStatusUpdate服务
 
 ​		对于将smfChangeIndication属性设置为“ CHANGED”或“ REMOVED”的smfChangeInfoList属性中列出的所		有PDU会话，源AMF仅应在I-SMF或V-SMF上释放SM上下文
 
+<font color="red">未实现</font>
+
+---
+
 > If some PDU sessions are not supported by the target AMF and thus not transferred to the target AMF, the source AMF shall release these PDU sessions after this step.
 
 **IF** 
@@ -414,19 +436,24 @@ New AMF发送POST请求到Old AMF的RegistrationStatusUpdate服务
 
 ​		old amf 应该在上一步之后释放这些PDU sessions
 
+<font color="red">未实现</font>
+
+---
+
 ##### 2b.  On failure or redirection
 
 <img src="images/image-20210526170029747.png" alt="image-20210526170029747" style="zoom:50%;" />
 
+其中，307,308<font color="red">未实现</font>
+
 #### AddedFunction
 
 ```go
+func ReleaseToReleaseSessionList
 func ReleasePDUSession
 func SendCompleteUEContext
 func TerminateAMPolicyAssociationOrAndUEPolicyAssociation
-func RemoveIndividualUEContextResource
-func Keepnon_3GPPMMPDUUEContext
-func keepUEContext
+func ReleaseUEContextResource
 ```
 
 

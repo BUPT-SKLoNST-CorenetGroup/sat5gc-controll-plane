@@ -40,22 +40,19 @@ func EBIAssignment(c echo.Context)error {
 // RegistrationStatusUpdate - Namf_Communication RegistrationStatusUpdate service Operation
 //func (s *IndividualUeContextDocumentApiService) RegistrationStatusUpdate(ctx context.Context, ueContextId string, ueRegStatusUpdateReqData UeRegStatusUpdateReqData) (ImplResponse, error) {
 func RegistrationStatusUpdate(c echo.Context)error{
-	fmt.Println("enter")
 	var UeRegStatusUpdateReqData models.UeRegStatusUpdateReqData
 	var UeRegStatusUpdateRspData models.UeRegStatusUpdateRspData
 	
-	//从request中取body
-	var result []byte
+	//从request中取body并以json格式解码
 	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
-		fmt.Println("ioutil.ReadAll err:", err)
-		return err
+		fmt.Println("ioutil ReadAll err:", err)
+		return c.String(http.StatusForbidden,"Old AMF accept UeRegStatusUpdateReqData failed")
 	}
-	//以json格式解码
 	err = json.Unmarshal(result, &UeRegStatusUpdateReqData)
 	if err != nil {
-		fmt.Println("json.Unmarshal err:", err)
-		return err
+		fmt.Println("json Unmarshal err:", err)
+		return c.String(http.StatusForbidden,"Old AMF accept UeRegStatusUpdateReqData failed")
 	}
 
 	//根据ueContextId找到对应的UEContext
@@ -63,7 +60,7 @@ func RegistrationStatusUpdate(c echo.Context)error{
 	UeContextTransferReqData := handler.AMF.ListOfUeContextTransferReqData[ueContextId]
 	AccessType := UeContextTransferReqData.AccessType
 	ueContext := handler.GetUEContext(ueContextId,AccessType)
-	if ueContext != nil{
+	if ueContext == nil{
 		ProblemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
 		ProblemDetailsJson,err := json.Marshal(ProblemDetails)
 		if err != nil{
@@ -107,13 +104,8 @@ func RegistrationStatusUpdate(c echo.Context)error{
 	if len(UeRegStatusUpdateReqData.SmfChangeInfoList)>0{}
 
 	UeRegStatusUpdateRspData = models.UeRegStatusUpdateRspData{RegStatusTransferComplete:true}
-	UeRegStatusUpdateRspDataJson,err := json.Marshal(UeRegStatusUpdateRspData)
-	if err != nil{
-		fmt.Println("json.Marshal error",err)
-		return err
-	}
 	fmt.Println("Handle succeed,return UeRegStatusUpdateRspDataJson")
-	return c.JSON(http.StatusOK,UeRegStatusUpdateRspDataJson)
+	return c.JSON(http.StatusOK,UeRegStatusUpdateRspData)
 }
 
 // ReleaseUEContext - Namf_Communication ReleaseUEContext service Operation
@@ -132,7 +124,6 @@ func RelocateUEContext(c echo.Context)error{
 // UEContextTransfer - Namf_Communication UEContextTransfer service Operation
 //func (s *IndividualUeContextDocumentApiService) UEContextTransfer(ctx context.Context, ueContextId string, ueContextTransferReqData UeContextTransferReqData) (ImplResponse, error) {}
 func UEContextTransfer(c echo.Context) error{
-	fmt.Println("enter")
 	var ueContextTransferReqData models.UeContextTransferReqData
 	var ueContextTransferRspData models.UeContextTransferRspData
 
@@ -151,11 +142,10 @@ func UEContextTransfer(c echo.Context) error{
 
 	ueContextId := c.Param("ueContextId")
 	handler.AMF.ListOfUeContextTransferReqData[ueContextId] = &ueContextTransferReqData
-	ueContext := &models.UeContext{}
+	var ueContext *models.UeContext
 	//根据ueContextId找到对应的UEContext
 	ueContext3GPP := handler.GetUEContext(ueContextId,models.G3PP_ACCESS)
 	ueContextNon3GPP := handler.GetUEContext(ueContextId,models.NON_3_GPP_ACCESS)
-	/*
 	if ueContext3GPP == nil && ueContextNon3GPP == nil{
 		ProblemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
 		ProblemDetailsJson,err := json.Marshal(ProblemDetails)
@@ -164,7 +154,6 @@ func UEContextTransfer(c echo.Context) error{
 		}
 		return c.JSON(http.StatusNotFound,ProblemDetailsJson)
 	}
-	 */
 	// 用定义的logger记录具体消息
 	//logs.GetCommonLogger().Infow("From AMF" + string(result))
 	fmt.Printf("Receive ueContextTransferReqData succeed,ueContextId is %s\n",ueContextId)
@@ -189,7 +178,11 @@ func UEContextTransfer(c echo.Context) error{
 		//  则UE Context只含有supi
 		if handler.GetUEContext(ueContextId,ueContextTransferReqData.AccessType) == nil &&
 			handler.N2Relocation(ueContextTransferReqData.PlmnId) == false{
-			ueContext = &models.UeContext{Supi: ueContext.Supi}
+			if ueContext3GPP != nil{
+				ueContext = &models.UeContext{Supi: ueContext3GPP.Supi}
+			}else if ueContextNon3GPP != nil{
+				ueContext = &models.UeContext{Supi: ueContextNon3GPP.Supi}
+			}
 		}else{//否则，UE Context只把PDU Session Contexts置为空
 			ueContext = handler.GetUEContext(ueContextId,ueContextTransferReqData.AccessType)
 			if ueContext == nil{
@@ -233,12 +226,7 @@ func UEContextTransfer(c echo.Context) error{
 		ueContext.SessionContextList = handler.GetPduSessionList(ueContextId)
 	}
 	ueContextTransferRspData = models.UeContextTransferRspData{UeContext: *ueContext}
-	ueContextTransferRspDataJson,err := json.Marshal(ueContextTransferRspData)
-	if err != nil{
-		fmt.Println("json Marshal error",err)
-		return err
-	}
 	fmt.Println("Handle succeed,return ueContextTransferRspDataJson")
-	return c.JSON(http.StatusOK,ueContextTransferRspDataJson)
+	return c.JSON(http.StatusOK,&ueContextTransferRspData)
 }
 

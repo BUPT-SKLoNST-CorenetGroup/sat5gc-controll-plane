@@ -1,23 +1,30 @@
 package handler
 
 import (
-	"github.com/labstack/echo"
+	"../../../config"
 	"../../models"
+	"fmt"
+	"github.com/labstack/echo"
 )
 /*
 *用于AMF的初始化处理
 *1.初始化AMF数据结构
+*2.注册路由
+*3.如果是Old AMF,则初始化一个用于测试的UEContext
 */
 var AMF models.AMFInfo
+
 //customized
-//功能:初始化
-func Init(c *echo.Group){
-	InitAMF()
+//功能:初始化AMF相关数据结构和功能
+func Init(c *echo.Group,port string){
+	initAMF()
 	NewRouter(c)
+	initUeContext(port)
 }
+
 //customized
 //功能:初始化AMF
-func InitAMF(){
+func initAMF(){
 	AMF.ListOfG3PPUe = make(map[string] *models.UeContext)
 	AMF.ListOfNon3GPPUe = make(map[string] *models.UeContext)
 	AMF.AmfId = models.AmfId{
@@ -28,4 +35,39 @@ func InitAMF(){
 	AMF.ListOfUeContextTransferReqData = make(map[string] *models.UeContextTransferReqData)
 	AMF.ListOfPDUSessionUE = make(map[int32]string)
 	AMF.ListOfPduSessionContext = make(map[int32] *models.PduSessionContext)
+}
+
+//customized
+//功能:初始化UeContext
+func initUeContext(port string){
+	//对应Old AMF的port,生成一个测试用的UEContext
+	supi := models.Supi{
+		PlmnId: models.PlmnId{
+			Mcc: "460",
+			Mnc: "00",
+		},
+		Msin: "1357924680",
+	}
+	g5GUTI := models.G5_GUTI{
+		PlmnId: models.PlmnId{
+			Mcc: "460",//中国
+			Mnc: "00",//中国移动
+		},
+		AmfId: models.AmfId{
+			AmfRegionId: "00",
+			AmfSetId: "000",
+			AmfPointer: "0",
+		},
+		Tmsi: "00000000",
+	}
+	ueContext := models.UeContext{
+		Supi:TransferSupi(supi),
+		SupiUnauthInd:false,//supi已授权
+		Pei: config.Pei,
+	}
+	if port == config.OldAmf{
+		AMF.ListOfG3PPUe[TransferG5_GUTI(g5GUTI)] = &ueContext
+		fmt.Print("Init ueContext succeed\n")
+	}
+
 }

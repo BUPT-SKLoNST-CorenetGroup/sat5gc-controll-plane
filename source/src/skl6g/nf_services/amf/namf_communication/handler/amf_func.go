@@ -18,15 +18,32 @@ func GetUEContext(UEContextId string,AccessType models.AccessType)*models.UeCont
 }
 
 //customized
-//功能:根据registration request得到对应的5g-guti
-func GetG5_GUTI(RegistrationRequest  models.RegistrationRequest)string{
-	G5_GUTI := RegistrationRequest.G5_GUTI.PlmnId.Mcc +
-				RegistrationRequest.G5_GUTI.PlmnId.Mnc +
-				RegistrationRequest.G5_GUTI.AmfId.AmfRegionId +
-				RegistrationRequest.G5_GUTI.AmfId.AmfSetId +
-				RegistrationRequest.G5_GUTI.AmfId.AmfPointer +
-				RegistrationRequest.G5_GUTI.Tmsi
-	return G5_GUTI
+//功能:根据结构体G5_GUTI得到对应的string类型的G5_GUTI
+func TransferG5_GUTI(G5_GUTI  models.G5_GUTI)string{
+	return G5_GUTI.PlmnId.Mcc +
+				G5_GUTI.PlmnId.Mnc +
+				G5_GUTI.AmfId.AmfRegionId +
+				G5_GUTI.AmfId.AmfSetId +
+				G5_GUTI.AmfId.AmfPointer +
+				G5_GUTI.Tmsi
+}
+
+//customized
+//功能:根据结构体Supi得到对应的string类型的Supi
+func TransferSupi(supi models.Supi)string{
+	return supi.PlmnId.Mcc+
+			supi.PlmnId.Mnc+
+			supi.Msin
+}
+
+//customized
+//功能:保存请求得到的UEContext
+func SaveUEContext(ueContextID string,ueContext *models.UeContext,accessType models.AccessType){
+	if accessType == models.G3PP_ACCESS{
+		AMF.ListOfG3PPUe[ueContextID] = ueContext
+	}else if accessType == models.NON_3_GPP_ACCESS{
+		AMF.ListOfNon3GPPUe[ueContextID] = ueContext
+	}
 }
 
 //来源:TS29518 5.2.2.2.1.1 2a
