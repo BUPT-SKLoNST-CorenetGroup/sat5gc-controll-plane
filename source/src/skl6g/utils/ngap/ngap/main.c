@@ -5,9 +5,14 @@
 #include "utils.h"
 #include <S-NSSAI.h>
 #include <aper_encoder.h>
+#include "test.h"
 
 int main()
 {
+
+    testBuildPlmnIdentity();
+
+
     NGAP_PDU_t * test;
 
     ServedGUAMIItem_t * servedGuamiItem1 = (ServedGUAMIItem_t *) calloc(1, sizeof(ServedGUAMIItem_t));

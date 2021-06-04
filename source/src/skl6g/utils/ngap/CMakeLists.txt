@@ -1901,4 +1901,6 @@ add_executable(ngap
         ngap/ngapIE.c
         ngap/ngapIE.h
         ngap/ngapMsg.c
-        ngap/ngapMsg.h)
+        ngap/ngapMsg.h
+        ngap/utils/test.h
+        ngap/utils/test.c)
