@@ -10,3 +10,5 @@ void setOctetString(OCTET_STRING_t* result, const char* buf);
 void setBitString(BIT_STRING_t* result, const char* buf);
 
 OCTET_STRING_t * PlmnIdentity2OctetString(const char* MCC, size_t MCCLen, const char* MNC, size_t MNCLen);
+
+BIT_STRING_t  * setAmfRegionID(int amfRegionID);

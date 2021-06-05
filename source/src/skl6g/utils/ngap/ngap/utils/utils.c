@@ -59,3 +59,13 @@ OCTET_STRING_t *PlmnIdentity2OctetString(const char *MCC, size_t MCCLen, const c
     return plmnIdentity;
 }
 
+BIT_STRING_t *setAmfRegionID(int amfRegionID) {
+    BIT_STRING_t * result;
+    result = (BIT_STRING_t *) calloc(1, sizeof(BIT_STRING_t));
+    result->buf = (uint8_t*) calloc(1, sizeof(uint8_t));
+    result->buf[0] = result->buf[0] | amfRegionID;
+    result->size = 1;
+    result->bits_unused = 0;
+    return  result;
+}
+

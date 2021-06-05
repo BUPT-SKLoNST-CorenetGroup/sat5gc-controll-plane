@@ -13,3 +13,10 @@ void testBuildPlmnIdentity() {
     printf("%x %x %x", *testplmnIdentity->buf, *(testplmnIdentity->buf + 1), *(testplmnIdentity->buf+2));
     fflush(stdout);
 }
+
+void testSetAmfRegionID() {
+    BIT_STRING_t *test;
+    test = setAmfRegionID(202);
+    printf("%x", *test->buf);
+    fflush(stdout);
+}
