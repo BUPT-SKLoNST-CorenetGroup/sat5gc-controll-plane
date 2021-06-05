@@ -69,3 +69,14 @@ BIT_STRING_t *setAmfRegionID(int amfRegionID) {
     return  result;
 }
 
+BIT_STRING_t *setAmfSetID(int amfSetID) {
+    BIT_STRING_t * result;
+    result = (BIT_STRING_t *) calloc(1, sizeof(BIT_STRING_t));
+    result->buf = (uint8_t*) calloc(2, sizeof(uint8_t));
+    result->buf[0] = result->buf[0] | (amfSetID >> 2);
+    result->buf[1] = (result->buf[1] | (amfSetID & 3)) << 6;
+    result->size = 2;
+    result->bits_unused = 6;
+    return  result;
+}
+

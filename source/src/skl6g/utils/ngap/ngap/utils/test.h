@@ -16,4 +16,6 @@ void testBuildPlmnIdentity();
 
 void testSetAmfRegionID();
 
+void testSetAmfSetID();
+
 #endif //NGAP_TEST_H

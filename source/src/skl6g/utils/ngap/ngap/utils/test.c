@@ -20,3 +20,10 @@ void testSetAmfRegionID() {
     printf("%x", *test->buf);
     fflush(stdout);
 }
+
+void testSetAmfSetID() {
+    BIT_STRING_t * test;
+    test = setAmfSetID(1016);
+    printf("%x %x", *test->buf, *(test->buf+1));
+    fflush(stdout);
+}

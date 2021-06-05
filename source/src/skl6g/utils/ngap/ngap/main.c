@@ -11,7 +11,10 @@ int main()
 {
 
 //    testBuildPlmnIdentity();
-    testSetAmfRegionID();
+//    testSetAmfRegionID();
+    testSetAmfSetID();
+
+
 
     NGAP_PDU_t * test;
 
