@@ -18,4 +18,9 @@ void testSetAmfRegionID();
 
 void testSetAmfSetID();
 
+void testSetSst();
+
+void testSetSd();
+
+
 #endif //NGAP_TEST_H
