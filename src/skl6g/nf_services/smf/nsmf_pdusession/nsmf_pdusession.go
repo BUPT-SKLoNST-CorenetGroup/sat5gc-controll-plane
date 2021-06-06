@@ -5,13 +5,11 @@ import (
 	"fmt"
 	"github.com/labstack/echo"
 	"github.com/labstack/echo/middleware"
-	"golang.org/x/net/http2"
 	"net/http"
 	"os"
 	"skl6g/config/cfginstance"
 	"skl6g/logs"
 	"skl6g/nf_services/smf/nsmf_pdusession/services"
-	"time"
 )
 
 func main(){
@@ -35,11 +33,11 @@ func main(){
 	e.POST(string(config.Nsmf_PDUSession), services.PostPDUSession)
 
 
-	s := &http2.Server{
-		MaxConcurrentStreams: 250,
-		MaxReadFrameSize:     1048576,
-		IdleTimeout:          10 * time.Second,
-	}
+	//s := &http2.Server{
+	//	MaxConcurrentStreams: 250,
+	//	MaxReadFrameSize:     1048576,
+	//	IdleTimeout:          10 * time.Second,
+	//}
 
 	logs.InitCommonLogger()
 	e.Use(middleware.Recover())
@@ -52,6 +50,6 @@ func main(){
 		Output: bufio.NewWriter(fd),
 	}))
 
-	e.Logger.Fatal(e.StartH2CServer(":20777", s))
-	//e.Logger.Fatal(e.StartTLS(":20777", config.Nsmf_pdusession_cert, config.Nsmf_pdusession_key))
+	//e.Logger.Fatal(e.StartH2CServer(":20777", s))
+	e.Logger.Fatal(e.StartTLS(":20777", config.Nsmf_pdusession_cert, config.Nsmf_pdusession_key))
 }
