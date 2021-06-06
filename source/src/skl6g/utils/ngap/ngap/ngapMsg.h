@@ -14,8 +14,8 @@
 #include <ServedGUAMIItem.h>
 #include <asn_SET_OF.h>
 
-//似乎不全？
 enum NGAPMessageType {
+    //似乎不全？
 	AMFConfigurationUpdate = 0,
 	HandoverCancel,
 	HandoverRequired,
@@ -146,3 +146,18 @@ void* newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enu
 //返回值：指向NGAP PDU的指针
 //参数：ngap pdu type， procedureCode，messageType，IE的指针数组，IEs数组长度
 NGAP_PDU_t* newNgapMsgPDU(int NgapPduType, ProcedureCode_t procedureCode, enum NGAPMessageType msgType, void* IEs[], int length);
+
+//功能：创建NGSetupResponse的NGAP消息
+//返回值：指向NGAP PDU的指针
+//参数：
+NGAP_PDU_t* newNGSetupResponse(ServedGUAMIItem_t* servedGuamiItem[], int servedGuamiLen, const char* AMFName, RelativeAMFCapacity_t relativeAMFCapacity, PLMNSupportItem_t* PLMNSupportItem[], int PLMNSupportLen);
+
+
+//功能：go语言调用的函数，创建NGSetupResponse的NGAP消息
+//返回值：指向NGAP PDU的指针
+//参数：相同前缀的值一定要保证是相互对应的，否则会出错。guami开头的数组长度都应该一样。
+NGAP_PDU_t * go_buildNGSetupResponse(const char* guami_mcc[], const char* guami_mnc, int guami_amfRegionID[], int guami_amfSetID[], int guami_amfPointer[], int guamiLen,
+                                     long relativeAMFCapacity,
+                                     const char* plmnSupport_mcc[], const char* plmnSupport_mnc[], ) {
+//TO DO: 参数的确定还是需要斟酌一下，需不需要自己定义数据结构。
+}

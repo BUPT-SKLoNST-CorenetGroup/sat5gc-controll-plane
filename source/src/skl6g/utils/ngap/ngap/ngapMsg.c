@@ -1003,47 +1003,49 @@ int getProcedurePresent(int NgapPduType, enum NGAPMessageType msgType) {
 	}
 }
 
-NGAP_PDU_t* newNGSetupResponse(ServedGUAMIItem_t* servedGuamiItem[], int servedGuamiLen, const char* AMFName, RelativeAMFCapacity_t relativeAMFCapacity, PLMNSupportItem_t* PLMNSupportItem[], int PLMNSupportLen) {
-	//构建id-AMFName
-	NGSetupResponseIEs_t* ieAMFName = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponseIEs_t));
-	ieAMFName->id = ProtocolIE_ID_id_AMFName;
-	ieAMFName->criticality = Criticality_reject;
-	ieAMFName->value.present = NGSetupResponseIEs__value_PR_AMFName;
-	if (OCTET_STRING_fromString(&ieAMFName->value.choice.AMFName, AMFName) != 0) {
-		fprintf(stderr, "OCTET_STRING_fromString 出错");
-	}
+NGAP_PDU_t *newNGSetupResponse(ServedGUAMIItem_t **servedGuamiItem, int servedGuamiLen, const char *AMFName,
+                               RelativeAMFCapacity_t relativeAMFCapacity, PLMNSupportItem_t **PLMNSupportItem,
+                               int PLMNSupportLen) {
+    //构建id-AMFName
+    NGSetupResponseIEs_t* ieAMFName = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponseIEs_t));
+    ieAMFName->id = ProtocolIE_ID_id_AMFName;
+    ieAMFName->criticality = Criticality_reject;
+    ieAMFName->value.present = NGSetupResponseIEs__value_PR_AMFName;
+    if (OCTET_STRING_fromString(&ieAMFName->value.choice.AMFName, AMFName) != 0) {
+        fprintf(stderr, "OCTET_STRING_fromString 出错");
+    }
 
-	//构建id-ServedGUAMIList
-	NGSetupResponseIEs_t* ieServedGUAMUList = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponseIEs_t));
-	ieServedGUAMUList->id = ProtocolIE_ID_id_ServedGUAMIList;
-	ieServedGUAMUList->criticality = Criticality_reject;
-	ieServedGUAMUList->value.present = NGSetupResponseIEs__value_PR_ServedGUAMIList;
-	int i;
-	for (i = 0; i < servedGuamiLen; i++) {
-		ASN_SEQUENCE_ADD(&ieServedGUAMUList->value.choice.ServedGUAMIList.list, servedGuamiItem[i]);
-	}
+    //构建id-ServedGUAMIList
+    NGSetupResponseIEs_t* ieServedGUAMUList = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponseIEs_t));
+    ieServedGUAMUList->id = ProtocolIE_ID_id_ServedGUAMIList;
+    ieServedGUAMUList->criticality = Criticality_reject;
+    ieServedGUAMUList->value.present = NGSetupResponseIEs__value_PR_ServedGUAMIList;
+    int i;
+    for (i = 0; i < servedGuamiLen; i++) {
+        ASN_SEQUENCE_ADD(&ieServedGUAMUList->value.choice.ServedGUAMIList.list, servedGuamiItem[i]);
+    }
 
-	//构建id-RelativeAMFCapacity
-	NGSetupResponseIEs_t* ieRelativeAMFCapacity = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponseIEs_t));
-	ieRelativeAMFCapacity->id = ProtocolIE_ID_id_RelativeAMFCapacity;
-	ieRelativeAMFCapacity->criticality = Criticality_ignore;
-	ieRelativeAMFCapacity->value.present = NGSetupResponseIEs__value_PR_RelativeAMFCapacity;
-	ieRelativeAMFCapacity->value.choice.RelativeAMFCapacity = relativeAMFCapacity;
+    //构建id-RelativeAMFCapacity
+    NGSetupResponseIEs_t* ieRelativeAMFCapacity = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponseIEs_t));
+    ieRelativeAMFCapacity->id = ProtocolIE_ID_id_RelativeAMFCapacity;
+    ieRelativeAMFCapacity->criticality = Criticality_ignore;
+    ieRelativeAMFCapacity->value.present = NGSetupResponseIEs__value_PR_RelativeAMFCapacity;
+    ieRelativeAMFCapacity->value.choice.RelativeAMFCapacity = relativeAMFCapacity;
 
-	//构建id-PLMNSupportList
-	NGSetupResponseIEs_t* iePLMNSupportList = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponseIEs_t));
-	iePLMNSupportList->id = ProtocolIE_ID_id_PLMNSupportList;
-	iePLMNSupportList->criticality = Criticality_reject;
-	iePLMNSupportList->value.present = NGSetupResponseIEs__value_PR_PLMNSupportList;
-	for (i = 0; i < PLMNSupportLen; i++) {
-		ASN_SEQUENCE_ADD(&iePLMNSupportList->value.choice.PLMNSupportList.list, PLMNSupportItem[i]);
-	}
+    //构建id-PLMNSupportList
+    NGSetupResponseIEs_t* iePLMNSupportList = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponseIEs_t));
+    iePLMNSupportList->id = ProtocolIE_ID_id_PLMNSupportList;
+    iePLMNSupportList->criticality = Criticality_reject;
+    iePLMNSupportList->value.present = NGSetupResponseIEs__value_PR_PLMNSupportList;
+    for (i = 0; i < PLMNSupportLen; i++) {
+        ASN_SEQUENCE_ADD(&iePLMNSupportList->value.choice.PLMNSupportList.list, PLMNSupportItem[i]);
+    }
 
-	void* p1 = ieAMFName;
-	void* p2 = ieServedGUAMUList;
-	void* p3 = ieRelativeAMFCapacity;
-	void* p4 = iePLMNSupportList;
-	void* IEs[4] = { p1, p2, p3, p4 };
-	NGAP_PDU_t* pdu = newNgapMsgPDU(1, ProcedureCode_id_NGSetup, NGSetupResponse, IEs, 4);
-	return pdu;
+    void* p1 = ieAMFName;
+    void* p2 = ieServedGUAMUList;
+    void* p3 = ieRelativeAMFCapacity;
+    void* p4 = iePLMNSupportList;
+    void* IEs[4] = { p1, p2, p3, p4 };
+    NGAP_PDU_t* pdu = newNgapMsgPDU(1, ProcedureCode_id_NGSetup, NGSetupResponse, IEs, 4);
+    return pdu;
 }
