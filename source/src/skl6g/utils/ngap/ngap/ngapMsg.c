@@ -1058,13 +1058,13 @@ NGAP_PDU_t *go_buildNGSetupResponse(const char *amfName,
     //这里直接取值还是使用memcpy啊？
     ServedGUAMIItem_t * servedGuamiItems[guamiLen];
     for(int i = 0; i < guamiLen; i++) {
-        servedGuamiItems[i] = (ServedGUAMIItem_t*) calloc(1, sizeof(ServedGUAMIItem_t*));
+        servedGuamiItems[i] = (ServedGUAMIItem_t*) calloc(1, sizeof(ServedGUAMIItem_t));
         ServedGUAMIItem_t * item = servedGuamiItems[i];
-        item->gUAMI.aMFRegionID = *(setAmfRegionID(guami_amfRegionID[i]));
-        item->gUAMI.aMFSetID = *(setAmfSetID(guami_amfSetID[i]));
-        item->gUAMI.aMFPointer = *(setAmfPointer(guami_amfPointer[i]));
-        item->gUAMI.pLMNIdentity = *(setPlmnIdentity(guami_plmnidentity[i].MCC, guami_plmnidentity[i].MCCLen,
-                                                     guami_plmnidentity[i].MNC, guami_plmnidentity[i].MNCLen));
+        setAmfRegionID(&item->gUAMI.aMFRegionID, guami_amfRegionID[i]);
+        setAmfSetID(&item->gUAMI.aMFSetID, guami_amfSetID[i]);
+        setAmfPointer(&item->gUAMI.aMFPointer, guami_amfPointer[i]);
+        setPlmnIdentity(&item->gUAMI.pLMNIdentity, guami_plmnidentity[i].MCC, guami_plmnidentity[i].MCCLen,
+                                                     guami_plmnidentity[i].MNC, guami_plmnidentity[i].MNCLen);
     }
 
     //构建id-PLMNSupportList
@@ -1074,13 +1074,15 @@ NGAP_PDU_t *go_buildNGSetupResponse(const char *amfName,
     for(int i = 0; i < plmnSupportLen; i++) {
         plmnSupportItems[i] = (PLMNSupportItem_t*) calloc(1, sizeof(PLMNSupportItem_t));
         PLMNSupportItem_t * item = plmnSupportItems[i];
-        item->pLMNIdentity = *(setPlmnIdentity(plmnSupport_plmnidentity[i].MCC, plmnSupport_plmnidentity[i].MCCLen,
-                                               plmnSupport_plmnidentity[i].MNC, plmnSupport_plmnidentity[i].MNCLen));
+        setPlmnIdentity(&item->pLMNIdentity, plmnSupport_plmnidentity[i].MCC,
+                                               plmnSupport_plmnidentity[i].MCCLen,
+                                               plmnSupport_plmnidentity[i].MNC, plmnSupport_plmnidentity[i].MNCLen);
         int sliceItemLen = plmnSupport_sliceSupportLen[i];
         for(int j = 0; j < sliceItemLen; j++) {
             SliceSupportItem_t * slice = (SliceSupportItem_t*) calloc(1, sizeof(SliceSupportItem_t));
-            slice->s_NSSAI.sST = *(setSst(nssai[j + sliceTotalLen].SST, nssai[j + sliceTotalLen].SSTLen));
-            slice->s_NSSAI.sD = setSd(nssai[j + sliceTotalLen].SD, nssai[j + sliceTotalLen].SDLen);
+            setSst(&slice->s_NSSAI.sST, nssai[j + sliceTotalLen].SST, nssai[j + sliceTotalLen].SSTLen);
+            slice->s_NSSAI.sD = (SD_t*) calloc(1, sizeof(SD_t));
+            setSd(slice->s_NSSAI.sD, nssai[j + sliceTotalLen].SD, nssai[j + sliceTotalLen].SDLen);
             ASN_SEQUENCE_ADD(&item->sliceSupportList, slice);
         }
         sliceTotalLen += sliceItemLen;

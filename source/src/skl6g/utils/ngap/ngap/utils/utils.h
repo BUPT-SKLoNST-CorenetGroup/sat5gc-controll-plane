@@ -8,16 +8,16 @@ void setOctetString(OCTET_STRING_t* result, const char* buf);
 
 void setBitString(BIT_STRING_t* result, const char* buf);
 
-OCTET_STRING_t * setPlmnIdentity(const char* MCC, size_t MCCLen, const char* MNC, size_t MNCLen);
+int setPlmnIdentity(OCTET_STRING_t *result, const char *MCC, size_t MCCLen, const char *MNC, size_t MNCLen);
 
-BIT_STRING_t  * setAmfRegionID(int amfRegionID);
+int setAmfRegionID(BIT_STRING_t *result, int amfRegionID);
 
-BIT_STRING_t * setAmfSetID(int amfSetID);
+int setAmfSetID(BIT_STRING_t *result, int amfSetID);
 
-BIT_STRING_t * setAmfPointer(int amfPointer);
+int setAmfPointer(BIT_STRING_t *result, int amfPointer);
 
 //sd长度一定是6位，例如“010203”,每两位代表一个octet（十六进制表示）
-OCTET_STRING_t * setSd(const char* sd, int sdLen);
+int setSd(OCTET_STRING_t *result, const char *sd, int sdLen);
 
 //sst长度一定是2位，例如“01”,每两位代表一个octet（十六进制表示）
-OCTET_STRING_t * setSst(const char* sd, int sdLen);
+int setSst(OCTET_STRING_t *result, const char *sd, int sdLen);

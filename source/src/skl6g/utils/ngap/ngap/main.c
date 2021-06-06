@@ -5,6 +5,7 @@
 #include "utils.h"
 #include <S-NSSAI.h>
 #include <aper_encoder.h>
+#include <malloc.h>
 #include "test.h"
 
 int main()
@@ -21,7 +22,11 @@ NGAP_PDU_t * test;
 
     ssize_t  encoded;
     uint8_t * buffer;
-    Encode(asn_DEF_NGAP_PDU, test, buffer);
-    printf("这里是%s!\n", buffer);
+    buffer = Encode(asn_DEF_NGAP_PDU, test);
+    unsigned long len = malloc_usable_size(buffer) / sizeof(uint8_t);
+    for(int i = 0; i < len; i++) {
+        printf(" %x ", buffer[i]);
+    }
+    fflush(stdout);
     return 0;
 }

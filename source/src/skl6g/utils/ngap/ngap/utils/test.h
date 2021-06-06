@@ -18,6 +18,8 @@ void testSetAmfRegionID();
 
 void testSetAmfSetID();
 
+void testSetAmfPointer();
+
 void testSetSd();
 
 void testSetSst();
