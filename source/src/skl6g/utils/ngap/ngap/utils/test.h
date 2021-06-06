@@ -18,9 +18,11 @@ void testSetAmfRegionID();
 
 void testSetAmfSetID();
 
+void testSetSd();
+
 void testSetSst();
 
-void testSetSd();
+NGAP_PDU_t *test_go_buildNGSetupResponse();
 
 
 #endif //NGAP_TEST_H

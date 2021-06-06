@@ -90,27 +90,27 @@ BIT_STRING_t *setAmfPointer(int amfPointer) {
     return  result;
 }
 
-OCTET_STRING_t *setSST(const char *sst, int sstLen) {
-    if(sstLen != 6) {
-        fprintf(stderr, "sst长度错误，应为6");
+OCTET_STRING_t *setSd(const char *sd, int sdLen) {
+    if(sdLen != 6) {
+        fprintf(stderr, "sd长度错误，应为6");
     }
     OCTET_STRING_t * result;
     uint8_t octet1 = 0;
     uint8_t octet2 = 0;
     uint8_t octet3 = 0;
     int tempSst[6];
-    for(int i = 0; i < sstLen; i++) {
-        if(sst[i] >= 'a' && sst[i] <= 'f') {
-            tempSst[i] = sst[i] - 'a' + 10;
+    for(int i = 0; i < sdLen; i++) {
+        if(sd[i] >= 'a' && sd[i] <= 'f') {
+            tempSst[i] = sd[i] - 'a' + 10;
         }
-        else if(sst[i] >= 'A' && sst[i] <= 'F') {
-            tempSst[i] = sst[i] - 'A' + 10;
+        else if(sd[i] >= 'A' && sd[i] <= 'F') {
+            tempSst[i] = sd[i] - 'A' + 10;
         }
-        else if(sst[i] >= '0' && sst[i] <= '9') {
-            tempSst[i] = sst[i] - '0';
+        else if(sd[i] >= '0' && sd[i] <= '9') {
+            tempSst[i] = sd[i] - '0';
         }
         else {
-            fprintf(stderr, "错误的sst输入");
+            fprintf(stderr, "错误的sd输入");
         }
     }
     octet1 = (tempSst[0] | octet1) << 4;
@@ -127,22 +127,22 @@ OCTET_STRING_t *setSST(const char *sst, int sstLen) {
     return result;
 }
 
-OCTET_STRING_t *setSd(const char *sd, int sdLen) {
-    if(sdLen != 2) {
-        fprintf(stderr, "sd长度错误，应为2");
+OCTET_STRING_t *setSst(const char *sst, int sstLen) {
+    if(sstLen != 2) {
+        fprintf(stderr, "sst长度错误，应为2");
     }
     OCTET_STRING_t * result;
     uint8_t octet1 = 0;
     int tempSd[2];
-    for(int i = 0; i < sdLen; i++) {
-        if(sd[i] >= 'a' && sd[i] <= 'f') {
-            tempSd[i] = sd[i] - 'a' + 10;
+    for(int i = 0; i < sstLen; i++) {
+        if(sst[i] >= 'a' && sst[i] <= 'f') {
+            tempSd[i] = sst[i] - 'a' + 10;
         }
-        else if(sd[i] >= 'A' && sd[i] <= 'F') {
-            tempSd[i] = sd[i] - 'A' + 10;
+        else if(sst[i] >= 'A' && sst[i] <= 'F') {
+            tempSd[i] = sst[i] - 'A' + 10;
         }
-        else if(sd[i] >= '0' && sd[i] <= '9') {
-            tempSd[i] = sd[i] - '0';
+        else if(sst[i] >= '0' && sst[i] <= '9') {
+            tempSd[i] = sst[i] - '0';
         }
         else {
             fprintf(stderr, "错误的sst输入");

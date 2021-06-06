@@ -1003,8 +1003,8 @@ int getProcedurePresent(int NgapPduType, enum NGAPMessageType msgType) {
 	}
 }
 
-NGAP_PDU_t *newNGSetupResponse(ServedGUAMIItem_t **servedGuamiItem, int servedGuamiLen, const char *AMFName,
-                               RelativeAMFCapacity_t relativeAMFCapacity, PLMNSupportItem_t **PLMNSupportItem,
+NGAP_PDU_t *newNGSetupResponse(ServedGUAMIItem_t *servedGuamiItem[], int servedGuamiLen, const char *AMFName,
+                               RelativeAMFCapacity_t relativeAMFCapacity, PLMNSupportItem_t *PLMNSupportItem[],
                                int PLMNSupportLen) {
     //构建id-AMFName
     NGSetupResponseIEs_t* ieAMFName = (NGSetupResponseIEs_t*)calloc(1, sizeof(NGSetupResponseIEs_t));
@@ -1048,4 +1048,45 @@ NGAP_PDU_t *newNGSetupResponse(ServedGUAMIItem_t **servedGuamiItem, int servedGu
     void* IEs[4] = { p1, p2, p3, p4 };
     NGAP_PDU_t* pdu = newNgapMsgPDU(1, ProcedureCode_id_NGSetup, NGSetupResponse, IEs, 4);
     return pdu;
+}
+
+NGAP_PDU_t *go_buildNGSetupResponse(const char *amfName,
+                                    ngap_PLMNIDENTITY *guami_plmnidentity, int *guami_amfRegionID, int *guami_amfSetID, int *guami_amfPointer, int guamiLen,
+                                    long relativeAMFCapacity,
+                                    ngap_PLMNIDENTITY *plmnSupport_plmnidentity, int plmnSupportLen, const int *plmnSupport_sliceSupportLen, ngap_NSSAI *nssai) {
+    //构建id-ServedGUAMIList
+    //这里直接取值还是使用memcpy啊？
+    ServedGUAMIItem_t * servedGuamiItems[guamiLen];
+    for(int i = 0; i < guamiLen; i++) {
+        servedGuamiItems[i] = (ServedGUAMIItem_t*) calloc(1, sizeof(ServedGUAMIItem_t*));
+        ServedGUAMIItem_t * item = servedGuamiItems[i];
+        item->gUAMI.aMFRegionID = *(setAmfRegionID(guami_amfRegionID[i]));
+        item->gUAMI.aMFSetID = *(setAmfSetID(guami_amfSetID[i]));
+        item->gUAMI.aMFPointer = *(setAmfPointer(guami_amfPointer[i]));
+        item->gUAMI.pLMNIdentity = *(setPlmnIdentity(guami_plmnidentity[i].MCC, guami_plmnidentity[i].MCCLen,
+                                                     guami_plmnidentity[i].MNC, guami_plmnidentity[i].MNCLen));
+    }
+
+    //构建id-PLMNSupportList
+    //这里直接取值还是使用memcpy啊？
+    PLMNSupportItem_t *plmnSupportItems[plmnSupportLen];
+    int sliceTotalLen = 0;
+    for(int i = 0; i < plmnSupportLen; i++) {
+        plmnSupportItems[i] = (PLMNSupportItem_t*) calloc(1, sizeof(PLMNSupportItem_t));
+        PLMNSupportItem_t * item = plmnSupportItems[i];
+        item->pLMNIdentity = *(setPlmnIdentity(plmnSupport_plmnidentity[i].MCC, plmnSupport_plmnidentity[i].MCCLen,
+                                               plmnSupport_plmnidentity[i].MNC, plmnSupport_plmnidentity[i].MNCLen));
+        int sliceItemLen = plmnSupport_sliceSupportLen[i];
+        for(int j = 0; j < sliceItemLen; j++) {
+            SliceSupportItem_t * slice = (SliceSupportItem_t*) calloc(1, sizeof(SliceSupportItem_t));
+            slice->s_NSSAI.sST = *(setSst(nssai[j + sliceTotalLen].SST, nssai[j + sliceTotalLen].SSTLen));
+            slice->s_NSSAI.sD = setSd(nssai[j + sliceTotalLen].SD, nssai[j + sliceTotalLen].SDLen);
+            ASN_SEQUENCE_ADD(&item->sliceSupportList, slice);
+        }
+        sliceTotalLen += sliceItemLen;
+    }
+
+    NGAP_PDU_t * NGSetupResponse;
+    NGSetupResponse = newNGSetupResponse(servedGuamiItems, guamiLen, amfName, relativeAMFCapacity, plmnSupportItems, plmnSupportLen);
+    return NGSetupResponse;
 }

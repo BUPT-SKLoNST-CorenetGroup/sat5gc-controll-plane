@@ -13,6 +13,8 @@
 #include <OCTET_STRING.h>
 #include <ServedGUAMIItem.h>
 #include <asn_SET_OF.h>
+#include <SliceSupportItem.h>
+#include "utils.h"
 
 enum NGAPMessageType {
     //似乎不全？
@@ -116,16 +118,25 @@ enum NGAPMessageType {
 	UEContextSuspendFailure
 }MessageType;
 
+typedef struct ngap_PLMNIDENTITY {
+    const char* MCC;
+    const char* MNC;
+    int MCCLen;
+    int MNCLen;
+}ngap_PLMNIDENTITY;
+
+typedef struct ngap_NSSAI {
+    const char * SST;
+    int SSTLen;
+    const char * SD;
+    int SDLen;
+}ngap_NSSAI;
+
 
 //功能：根据messageType获取procedurePresent的值
 //返回值：procedurePresent值
 //参数：ngap pdu type，messagetype
 int getProcedurePresent(int NgapPduType, enum NGAPMessageType msgType);
-
-//功能：生成对应的NGSetupResponse
-//返回值：指向NGAP_PDU_t的指针
-//参数:len一定要填写
-NGAP_PDU_t* newNGSetupResponse(ServedGUAMIItem_t* servedGuamiItem[], int servedGuamiLen, const char* AMFName, RelativeAMFCapacity_t relativeAMFCapacity, PLMNSupportItem_t* PLMNSupportItem[], int PLMNSupportLen);
 
 //功能：根据msgType向对应的pduValue中加入ie,默认ie顺序正确
 //返回值：无
@@ -147,17 +158,19 @@ void* newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enu
 //参数：ngap pdu type， procedureCode，messageType，IE的指针数组，IEs数组长度
 NGAP_PDU_t* newNgapMsgPDU(int NgapPduType, ProcedureCode_t procedureCode, enum NGAPMessageType msgType, void* IEs[], int length);
 
-//功能：创建NGSetupResponse的NGAP消息
-//返回值：指向NGAP PDU的指针
-//参数：
+//功能：生成对应的NGSetupResponse
+//返回值：指向NGAP_PDU_t的指针
+//参数:len一定要填写
 NGAP_PDU_t* newNGSetupResponse(ServedGUAMIItem_t* servedGuamiItem[], int servedGuamiLen, const char* AMFName, RelativeAMFCapacity_t relativeAMFCapacity, PLMNSupportItem_t* PLMNSupportItem[], int PLMNSupportLen);
 
 
 //功能：go语言调用的函数，创建NGSetupResponse的NGAP消息
 //返回值：指向NGAP PDU的指针
 //参数：相同前缀的值一定要保证是相互对应的，否则会出错。guami开头的数组长度都应该一样。
-NGAP_PDU_t * go_buildNGSetupResponse(const char* guami_mcc[], const char* guami_mnc, int guami_amfRegionID[], int guami_amfSetID[], int guami_amfPointer[], int guamiLen,
+//plmnSupportLen为plmnSupport_plmnidentity[]长度
+//plmnSupport_sliceSupportLen指的是每一个plmnidentity支持多少个SliceSupprotItem，该item按顺序存储在nssai[]中
+//38413规定 PLMN Support Item不超过12， Served GUAMI Item不超过256，SliceSupprotItem不超过1024，但是本函数不做检查。
+NGAP_PDU_t * go_buildNGSetupResponse(const char * amfName,
+                                     ngap_PLMNIDENTITY guami_plmnidentity[], int guami_amfRegionID[], int guami_amfSetID[], int guami_amfPointer[], int guamiLen,
                                      long relativeAMFCapacity,
-                                     const char* plmnSupport_mcc[], const char* plmnSupport_mnc[], ) {
-//TO DO: 参数的确定还是需要斟酌一下，需不需要自己定义数据结构。
-}
+                                     ngap_PLMNIDENTITY plmnSupport_plmnidentity[], int plmnSupportLen, const int plmnSupport_sliceSupportLen[], ngap_NSSAI nssai[]);
