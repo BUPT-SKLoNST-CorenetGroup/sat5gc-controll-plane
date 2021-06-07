@@ -21,7 +21,7 @@ func SendAnMessage(c echo.Context)error{
 		return err
 	}
 	reader := bytes.NewReader(AnMessage)
-	GnbAddress := fmt.Sprintf("http://%s:%s/gnb/AnMessage",config.Ip,config.GnbPort)
+	GnbAddress := fmt.Sprintf("http://%s:%s/gnb/%s/AnMessage",config.Ip,config.GnbPort,handler.UeInfo.G5GUTI)
 	resp, err := http.Post(GnbAddress,
 		"application/json;charset=utf-8",
 		reader)

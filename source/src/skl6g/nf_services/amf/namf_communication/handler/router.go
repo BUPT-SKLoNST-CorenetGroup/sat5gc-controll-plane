@@ -8,6 +8,7 @@ import (
 )
 
 func NewRouter(c *echo.Group){
-	c.POST("/amf/N2Message",HandleN2Message)
+	c.POST("/amf/:ueContextId/N2Message",HandleN2Message)
+	c.POST("/amf/:ueContextId/NasMessage",HandleNasMessage)
 	fmt.Println("AMF customized router registration succeed")
 }

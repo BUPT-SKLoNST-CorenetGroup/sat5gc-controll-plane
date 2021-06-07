@@ -1179,11 +1179,276 @@ UE返回含有SUCI的 Identity Response message，UE通过使用HPLMN的公钥�
 
 ![image-20210526155648218](images/image-20210526155648218.png)
 
-### PDU会话建立详细流程
+## PDU会话建立详细流程
 
 FROM：TS 23.502 4.3.2.2.1
 
+<font color="blue">以下引用不再包含完整的TS文档内容，只节选所需参数需要的片段</font>
 
+### 1.UE--->AMF(send NAS message)
+
+> From UE to AMF: NAS Message (S-NSSAI(s), UE Requested DNN, PDU Session ID, Request type, Old PDU  Session ID, N1 SM container (PDU Session Establishment Request, [Port Management Information  Container])). 
+
+---
+
+#### S-NSSAI(s)
+
+<img src="images/image-20210607113801986.png" alt="image-20210607113801986" style="zoom:50%;" />
+
+#### DNN
+
+<img src="images/image-20210607113828944.png" alt="image-20210607113828944" style="zoom:50%;" />
+
+<img src="images/image-20210607113847950.png" alt="image-20210607113847950" style="zoom:50%;" />
+
+
+
+#### PDU Session ID
+
+> In order to establish a new PDU Session, the UE generates a new PDU Session ID.
+
+**IF**
+
+​		要建立PDU Session
+
+**THEN**
+
+​		UE生成新的**PDU Session ID**
+
+#### Old PDU Session ID——未实现
+
+> If the procedure is triggered for SSC mode 3 operation, the UE shall also include the Old PDU Session ID which  indicates the PDU Session ID of the on-going PDU Session to be released, in NAS message. The Old PDU  Session ID is included only in this case. 
+
+<font color="red">未实现</font>
+
+----
+
+> The UE initiates the UE Requested PDU Session Establishment procedure by the transmission of a NAS  message containing a **PDU Session Establishment Request** within the N1 SM container. The PDU Session  Establishment Request includes a **PDU session ID**, **Requested PDU Session Type**, a **Requested SSC mode**,  **5GSM Capability**, **PCO**, **SM PDU DN Request Container**, [Number Of Packet Filters], [Header Compression  Configuration], **UE Integrity Protection Maximum Data Rate**, and [Always-on PDU Session Requested]. 
+
+UE Requested PDU Session Establishment步骤发送在N1 SM container中包含PDU Session Establishment Request的NAS message
+
+**PDU Session Establishment Request**包含
+
+1. PDU session ID——**实现**
+2. Requested PDU Session Type——**实现**
+3. Requested SSC mode——未实现
+4. 5GSM Capability——未实现
+5. PCO——未实现
+6. SM PDU DN Request Container——未实现
+7. UE Integrity Protection Maximum Data Rate——**实现**
+
+---
+
+> The Request Type indicates "Initial request" if the PDU Session Establishment is a request to establish a new  PDU Session and indicates "Existing PDU Session" if the request refers to an existing PDU Session switching  between 3GPP access and non-3GPP access or to a PDU Session handover from an existing PDN connection in  EPC. If the request refers to an existing PDN connection in EPC, the S-NSSAI is set as described in  TS 23.501 [2] clause 5.15.7.2 
+
+#### Requested PDU Session Type
+
+> The **Request Type** indicates "**Initial request**" if the PDU Session Establishment is a request to **establish a new  PDU Session** and indicates "**Existing PDU Session**" if the request refers to an existing PDU Session switching  between 3GPP access and non-3GPP access or to a PDU Session handover from an existing PDN connection in  EPC. If the request refers to an existing PDN connection in EPC, the S-NSSAI is set as described in  TS 23.501 [2] clause 5.15.7.2 
+>
+> When Emergency service is required and an Emergency PDU Session is not already established, a UE shall  initiate the UE Requested PDU Session Establishment procedure with a Request Type indicating "**Emergency  Request**".
+>
+> The Request Type indicates "**Existing Emergency PDU Session**" if the  request refers to an existing PDU Session for Emergency services switching between 3GPP access and non-3GPP access or to a PDU Session handover from an existing PDN connection for Emergency services in EPC.
+
+**IF**
+
+​		建立新的PDU Session
+
+**THEN**
+
+​		Request Type是**Initial request**
+
+**ELIF**
+
+​		请求涉及到 3GPP 接入和非 3GPP 接入之间的现有 PDU 会话切换，或涉及 EPC 中现有 PDN 连接的 PDU 会
+
+​		话切换
+
+**THEN**
+
+​		Request Type是**Existing PDU Session**
+
+**ELIF**
+
+​		1.需要紧急服务
+
+​		2.紧急PDU Session还未建立
+
+**THEN**
+
+​		Request Type是**Emergency  Request**
+
+**ELIF**
+
+​		请求涉及到已有的针对紧急服务在3GPP和非3GPP接入转换的PDU Session，或对一个来自一个已有的针对
+
+​		EPC中的紧急服务的PDN连接的PDU Session移交
+
+**THEN**
+
+​		Request Type是**Existing Emergency PDU Session**
+
+---
+
+#### 5GSM Core Network Capability
+
+> The **5GSM Core Network Capability** is provided by the UE and handled by SMF as defined in TS 23.501 [2]  clause 5.4.4b.
+
+UE提供**5GSM Core Network Capability**，由SMF处理
+
+---
+
+#### Integrity Protection Maximum Data Rate
+
+> The **UE Integrity Protection Maximum Data Rate** indicates the maximum data rate up to which the UE can  support UP integrity protection. The UE shall provide the UE Integrity Protection Data Rate capability  independently of the Access Type over which the UE sends the PDU Session Establishment Request. 
+
+UE Integrity Protection Maximum Data Rate表示UE能达到的支持保护UP完整性保护的最大的数据率
+
+---
+
+### 2.AMF do
+
+> The AMF determines that the message corresponds to a request for a new PDU Session based on that Request  Type indicates "initial request" and that the PDU Session ID is not used for any existing PDU Session of the UE. 
+
+AMF确定
+
+1. 建立新的Pdu Session的Request Type是**initial request**
+2. PDU Session ID未用于任何已存在的UE的Pdu Sessions中
+
+<font color="orange">已实现</font>
+
+---
+
+> If the NAS message does not contain an **S-NSSAI**, the AMF determines an S-NSSAI of the Serving PLMN for  the requested PDU Session from the current Allowed NSSAI for the UE. 
+
+**IF**
+
+​		NAS message不包含S-NSSAI
+
+**THEN**
+
+​		AMF从现有的Allowed NSSAI 中确定一个Serving PLMN 的S-NSSAI给该UE
+
+<font color="orange">已实现</font>
+
+---
+
+> If there is only one **S-NSSAI** in the  Allowed NSSAI, this S-NSSAI shall be used. 
+
+**IF**
+
+​		Allowed NSSAI中只有一个**S-NSSAI**
+
+**THEN**
+
+​		这个**S-NSSAI**应该被使用
+
+<font color="orange">已实现</font>
+
+---
+
+> If there is more than one S-NSSAI in the Allowed NSSAI, the S-NSSAI selected is either according to the UE subscription, if the subscription contains only one default S-NSSAI  and the corresponding mapped HPLMN S-NSSAI of the Serving PLMN is included in the Allowed NSSAI, or  based on operator policy (e.g. also ensures any UE Requested DNN is allowed for the selected S-NSSAI)). 
+
+**IF**
+
+​		Allowed NSSAI中不止一个**S-NSSAI**
+
+**THEN**
+
+S-NSSAI的选择根据：
+
+1.UE subscription仅包含一个默认的S-NSSAI，且服务PLMN的相应映射HPLMN S-NSSAI包含Allowed NSSAI
+
+或者：
+
+2.基于operator policy
+
+<font color="red">未实现</font>
+
+---
+
+> When the NAS Message contains an S-NSSAI of the Serving PLMN but it does not contain a DNN, the AMF  determines the DNN for the requested PDU Session by selecting the default DNN for this S-NSSAI if the default  DNN is present in the UE's Subscription Information (or for the corresponding S-NSSAI of the HPLMN, in the  case of LBO); otherwise the serving AMF selects a locally configured DNN for this S-NSSAI of the Serving  PLMN. 
+
+**IF**
+
+​		1.Nas Message包含一个Serving PLMN的S-NSSAI
+
+​		2.Nas Message**不**包含一个DNN
+
+**THEN**
+
+​		**IF**
+
+​				default  DNN存在于UE's Subscription Information
+
+​		**THEN**
+
+​				AMF选择default  DNN给请求的Pdu Session
+
+​		**ELSE**
+
+​				AMF选择本地配置的DNN给这个Serving  PLMN的S-NSSAI
+
+<font color="red">未实现</font>
+
+---
+
+> If the AMF cannot select an SMF (e.g. the UE requested DNN is not supported by the network, or the  UE requested DNN is not in the Subscribed DNN List for the S-NSSAI (or its mapped value for the HPLMN in  the case of LBO) and wildcard DNN is not included in the Subscribed DNN list), the AMF shall, based on  operator policies received from PCF, either reject the NAS Message containing PDU Session Establishment  Request from the UE with an appropriate cause or request PCF to replace the UE requested DNN by a selected  DNN. 
+
+**IF**
+
+​		AMF不能选择一个SMF（比如，网络不支持请求的DNN，或者UE请求的DNN不在Subscribed DNN List
+
+​		for the S-NSSAI中且通配符DNN不包含在 Subscribed DNN list中）
+
+**THEN**
+
+​		AMF基于从PCF收到的operator policies
+
+​		要么1.拒绝 NAS Message
+
+​		那么2.请求PCF替换UE请求的DNN
+
+<font color="red">未实现</font>
+
+---
+
+>  If the DNN requested by the UE is present in the UE subscription information but indicated for  replacement in the operator policies received from PCF, the AMF shall request the PCF to perform a DNN  replacement to a selected DNN.AMF requests DNN replacement as as specified in clause 4.16.2.1.1.
+
+**IF**
+
+​		1.UE请求的DNN存在于UE subscription information中
+
+​		2.从PCF收到的operator policies表示要替换这个DNN
+
+**THEN**
+
+​		AMF应该请求PCF为选择的DNN执行替换
+
+<font color="red">未实现</font>
+
+---
+
+> If the DNN  requested by the UE is present in the UE subscription information but not supported by the network and not  indicated for replacement in the operator policies received from PCF, the AMF shall reject the NAS Message  containing PDU Session Establishment Request from the UE with an appropriate cause value. 
+
+**IF**
+
+​		1.UE请求的DNN存在于UE subscription information中
+
+​		2.网络**不**支持UE请求的DNN
+
+​		3.从PCF收到的operator policies**没有**表示要替换这个DNN
+
+**THEN**
+
+​		AMF应该以合适的理由拒绝Nas Message
+
+<font color="red">未实现</font>
+
+---
+
+> The AMF selects an SMF as described in clause 6.3.2 of TS 23.501 [2] and clause 4.3.2.2.3. If the Request Type  indicates "Initial request" or the request is due to handover from EPS or from non-3GPP access serving by a  different AMF, the AMF stores an association of the S-NSSAI(s), the DNN, the PDU Session ID, the SMF ID as  well as the Access Type of the PDU Session. 
+
+直接选择SMF即可，略过四种Request Type的判断条件
 
 
 

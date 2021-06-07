@@ -14,7 +14,8 @@ import (
 *3.如果是Old AMF,则初始化一个用于测试的UEContext
 */
 var AMF models.AMFInfo
-var ChinaMobileMNC = []string{"00","02","04","07","08"}
+var ChinaMobileMNC = []string{"00","02","04","07","08"}//中国移动的MNC
+
 //customized
 //功能:初始化AMF相关数据结构和功能
 func Init(c *echo.Group,port string){
@@ -37,6 +38,7 @@ func initAMF(){
 	AMF.ListOfUeContextTransferReqData = make(map[string] *models.UeContextTransferReqData)
 	AMF.ListOfPDUSessionUE = make(map[int32]string)
 	AMF.ListOfPduSessionContext = make(map[int32] *models.PduSessionContext)
+	AMF.AllowedNssai = make([]models.Snssai,1)
 	fmt.Println("AMF info:",AMF)
 }
 

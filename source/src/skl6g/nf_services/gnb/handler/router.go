@@ -6,7 +6,8 @@ import (
 )
 
 func NewRouter(c echo.Group){
-	c.POST("/gnb/AnMessage",HandleAnMessage)
+	c.POST("/gnb/:ueContextId/AnMessage",HandleAnMessage)
 	c.POST("/gnb/RegistrationAccept",HandleRegistrationAccept)
+	c.POST("/gnb/:ueContextId/NasMessage",HandleNasMessage)
 	fmt.Println("Gnb router registration succeeded")
 }

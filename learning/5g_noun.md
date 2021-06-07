@@ -175,3 +175,13 @@ FROM：https://zh.wikipedia.org/wiki/%E7%A7%BB%E5%8A%A8%E8%AE%BE%E5%A4%87%E7%BD%
 ### MICO——Mobile Initiated Connection Only
 
 ### USIM ——Universal Subscriber Identity Module
+
+### DNN——Data Network Name
+
+In 5G, Data Networks are specifically identified using a DNN. The DNN is typically in the form of an APN (Access Point Name).
+
+FROM：https://www.mpirical.com/glossary/dnn-data-network-name
+
+### PCO——Protocol Configuration Options
+
+FROM：https://www.mpirical.com/glossary/pco-protocol-configuration-options

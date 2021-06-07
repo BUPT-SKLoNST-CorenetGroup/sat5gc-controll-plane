@@ -10,4 +10,6 @@ type AMFInfo struct {
 	ListOfPDUSessionUE map[int32]string
 	//PDU会话列表
 	ListOfPduSessionContext map[int32] *PduSessionContext
+	//Allowed Nssai
+	AllowedNssai []Snssai
 }

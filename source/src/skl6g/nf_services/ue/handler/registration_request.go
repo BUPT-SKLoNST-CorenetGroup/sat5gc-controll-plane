@@ -22,6 +22,8 @@ func GetAnMessageJson()([]byte,error){
 		fmt.Println("json marshal err",err)
 		return nil,err
 	}
+	//3.保存相应的UE信息
+	SaveUeInfo(RegistrationRequest.G5_GUTI,RegistrationRequest.AccessType)
 	return RegistrationRequestJson,nil
 }
 
@@ -73,4 +75,15 @@ func GetRegistrationRequest() models.RegistrationRequest{
 		AccessType: models.G3PP_ACCESS,
 	}
 	return RegistrationRequest
+}
+
+//保存UE相关信息
+func SaveUeInfo(guti models.G5_GUTI,accesstype models.AccessType){
+	UeInfo.G5GUTI = guti.PlmnId.Mcc+
+					guti.PlmnId.Mnc+
+					guti.AmfId.AmfRegionId+
+					guti.AmfId.AmfSetId+
+					guti.AmfId.AmfPointer+
+					guti.Tmsi
+	UeInfo.AccessType = accesstype
 }

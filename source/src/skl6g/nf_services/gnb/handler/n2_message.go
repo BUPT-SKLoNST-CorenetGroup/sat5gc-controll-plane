@@ -20,14 +20,14 @@ func TransferAnMessageToN2Message(AnMessage *models.AnMessage) models.N2Message{
 	return N2Message
 }
 
-func SendN2Message(N2Message models.N2Message,AmfAddress string){
+func SendN2Message(N2Message models.N2Message,AmfAddress string,ueContextId string){
 	N2MessageJson,err := json.Marshal(N2Message)
 	if err != nil{
 		fmt.Println("json marshal err",err)
 		return
 	}
 	reader := bytes.NewReader(N2MessageJson)
-	Address := "http://" + AmfAddress + "/amf/N2Message"
+	Address := fmt.Sprintf("http://%s/amf/%s/N2Message",AmfAddress,ueContextId)
 	resp,err := http.Post(Address,
 		"application/json;charset=utf-8",
 		reader)

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io/ioutil"
 	"net/http"
-	"../config"
+	"../../config"
 	"strings"
 )
 
@@ -25,3 +25,4 @@ func main(){
 	}
 	fmt.Println(string(body))
 }
+

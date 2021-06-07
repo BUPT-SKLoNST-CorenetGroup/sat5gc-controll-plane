@@ -66,3 +66,9 @@ func GetPduSessionList(UEContextId string)[]models.PduSessionContext{
 	}
 	return ListOfPduSessionContext
 }
+
+//来源:TS29.502 4.3.2.2
+//功能:AMF从现有的Allowed NSSAI中确定一个服务PLMN的S-NSSAI
+func GetSnssai()models.Snssai{
+	return AMF.AllowedNssai[0]
+}
