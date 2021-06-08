@@ -78,3 +78,12 @@ NGAP_PDU_t * test_go_buildNGSetupResponse() {
                                    plmnidentity2, 1, plmnSupport_sliceSupportLen, nssai);
     return test;
 }
+
+NGAP_PDU_t *test_go_buildDowmlinkTransport() {
+    int64_t amfuengapid = 1;
+    uint64_t ranuengapid = 1;
+    const char* nasPdu = "123456789123456789";
+    NGAP_PDU_t * test;
+    test = go_buildDownlinkNASTransport(amfuengapid, ranuengapid, nasPdu);
+    return test;
+}

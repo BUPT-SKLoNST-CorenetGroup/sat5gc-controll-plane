@@ -17,9 +17,9 @@ int main()
 //    testSetAmfPointer();
 //    testSetSst();
 //    testSetSd();
-NGAP_PDU_t * test;
-    test = test_go_buildNGSetupResponse();
-
+    NGAP_PDU_t * test;
+//    test = test_go_buildNGSetupResponse();
+    test = test_go_buildDowmlinkTransport();
     ssize_t  encoded;
     uint8_t * buffer;
     buffer = Encode(asn_DEF_NGAP_PDU, test);

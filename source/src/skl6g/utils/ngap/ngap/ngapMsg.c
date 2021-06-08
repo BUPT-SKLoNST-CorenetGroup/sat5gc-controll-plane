@@ -372,8 +372,13 @@ void addProtocolIE(void* pduValue, void* IE, enum NGAPMessageType msgType) {
 		//TO-DO
 		break;
 	case DownlinkNASTransport:
-		//TO-DO
-		break;
+    {
+        //TO-DO:根据present调整顺序
+        NGSetupResponse_t* pduValue25 = (NGSetupResponse_t*)pduValue;
+        NGSetupResponseIEs_t* ie25 = (NGSetupResponseIEs_t*)IE;
+        ASN_SEQUENCE_ADD(&pduValue25->protocolIEs.list, ie25);
+        break;
+    }
 	case DownlinkNonUEAssociatedNRPPaTransport:
 		//TO-DO
 		break;
@@ -1091,4 +1096,40 @@ NGAP_PDU_t *go_buildNGSetupResponse(const char *amfName,
     NGAP_PDU_t * NGSetupResponse;
     NGSetupResponse = newNGSetupResponse(servedGuamiItems, guamiLen, amfName, relativeAMFCapacity, plmnSupportItems, plmnSupportLen);
     return NGSetupResponse;
+}
+
+NGAP_PDU_t *go_buildDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu) {
+    NGAP_PDU_t * downlinkNasTransport;
+    downlinkNasTransport = newDownlinkNASTransport(amfUeNgapId, ranUeNgapId, nasPdu);
+    return  downlinkNasTransport;
+}
+
+NGAP_PDU_t *newDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu) {
+    //构建id-AMF_UE_NGAP_ID
+    DownlinkNASTransport_IEs_t * ieAmfUeNgapId = (DownlinkNASTransport_IEs_t*) calloc(1, sizeof(DownlinkNASTransport_IEs_t));
+    ieAmfUeNgapId->id = ProtocolIE_ID_id_AMF_UE_NGAP_ID;
+    ieAmfUeNgapId->criticality = Criticality_reject;
+    ieAmfUeNgapId->value.present = DownlinkNASTransport_IEs__value_PR_AMF_UE_NGAP_ID;
+    long2INTEGER_t(&ieAmfUeNgapId->value.choice.AMF_UE_NGAP_ID, amfUeNgapId);
+
+    //构建id-RAN_UE_NGAP_ID
+    DownlinkNASTransport_IEs_t * ieRanUeNgapId = (DownlinkNASTransport_IEs_t*) calloc(1, sizeof(DownlinkNASTransport_IEs_t));
+    ieRanUeNgapId->id = ProtocolIE_ID_id_RAN_UE_NGAP_ID;
+    ieRanUeNgapId->criticality = Criticality_reject;
+    ieRanUeNgapId->value.present = DownlinkNASTransport_IEs__value_PR_RAN_UE_NGAP_ID;
+    ieRanUeNgapId->value.choice.RAN_UE_NGAP_ID = ranUeNgapId;
+
+    //构建id-NAS_PDU
+    DownlinkNASTransport_IEs_t * ieNASPdu = (DownlinkNASTransport_IEs_t*) calloc(1, sizeof(DownlinkNASTransport_IEs_t));
+    ieNASPdu->id = ProtocolIE_ID_id_NAS_PDU;
+    ieNASPdu->criticality = Criticality_reject;
+    ieNASPdu->value.present = DownlinkNASTransport_IEs__value_PR_NAS_PDU;
+    setOctetString(&ieNASPdu->value.choice.NAS_PDU, nasPdu);
+
+    void* p1 = ieAmfUeNgapId;
+    void* p2 = ieRanUeNgapId;
+    void* p3 = ieNASPdu;
+    void * IEs[3] = {p1, p2, p3};
+    NGAP_PDU_t * pdu = newNgapMsgPDU(0, ProcedureCode_id_DownlinkNASTransport, DownlinkNASTransport, IEs, 3);
+    return  pdu;
 }

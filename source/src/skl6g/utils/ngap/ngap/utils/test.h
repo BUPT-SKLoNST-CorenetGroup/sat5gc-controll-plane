@@ -26,5 +26,7 @@ void testSetSst();
 
 NGAP_PDU_t *test_go_buildNGSetupResponse();
 
+NGAP_PDU_t *test_go_buildDowmlinkTransport();
+
 
 #endif //NGAP_TEST_H

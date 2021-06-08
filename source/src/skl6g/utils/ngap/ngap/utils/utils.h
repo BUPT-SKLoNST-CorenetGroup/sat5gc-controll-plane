@@ -21,3 +21,5 @@ int setSd(OCTET_STRING_t *result, const char *sd, int sdLen);
 
 //sst长度一定是2位，例如“01”,每两位代表一个octet（十六进制表示）
 int setSst(OCTET_STRING_t *result, const char *sd, int sdLen);
+
+int long2INTEGER_t(INTEGER_t * result, int64_t value);

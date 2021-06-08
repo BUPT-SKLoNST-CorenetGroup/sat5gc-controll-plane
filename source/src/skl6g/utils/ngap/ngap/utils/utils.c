@@ -145,3 +145,13 @@ int setSst(OCTET_STRING_t *result, const char *sd, int sdLen) {
     return 2;
 }
 
+int long2INTEGER_t(INTEGER_t *result, int64_t value) {
+    if(asn_long2INTEGER(result, value) != 0) {
+        if(result->buf != NULL) {
+            free(result->buf);
+            result->buf = NULL;
+        }
+        result->size = 0;
+    }
+}
+

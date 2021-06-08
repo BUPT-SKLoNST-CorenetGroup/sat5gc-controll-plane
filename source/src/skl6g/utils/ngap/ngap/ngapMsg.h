@@ -14,6 +14,7 @@
 #include <ServedGUAMIItem.h>
 #include <asn_SET_OF.h>
 #include <SliceSupportItem.h>
+#include <DownlinkNASTransport.h>
 #include "utils.h"
 
 enum NGAPMessageType {
@@ -169,8 +170,21 @@ NGAP_PDU_t* newNGSetupResponse(ServedGUAMIItem_t* servedGuamiItem[], int servedG
 //参数：相同前缀的值一定要保证是相互对应的，否则会出错。guami开头的数组长度都应该一样。
 //plmnSupportLen为plmnSupport_plmnidentity[]长度
 //plmnSupport_sliceSupportLen指的是每一个plmnidentity支持多少个SliceSupprotItem，该item按顺序存储在nssai[]中
-//38413规定 PLMN Support Item不超过12， Served GUAMI Item不超过256，SliceSupprotItem不超过1024，但是本函数不做检查。
+//38.413规定 PLMN Support Item不超过12， Served GUAMI Item不超过256，SliceSupprotItem不超过1024，但是本函数不做检查。
 NGAP_PDU_t * go_buildNGSetupResponse(const char * amfName,
                                      ngap_PLMNIDENTITY guami_plmnidentity[], int guami_amfRegionID[], int guami_amfSetID[], int guami_amfPointer[], int guamiLen,
                                      long relativeAMFCapacity,
                                      ngap_PLMNIDENTITY plmnSupport_plmnidentity[], int plmnSupportLen, const int plmnSupport_sliceSupportLen[], ngap_NSSAI nssai[]);
+//功能：生成对应的DownlinkNASTransport
+//返回值：指向NGAP_PDU_t的指针
+//参数:
+NGAP_PDU_t * newDownlinkNASTransport(int64_t amfUeNgapId,
+                                     uint64_t ranUeNgapId,
+                                     const char * nasPdu);
+
+//功能：go语言调用的函数，创建DownlinkNASTransport的NGAP消息
+//返回值：指向NGAP_PDU_t的指针
+//参数:
+NGAP_PDU_t *go_buildDownlinkNASTransport(int64_t amfUeNgapId,
+                                         uint64_t ranUeNgapId,
+                                         const char * nasPdu);
