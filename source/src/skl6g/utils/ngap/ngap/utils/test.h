@@ -28,5 +28,18 @@ NGAP_PDU_t *test_go_buildNGSetupResponse();
 
 NGAP_PDU_t *test_go_buildDowmlinkTransport();
 
+void testSetNREncryptionAlgorithms();
+
+void testSetNRIntegrityProtectionAlgorithms();
+
+void testSetEUTRAEncryptionAlgorithms();
+
+void testSetEUTRAIntegrityProtectionAlgorithms();
+
+void testSetSecurityKey();
+
+void testSetMaskedIMEISV();
+
+NGAP_PDU_t *test_go_buildInitialContextSetupRequest();
 
 #endif //NGAP_TEST_H

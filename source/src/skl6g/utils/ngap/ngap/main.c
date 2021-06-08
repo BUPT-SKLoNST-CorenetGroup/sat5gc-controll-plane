@@ -8,8 +8,7 @@
 #include <malloc.h>
 #include "test.h"
 
-int main()
-{
+int main() {
 
 //    testBuildPlmnIdentity();
 //    testSetAmfRegionID();
@@ -17,14 +16,21 @@ int main()
 //    testSetAmfPointer();
 //    testSetSst();
 //    testSetSd();
-    NGAP_PDU_t * test;
+//    testSetNREncryptionAlgorithms();
+//    testSetNRIntegrityProtectionAlgorithms();
+//    testSetEUTRAEncryptionAlgorithms();
+//    testSetEUTRAIntegrityProtectionAlgorithms();
+//    testSetSecurityKey();
+//    testSetMaskedIMEISV();
+    NGAP_PDU_t *test;
 //    test = test_go_buildNGSetupResponse();
-    test = test_go_buildDowmlinkTransport();
-    ssize_t  encoded;
-    uint8_t * buffer;
+//    test = test_go_buildDowmlinkTransport();
+test = test_go_buildInitialContextSetupRequest();
+    ssize_t encoded;
+    uint8_t *buffer;
     buffer = Encode(asn_DEF_NGAP_PDU, test);
     unsigned long len = malloc_usable_size(buffer) / sizeof(uint8_t);
-    for(int i = 0; i < len; i++) {
+    for (int i = 0; i < len; i++) {
         printf(" %x ", buffer[i]);
     }
     fflush(stdout);
