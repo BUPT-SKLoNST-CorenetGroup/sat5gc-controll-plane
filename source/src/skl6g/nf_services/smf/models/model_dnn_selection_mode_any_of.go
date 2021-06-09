@@ -13,7 +13,7 @@ type DnnSelectionModeAnyOf string
 
 // List of DnnSelectionModeAnyOf
 const (
-	VERIFIED            DnnSelectionModeAnyOf = "VERIFIED"
+	VERIFIED DnnSelectionModeAnyOf = "VERIFIED"
 	UE_DNN_NOT_VERIFIED DnnSelectionModeAnyOf = "UE_DNN_NOT_VERIFIED"
 	NW_DNN_NOT_VERIFIED DnnSelectionModeAnyOf = "NW_DNN_NOT_VERIFIED"
 )

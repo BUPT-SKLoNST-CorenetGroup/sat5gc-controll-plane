@@ -13,6 +13,6 @@ type ReflectiveQoSAttributeAnyOf string
 
 // List of ReflectiveQoSAttributeAnyOf
 const (
-	RQOS    ReflectiveQoSAttributeAnyOf = "RQOS"
+	RQOS ReflectiveQoSAttributeAnyOf = "RQOS"
 	NO_RQOS ReflectiveQoSAttributeAnyOf = "NO_RQOS"
 )

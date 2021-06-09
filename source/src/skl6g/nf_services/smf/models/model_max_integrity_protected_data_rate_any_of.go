@@ -13,6 +13,6 @@ type MaxIntegrityProtectedDataRateAnyOf string
 
 // List of MaxIntegrityProtectedDataRateAnyOf
 const (
-	_64_KBPS    MaxIntegrityProtectedDataRateAnyOf = "64_KBPS"
+	_64_KBPS MaxIntegrityProtectedDataRateAnyOf = "64_KBPS"
 	MAX_UE_RATE MaxIntegrityProtectedDataRateAnyOf = "MAX_UE_RATE"
 )

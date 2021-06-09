@@ -9,6 +9,12 @@
 
 package models
 
-// RequestType - Request Type in Create (SM context) service operation. Possible values are - INITIAL_REQUEST - EXISTING_PDU_SESSION - INITIAL_EMERGENCY_REQUEST - EXISTING_EMERGENCY_PDU_SESSION 
-type RequestType struct {
-}
+type RequestType string
+
+// List of RequestTypeAnyOf
+const (
+	INITIAL_REQUEST RequestType = "INITIAL_REQUEST"
+	EXISTING_PDU_SESSION RequestType = "EXISTING_PDU_SESSION"
+	INITIAL_EMERGENCY_REQUEST RequestType = "INITIAL_EMERGENCY_REQUEST"
+	EXISTING_EMERGENCY_PDU_SESSION RequestType = "EXISTING_EMERGENCY_PDU_SESSION"
+)

@@ -13,7 +13,7 @@ type UpIntegrityAnyOf string
 
 // List of UpIntegrityAnyOf
 const (
-	REQUIRED   UpIntegrityAnyOf = "REQUIRED"
-	PREFERRED  UpIntegrityAnyOf = "PREFERRED"
+	REQUIRED UpIntegrityAnyOf = "REQUIRED"
+	PREFERRED UpIntegrityAnyOf = "PREFERRED"
 	NOT_NEEDED UpIntegrityAnyOf = "NOT_NEEDED"
 )

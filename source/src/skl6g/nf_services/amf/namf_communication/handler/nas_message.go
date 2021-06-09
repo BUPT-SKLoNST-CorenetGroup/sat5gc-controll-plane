@@ -3,14 +3,15 @@ package handler
 *
 */
 import (
+	"../../../config"
+	smodels "../../../smf/models"
+	"../../models"
 	"bytes"
 	"encoding/json"
 	"fmt"
 	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
-	"../../models"
-	"../../../config"
 )
 
 //customized
@@ -56,12 +57,20 @@ func HandleNasMessage(c echo.Context)error{
 	}
 	/*------------------------------给SMF发送------------------------------*/
 	smfAddress := SmfSelection()
-	NasMessageJson,err := json.Marshal(NasMessage)
+	smContextCreateData := smodels.SmContextCreateData{
+		Supi: ueContext.Supi,
+		Pei: ueContext.Pei,
+		PduSessionId:NasMessage.PduSessionId,
+		Dnn: NasMessage.Dnn,
+		SNssai:smodels.Snssai(NasMessage.Snssai[0]),
+		RequestType:smodels.INITIAL_REQUEST,
+	}
+	smContextCreateDataJson,err := json.Marshal(smContextCreateData)
 	if err != nil{
 		fmt.Println("json marshal err",err)
 		return err
 	}
-	reader := bytes.NewReader(NasMessageJson)
+	reader := bytes.NewReader(smContextCreateDataJson)
 	resp, err := http.Post(smfAddress,
 		"application/json;charset=utf-8",
 		reader)

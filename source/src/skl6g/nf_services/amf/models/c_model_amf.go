@@ -12,4 +12,6 @@ type AMFInfo struct {
 	ListOfPduSessionContext map[int32] *PduSessionContext
 	//Allowed Nssai
 	AllowedNssai []Snssai
+	//pdu session 对应的smfid
+	ListOfSmfId map[int32]string
 }

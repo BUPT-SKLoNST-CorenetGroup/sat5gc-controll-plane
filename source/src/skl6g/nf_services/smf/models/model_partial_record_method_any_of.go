@@ -13,6 +13,6 @@ type PartialRecordMethodAnyOf string
 
 // List of PartialRecordMethodAnyOf
 const (
-	DEFAULT    PartialRecordMethodAnyOf = "DEFAULT"
+	DEFAULT PartialRecordMethodAnyOf = "DEFAULT"
 	INDIVIDUAL PartialRecordMethodAnyOf = "INDIVIDUAL"
 )

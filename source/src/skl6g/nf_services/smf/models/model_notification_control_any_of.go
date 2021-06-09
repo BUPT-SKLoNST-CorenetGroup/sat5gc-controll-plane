@@ -13,6 +13,6 @@ type NotificationControlAnyOf string
 
 // List of NotificationControlAnyOf
 const (
-	REQUESTED     NotificationControlAnyOf = "REQUESTED"
+	REQUESTED NotificationControlAnyOf = "REQUESTED"
 	NOT_REQUESTED NotificationControlAnyOf = "NOT_REQUESTED"
 )

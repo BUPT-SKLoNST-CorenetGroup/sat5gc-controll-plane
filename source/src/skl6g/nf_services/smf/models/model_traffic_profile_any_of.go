@@ -13,9 +13,9 @@ type TrafficProfileAnyOf string
 
 // List of TrafficProfileAnyOf
 const (
-	SINGLE_TRANS_UL     TrafficProfileAnyOf = "SINGLE_TRANS_UL"
-	SINGLE_TRANS_DL     TrafficProfileAnyOf = "SINGLE_TRANS_DL"
+	SINGLE_TRANS_UL TrafficProfileAnyOf = "SINGLE_TRANS_UL"
+	SINGLE_TRANS_DL TrafficProfileAnyOf = "SINGLE_TRANS_DL"
 	DUAL_TRANS_UL_FIRST TrafficProfileAnyOf = "DUAL_TRANS_UL_FIRST"
 	DUAL_TRANS_DL_FIRST TrafficProfileAnyOf = "DUAL_TRANS_DL_FIRST"
-	MULTI_TRANS         TrafficProfileAnyOf = "MULTI_TRANS"
+	MULTI_TRANS TrafficProfileAnyOf = "MULTI_TRANS"
 )

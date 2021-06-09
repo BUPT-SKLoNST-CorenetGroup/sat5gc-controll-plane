@@ -13,7 +13,7 @@ type QosFlowAccessTypeAnyOf string
 
 // List of QosFlowAccessTypeAnyOf
 const (
-	_3_GPP_QOS_FLOW      QosFlowAccessTypeAnyOf = "3GPP"
-	NON_3_GPP_QOS_FLOW   QosFlowAccessTypeAnyOf = "NON_3GPP"
+	_3_GPP QosFlowAccessTypeAnyOf = "3GPP"
+	NON_3_GPP QosFlowAccessTypeAnyOf = "NON_3GPP"
 	_3_GPP_AND_NON_3_GPP QosFlowAccessTypeAnyOf = "3GPP_AND_NON_3GPP"
 )

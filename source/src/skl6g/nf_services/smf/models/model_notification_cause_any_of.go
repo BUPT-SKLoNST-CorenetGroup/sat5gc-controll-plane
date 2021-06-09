@@ -13,8 +13,8 @@ type NotificationCauseAnyOf string
 
 // List of NotificationCauseAnyOf
 const (
-	QOS_FULFILLED        NotificationCauseAnyOf = "QOS_FULFILLED"
-	QOS_NOT_FULFILLED    NotificationCauseAnyOf = "QOS_NOT_FULFILLED"
-	UP_SEC_FULFILLED     NotificationCauseAnyOf = "UP_SEC_FULFILLED"
+	QOS_FULFILLED NotificationCauseAnyOf = "QOS_FULFILLED"
+	QOS_NOT_FULFILLED NotificationCauseAnyOf = "QOS_NOT_FULFILLED"
+	UP_SEC_FULFILLED NotificationCauseAnyOf = "UP_SEC_FULFILLED"
 	UP_SEC_NOT_FULFILLED NotificationCauseAnyOf = "UP_SEC_NOT_FULFILLED"
 )

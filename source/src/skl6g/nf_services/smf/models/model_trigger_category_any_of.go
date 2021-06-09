@@ -14,5 +14,5 @@ type TriggerCategoryAnyOf string
 // List of TriggerCategoryAnyOf
 const (
 	IMMEDIATE_REPORT TriggerCategoryAnyOf = "IMMEDIATE_REPORT"
-	DEFERRED_REPORT  TriggerCategoryAnyOf = "DEFERRED_REPORT"
+	DEFERRED_REPORT TriggerCategoryAnyOf = "DEFERRED_REPORT"
 )

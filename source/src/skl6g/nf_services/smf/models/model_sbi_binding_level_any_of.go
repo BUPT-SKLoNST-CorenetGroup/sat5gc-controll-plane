@@ -13,8 +13,8 @@ type SbiBindingLevelAnyOf string
 
 // List of SbiBindingLevelAnyOf
 const (
-	INSTANCE_BINDING         SbiBindingLevelAnyOf = "NF_INSTANCE_BINDING"
-	SET_BINDING              SbiBindingLevelAnyOf = "NF_SET_BINDING"
-	SERVICE_SET_BINDING      SbiBindingLevelAnyOf = "NF_SERVICE_SET_BINDING"
+	INSTANCE_BINDING SbiBindingLevelAnyOf = "NF_INSTANCE_BINDING"
+	SET_BINDING SbiBindingLevelAnyOf = "NF_SET_BINDING"
+	SERVICE_SET_BINDING SbiBindingLevelAnyOf = "NF_SERVICE_SET_BINDING"
 	SERVICE_INSTANCE_BINDING SbiBindingLevelAnyOf = "NF_SERVICE_INSTANCE_BINDING"
 )

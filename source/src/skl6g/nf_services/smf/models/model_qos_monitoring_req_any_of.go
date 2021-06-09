@@ -13,8 +13,8 @@ type QosMonitoringReqAnyOf string
 
 // List of QosMonitoringReqAnyOf
 const (
-	UL   QosMonitoringReqAnyOf = "UL"
-	DL   QosMonitoringReqAnyOf = "DL"
+	UL QosMonitoringReqAnyOf = "UL"
+	DL QosMonitoringReqAnyOf = "DL"
 	BOTH QosMonitoringReqAnyOf = "BOTH"
-	NONE_REQ QosMonitoringReqAnyOf = "NONE"
+	NONE QosMonitoringReqAnyOf = "NONE"
 )

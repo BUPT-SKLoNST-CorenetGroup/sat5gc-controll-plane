@@ -14,5 +14,5 @@ type SmContextTypeAnyOf string
 // List of SmContextTypeAnyOf
 const (
 	EPS_PDN_CONNECTION SmContextTypeAnyOf = "EPS_PDN_CONNECTION"
-	SM_CONTEXT         SmContextTypeAnyOf = "SM_CONTEXT"
+	SM_CONTEXT SmContextTypeAnyOf = "SM_CONTEXT"
 )

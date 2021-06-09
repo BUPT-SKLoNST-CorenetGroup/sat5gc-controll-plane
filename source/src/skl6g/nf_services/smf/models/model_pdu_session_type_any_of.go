@@ -13,9 +13,9 @@ type PduSessionTypeAnyOf string
 
 // List of PduSessionTypeAnyOf
 const (
-	IPV4         PduSessionTypeAnyOf = "IPV4"
-	IPV6         PduSessionTypeAnyOf = "IPV6"
-	IPV4_V6      PduSessionTypeAnyOf = "IPV4V6"
+	IPV4 PduSessionTypeAnyOf = "IPV4"
+	IPV6 PduSessionTypeAnyOf = "IPV6"
+	IPV4_V6 PduSessionTypeAnyOf = "IPV4V6"
 	UNSTRUCTURED PduSessionTypeAnyOf = "UNSTRUCTURED"
-	ETHERNET     PduSessionTypeAnyOf = "ETHERNET"
+	ETHERNET PduSessionTypeAnyOf = "ETHERNET"
 )

@@ -13,8 +13,8 @@ type UpCnxStateAnyOf string
 
 // List of UpCnxStateAnyOf
 const (
-	ACTIVATED   UpCnxStateAnyOf = "ACTIVATED"
+	ACTIVATED UpCnxStateAnyOf = "ACTIVATED"
 	DEACTIVATED UpCnxStateAnyOf = "DEACTIVATED"
-	ACTIVATING  UpCnxStateAnyOf = "ACTIVATING"
-	SUSPENDED   UpCnxStateAnyOf = "SUSPENDED"
+	ACTIVATING UpCnxStateAnyOf = "ACTIVATING"
+	SUSPENDED UpCnxStateAnyOf = "SUSPENDED"
 )

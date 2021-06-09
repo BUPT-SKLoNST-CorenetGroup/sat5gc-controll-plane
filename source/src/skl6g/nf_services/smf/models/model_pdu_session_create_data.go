@@ -16,7 +16,7 @@ import (
 // PduSessionCreateData - Data within Create Request
 type PduSessionCreateData struct {
 
-	Supi string `json:"supi" form:"supi" query:"supi"`
+	Supi string `json:"supi,omitempty"`
 
 	UnauthenticatedSupi bool `json:"unauthenticatedSupi,omitempty"`
 

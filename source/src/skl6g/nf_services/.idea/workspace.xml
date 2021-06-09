@@ -28,17 +28,230 @@
     <list default="true" id="d1670e56-d362-4f3f-99f0-6c74d7b42776" name="Default Changelist" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/amf/models/c_model_amf.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/models/c_model_amf.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/amf_func.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/amf_func.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/init.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/init.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/models/model_n2_information_class.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/models/model_n2_information_class.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/n1n2message.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/n1n2message.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/nas_message.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/nas_message.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/router.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/router.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/gnb/handler/an_message.go" beforeDir="false" afterPath="$PROJECT_DIR$/gnb/handler/an_message.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/gnb/handler/n2_message.go" beforeDir="false" afterPath="$PROJECT_DIR$/gnb/handler/n2_message.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/gnb/handler/router.go" beforeDir="false" afterPath="$PROJECT_DIR$/gnb/handler/router.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test_connection/test.go" beforeDir="false" afterPath="$PROJECT_DIR$/test/ue_registration/test_ue_reg.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ue/handler/handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/ue/handler/handler.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ue/handler/registration_request.go" beforeDir="false" afterPath="$PROJECT_DIR$/ue/handler/registration_request.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ue/procedures/router.go" beforeDir="false" afterPath="$PROJECT_DIR$/ue/procedures/router.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ue/procedures/send_registration_request.go" beforeDir="false" afterPath="$PROJECT_DIR$/ue/procedures/send_registration_request.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/namf_communication/services/api_n1_n2_message_collection_document_service.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/services/api_n1_n2_message_collection_document_service.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_access_token_err.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_access_token_req.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_access_type.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_additional_qos_flow_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_alternative_qos_profile.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ambr.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_apn_rate_status.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_arp.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_backup_amf_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_battery_indication.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_body.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_body_1.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_body_2.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_body_3.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_body_4.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_body_5.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_body_6.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_body_7.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_cause.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_cause_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_charging_information.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_cn_assisted_ran_para.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ddd_traffic_descriptor.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ddn_failure_sub_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ddn_failure_subs.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_dnai_information.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_dnn_selection_mode.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_dnn_selection_mode_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_dynamic5_qi.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ebi_arp_mapping.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ecgi.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_eps_bearer_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_eps_interworking_indication.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_eps_interworking_indication_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_eps_pdn_cnx_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_eutra_location.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_exemption_ind.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ext_problem_details.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_gbr_qos_flow_information.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_global_ran_node_id.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_gnb_id.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_guami.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_hfc_node_id.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ho_state.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ho_state_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_hsmf_update_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_hsmf_update_error.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_hsmf_updated_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_indirect_data_forwarding_tunnel_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_inline_object.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_inline_object_1.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_inline_response_200.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_inline_response_200_1.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_inline_response_200_2.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_inline_response_201.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_inline_response_201_1.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_inline_response_400.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_inline_response_400_1.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_inline_response_400_2.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_inline_response_400_3.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_invalid_param.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ip_address.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ipv6_addr.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ipv6_prefix.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_line_type.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_line_type_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ma_release_indication.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ma_release_indication_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_max_integrity_protected_data_rate.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_max_integrity_protected_data_rate_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_mme_capabilities.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_mo_exp_data_counter.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_n2_sm_info_type.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_n2_sm_info_type_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_n3ga_location.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_n4_information.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_n4_message_type.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_n4_message_type_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ncgi.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_nf_type.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_nf_type_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ng_ap_cause.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ng_ran_target_id.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_non_dynamic5_qi.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_notification_cause.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_notification_cause_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_notification_control.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_notification_control_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_nr_location.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_null_value.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_partial_record_method.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_partial_record_method_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_pdu_session_create_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_pdu_session_create_error.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_pdu_session_created_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_pdu_session_notify_item.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_pdu_session_type.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_pdu_session_type_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_plmn_id.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_plmn_id_nid.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_preemption_capability.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_preemption_capability_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_preemption_vulnerability.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_preemption_vulnerability_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_presence_state.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_presence_state_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_problem_details.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_problem_details_add_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_protection_result.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_protection_result_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_psa_indication.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_psa_indication_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_psa_information.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_flow_access_type.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_flow_access_type_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_flow_add_modify_request_item.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_flow_item.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_flow_notify_item.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_flow_profile.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_flow_release_request_item.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_flow_setup_item.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_flow_usage_report.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_monitoring_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_monitoring_req.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_monitoring_req_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_resource_type.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_resource_type_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_rat_type.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_rat_type_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_redundant_pdu_session_information.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ref_to_binary_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_reflective_qo_s_attribute.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_reflective_qo_s_attribute_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_release_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_release_sm_context_request.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_released_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_request_indication.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_request_indication_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_request_type.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_request_type_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_resource_status.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_resource_status_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_retrieve_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_retrieved_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_roaming_charging_profile.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_rsn.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_rsn_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sbi_binding_level.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sbi_binding_level_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_scheduled_communication_time.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_scheduled_communication_type.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_scheduled_communication_type_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_secondary_rat_usage_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_secondary_rat_usage_report.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_security_result.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_send_mo_data_req_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_service_name.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_service_name_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_create_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_create_error.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_created_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_release_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_released_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_retrieve_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_retrieved_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_status_notification.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_type.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_type_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_update_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_update_error.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_updated_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_small_data_rate_status.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_snssai.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_stationary_indication.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_stationary_indication_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_status_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_status_notification.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_tai.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_tnap_id.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_tngf_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_trace_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_trace_depth.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_trace_depth_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_traffic_profile.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_traffic_profile_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_transfer_mo_data_req_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_transfer_mt_data_add_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_transfer_mt_data_error.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_transfer_mt_data_req_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_trigger.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_trigger_category.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_trigger_category_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_trigger_type.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_trigger_type_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_tunnel_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_twap_id.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_twif_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ulcl_bp_information.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_unavailable_access_indication.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_unavailable_access_indication_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_up_cnx_state.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_up_cnx_state_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_up_confidentiality.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_up_integrity.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_up_integrity_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_up_security.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_up_security_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_user_location.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_volume_timed_report.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_vplmn_qos.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_vsmf_update_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_vsmf_update_error.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_vsmf_updated_data.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_w_agf_info.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/nsmf_pdusession/services/api_individual_pdu_session_hsmfor_smf_service.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/nsmf_pdusession/services/api_individual_sm_context_service.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/nsmf_pdusession/services/api_pdu_sessions_collection_service.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/nsmf_pdusession/services/api_sm_contexts_collection_service.go" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -67,11 +280,14 @@
   <component name="PropertiesComponent">
     <property name="DefaultGoTemplateProperty" value="Go File" />
     <property name="RunOnceActivity.OpenProjectViewOnStart" value="true" />
+    <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
     <property name="WebServerToolWindowFactoryState" value="false" />
+    <property name="configurable..is.expanded" value="false" />
+    <property name="configurable.GoLibrariesConfigurable.is.expanded" value="true" />
     <property name="go.import.settings.migrated" value="true" />
     <property name="go.sdk.automatically.set" value="true" />
     <property name="go.tried.to.enable.integration.vgo.integrator" value="true" />
-    <property name="last_opened_file_path" value="$USER_HOME$" />
+    <property name="last_opened_file_path" value="$PROJECT_DIR$" />
     <property name="node.js.detected.package.eslint" value="true" />
     <property name="node.js.detected.package.tslint" value="true" />
     <property name="node.js.path.for.package.eslint" value="project" />
@@ -80,18 +296,18 @@
     <property name="node.js.selected.package.tslint" value="(autodetect)" />
   </component>
   <component name="RecentsManager">
-    <key name="MoveFile.RECENT_KEYS">
-      <recent name="C:\my_pro\source\source\src\skl6g\nf_services\test\pdu_session_establishment" />
-      <recent name="C:\my_pro\source\source\src\skl6g\nf_services\test\ue_registration" />
-      <recent name="C:\my_pro\source\source\src\skl6g\nf_services\test_connection" />
-      <recent name="C:\my_pro\source\source\src\skl6g\nf_services\amf\models" />
-      <recent name="C:\my_pro\source\source\src\skl6g\nf_services\ue\procedures" />
-    </key>
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\my_pro\source\source\src\skl6g\nf_services\c_models" />
       <recent name="C:\my_pro\source\source\src\skl6g\nf_services\amf\models" />
       <recent name="C:\my_pro\source\source\src\skl6g\nf_services\models" />
       <recent name="C:\my_pro\source\source\src\skl6g\nf_services\ue\models" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="E:\my_pro\source\source\src\skl6g\nf_services\smf\nsmf_pdusession\services" />
+      <recent name="E:\my_pro\source\source\src\skl6g\nf_services\smf\models" />
+      <recent name="C:\my_pro\source\source\src\skl6g\nf_services\test\pdu_session_establishment" />
+      <recent name="C:\my_pro\source\source\src\skl6g\nf_services\test\ue_registration" />
+      <recent name="C:\my_pro\source\source\src\skl6g\nf_services\test_connection" />
     </key>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
@@ -109,34 +325,11 @@
                   <entry key="Show.Git.Branches" value="true" />
                 </map>
               </option>
-              <option name="COLUMN_WIDTH">
-                <map>
-                  <entry key="3" value="108" />
-                </map>
-              </option>
             </State>
           </value>
         </entry>
       </map>
     </option>
     <option name="oldMeFiltersMigrated" value="true" />
-  </component>
-  <component name="WindowStateProjectService">
-    <state x="381" y="189" key="#Notifications" timestamp="1622530355997">
-      <screen x="0" y="0" width="1280" height="720" />
-    </state>
-    <state x="381" y="189" key="#Notifications/0.0.1280.720@0.0.1280.720" timestamp="1622530355997" />
-    <state x="336" y="167" key="#com.intellij.fileTypes.FileTypeChooser" timestamp="1622512467825">
-      <screen x="0" y="0" width="1280" height="720" />
-    </state>
-    <state x="336" y="167" key="#com.intellij.fileTypes.FileTypeChooser/0.0.1280.720@0.0.1280.720" timestamp="1622512467825" />
-    <state x="211" y="102" width="723" height="594" key="find.popup" timestamp="1623052530827">
-      <screen x="0" y="0" width="1280" height="720" />
-    </state>
-    <state x="211" y="102" width="723" height="594" key="find.popup/0.0.1280.720@0.0.1280.720" timestamp="1623052530827" />
-    <state x="303" y="41" width="672" height="678" key="search.everywhere.popup" timestamp="1623051673652">
-      <screen x="0" y="0" width="1280" height="720" />
-    </state>
-    <state x="303" y="41" width="672" height="678" key="search.everywhere.popup/0.0.1280.720@0.0.1280.720" timestamp="1623051673652" />
   </component>
 </project>

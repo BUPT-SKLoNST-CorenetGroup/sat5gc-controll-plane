@@ -13,7 +13,7 @@ type QosResourceTypeAnyOf string
 
 // List of QosResourceTypeAnyOf
 const (
-	NON_GBR          QosResourceTypeAnyOf = "NON_GBR"
+	NON_GBR QosResourceTypeAnyOf = "NON_GBR"
 	NON_CRITICAL_GBR QosResourceTypeAnyOf = "NON_CRITICAL_GBR"
-	CRITICAL_GBR     QosResourceTypeAnyOf = "CRITICAL_GBR"
+	CRITICAL_GBR QosResourceTypeAnyOf = "CRITICAL_GBR"
 )

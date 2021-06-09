@@ -13,6 +13,6 @@ type ProtectionResultAnyOf string
 
 // List of ProtectionResultAnyOf
 const (
-	PERFORMED     ProtectionResultAnyOf = "PERFORMED"
+	PERFORMED ProtectionResultAnyOf = "PERFORMED"
 	NOT_PERFORMED ProtectionResultAnyOf = "NOT_PERFORMED"
 )

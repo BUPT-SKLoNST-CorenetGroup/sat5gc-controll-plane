@@ -14,5 +14,5 @@ type StationaryIndicationAnyOf string
 // List of StationaryIndicationAnyOf
 const (
 	STATIONARY StationaryIndicationAnyOf = "STATIONARY"
-	MOBILE     StationaryIndicationAnyOf = "MOBILE"
+	MOBILE StationaryIndicationAnyOf = "MOBILE"
 )

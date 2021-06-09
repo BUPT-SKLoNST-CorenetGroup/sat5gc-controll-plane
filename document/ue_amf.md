@@ -1450,6 +1450,108 @@ S-NSSAI的选择根据：
 
 直接选择SMF即可，略过四种Request Type的判断条件
 
+### 3.AMF--->SMF （send Nsmf_PDUSession_CreateSMContext Request or Nsmf_PDUSession_UpdateSMContext Request）
+
+> From AMF to SMF: **Either** Nsmf_PDUSession_CreateSMContext Request (SUPI, selected DNN, UE requested  DNN, S-NSSAI(s), PDU Session ID, AMF ID, Request Type, PCF ID, Priority Access, [Small Data Rate  Control Status], N1 SM container (PDU Session Establishment Request), User location information, Access  Type, RAT Type, PEI, GPSI, UE presence in LADN service area, Subscription For PDU Session Status  Notification, DNN Selection Mode, Trace Requirements, Control Plane CIoT 5GS Optimisation indication, or  Control Plane Only indicator) **or** Nsmf_PDUSession_UpdateSMContext Request (SUPI, DNN, S-NSSAI(s), SM  Context ID, AMF ID, Request Type, N1 SM container (PDU Session Establishment Request), User location  information, Access Type, RAT type, PEI, Serving Network (PLMN ID, or PLMN ID and NID, see clause 5.18  of TS 23.501 [2])).
+
+
+
+> If the AMF does not have an association with an SMF for the PDU Session ID provided by the UE (e.g. when  Request Type indicates "initial request"), the AMF invokes the Nsmf_PDUSession_CreateSMContext Request,  but if the AMF already has an association with an SMF for the PDU Session ID provided by the UE (e.g. when  Request Type indicates "existing PDU Session"), the AMF invokes the Nsmf_PDUSession_UpdateSMContext  Request.
+
+**IF**
+
+​		AMF没有对所选的SMF有关联（比如，请求类型是initial request）
+
+**THEN**
+
+​		AMF使用Nsmf_PDUSession_CreateSMContext Request
+
+**ELIF**
+
+​		AMF已经与所选的SMF有关联（比如，请求类型是existing PDU Session）
+
+**THEN**
+
+​		AMF使用Nsmf_PDUSession_UpdateSMContext Request
+
+---
+
+> The AMF sends the S-NSSAI of the Serving PLMN from the Allowed NSSAI to the SMF. For roaming scenario  in local breakout (LBO), the AMF also sends the corresponding S-NSSAI of the HPLMN from the Mapping Of  Allowed NSSAI to the SMF. 
+
+AMF要从 Allowed NSSAI中发送对应于Serving PLMN的S-NSSAI，漫游情景略
+
+> The AMF ID is the UE's GUAMI which uniquely identifies the AMF serving the UE. The AMF forwards the  PDU Session ID together with the N1 SM container containing the PDU Session Establishment Request received  from the UE. The GPSI shall be included if available at AMF. 
+
+### 4.subscription retrieval——skip
+
+### 5.SMF--->AMF
+
+> From SMF to AMF: Either Nsmf_PDUSession_CreateSMContext Response (Cause, SM Context ID or N1 SM  container (PDU Session Reject (Cause))) or an Nsmf_PDUSession_UpdateSMContext Response depending on  the request received in step 3. 
+
+
+
+> If the SMF received Nsmf_PDUSession_CreateSMContext Request in step 3 and the SMF is able to process the  PDU Session establishment request, the SMF creates an **SM context** and responds to the AMF by providing an  **SM Context ID**. 
+
+**IF**
+
+​		1.SMF在step3中收到了Nsmf_PDUSession_CreateSMContext Request
+
+​		2.SMF能够处理Nsmf_PDUSession_CreateSMContext Request
+
+**THEN**
+
+​		SMF通过提供SM Context ID返回给AMF一个SM context
+
+<font color="orange">已实现</font>
+
+---
+
+> If the UP Security Policy for the PDU Session is determined to have Integrity Protection set to "Required", the  SMF may, based on local configuration, decide whether to accept or reject the PDU Session request based on the  UE Integrity Protection Maximum Data Rate.
+
+**IF**
+
+​		PDU Session的UP Security Policy确认需要Integrity Protection
+
+**THEN**
+
+​		SMF可能基于local configuration决定是否接受或拒绝基于UE Integrity Protection Maximum Data Rate的
+
+​		PDU Session request
+
+---
+
+>When the SMF decides to not accept to establish a PDU Session, the SMF rejects the UE request via NAS SM  signalling including a relevant SM rejection cause by responding to the AMF with  Nsmf_PDUSession_CreateSMContext Response. The SMF also indicates to the AMF that the PDU Session ID  is to be considered as released, the SMF proceeds to step 20 and the PDU Session Establishment procedure is  stopped.
+
+**IF**
+
+​		SMF决定不接受建立PDU Session
+
+**THEN**
+
+​		1.SMF通过Nsmf_PDUSession_CreateSMContext Response回复AMF，用包含原因的NAS SM  signalling拒		绝UE request
+
+​		2.SMF告诉AMF， PDU Session ID应该被释放
+
+​		3.SMF跳到step 20，然后终止PDU Session Establishment procedure
+
+<font color="red">未实现</font>
+
+### 6.Optional Secondary authentication/authorization——skip
+
+### 7.PCF Selection——skip
+
+### 8.UPF Selection
+
+直接选
+
+### 9.SMF initiated SM Policy Association Modification——skip
+
+### 10.N4 Session Establishment procedure——skip
+
+### 11.SMF--->AMF
+
+> SMF to AMF: Namf_Communication_N1N2MessageTransfer (PDU Session ID, N2 SM information (PDU  Session ID, QFI(s), QoS Profile(s), CN Tunnel Info, S-NSSAI from the Allowed NSSAI, Session-AMBR, PDU  Session Type, User Plane Security Enforcement information, UE Integrity Protection Maximum Data Rate,  RSN), N1 SM container (PDU Session Establishment Accept ([QoS Rule(s) and QoS Flow level QoS parameters  if needed for the QoS Flow(s) associated with the QoS rule(s)], selected SSC mode, S-NSSAI(s), UE Requested DNN, allocated IPv4 address, interface identifier, Session-AMBR, selected PDU Session Type, [Reflective QoS  Timer] (if available), [P-CSCF address(es)], [Control Plane Only indicator], [Header Compression  Configuration], [Always-on PDU Session Granted], [Small Data Rate Control parameters], [Small Data Rate  Control Status], [Serving PLMN Rate Control]))). If multiple UPFs are used for the PDU Session, the CN  Tunnel Info contains tunnel information related with the UPFs that terminate N3. 
+
 
 
 # TS23.502 4.2.3.2-1UE Triggered Service Request procedure

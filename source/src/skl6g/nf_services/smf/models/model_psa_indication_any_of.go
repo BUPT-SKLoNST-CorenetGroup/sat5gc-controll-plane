@@ -14,5 +14,5 @@ type PsaIndicationAnyOf string
 // List of PsaIndicationAnyOf
 const (
 	INSERTED PsaIndicationAnyOf = "PSA_INSERTED"
-	REMOVED  PsaIndicationAnyOf = "PSA_REMOVED"
+	REMOVED PsaIndicationAnyOf = "PSA_REMOVED"
 )
