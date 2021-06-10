@@ -12,16 +12,6 @@
           </excludedPaths>
         </serverdata>
       </paths>
-      <paths name="Remote Host (a7198412-53d7-408b-932e-4910c5897bca)">
-        <serverdata>
-          <mappings>
-            <mapping deploy="/tmp/tmp.ja4QdNxxZS" local="$PROJECT_DIR$" />
-          </mappings>
-          <excludedPaths>
-            <excludedPath local="true" path="$PROJECT_DIR$/cmake-build-debug-remote-host" />
-          </excludedPaths>
-        </serverdata>
-      </paths>
       <paths name="Remote Host (deda43bb-050b-4ace-9b93-2c80289fc536)">
         <serverdata>
           <mappings>
@@ -34,13 +24,6 @@
         </serverdata>
       </paths>
       <paths name="WSL_ngap (65e5c3c0-ce49-4862-b21f-3a4bbf94d392)">
-        <serverdata>
-          <mappings>
-            <mapping local="$PROJECT_DIR$" web="/" />
-          </mappings>
-        </serverdata>
-      </paths>
-      <paths name="WSL_ngap (fa8d64c3-0b1e-4cf2-ba8d-3ce47e9195ee)">
         <serverdata>
           <mappings>
             <mapping local="$PROJECT_DIR$" web="/" />
