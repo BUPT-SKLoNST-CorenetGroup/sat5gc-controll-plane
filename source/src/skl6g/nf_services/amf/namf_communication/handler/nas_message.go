@@ -1,6 +1,6 @@
 package handler
 /*
-*
+*处理NasMessage
 */
 import (
 	"../../../config"
@@ -55,6 +55,8 @@ func HandleNasMessage(c echo.Context)error{
 	if len(NasMessage.Snssai) == 0{
 		NasMessage.Snssai = append(NasMessage.Snssai,GetSnssai())
 	}
+	//Pdu session id与Snssai 对应关系添加到map中
+	AMF.ListOfPduSessionSnssai[NasMessage.PduSessionId] = &NasMessage.Snssai[0]
 	/*------------------------------给SMF发送------------------------------*/
 	smfAddress := SmfSelection()
 	smContextCreateData := smodels.SmContextCreateData{
@@ -91,5 +93,5 @@ func HandleNasMessage(c echo.Context)error{
 //customized
 //功能:SMF选择
 func SmfSelection()string{
-	return fmt.Sprintf("http://%s:%s/",config.Ip,config.SmfPort)
+	return fmt.Sprintf("http://%s:%s/sm-contexts",config.SmfIp,config.SmfPort)
 }

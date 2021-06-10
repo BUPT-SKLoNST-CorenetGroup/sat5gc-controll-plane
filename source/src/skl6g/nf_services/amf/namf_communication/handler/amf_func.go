@@ -56,7 +56,7 @@ func SaveUEContext(ueContextID string,ueContext *models.UeContext,accessType mod
 func GetPduSessionList(UEContextId string)[]models.PduSessionContext{
 	var ListOfPduSessionId []int32
 	var ListOfPduSessionContext []models.PduSessionContext
-	for x,y := range AMF.ListOfPDUSessionUE{
+	for x,y := range AMF.ListOfPduSessionUE {
 		if y == UEContextId{
 			ListOfPduSessionId = append(ListOfPduSessionId,x)
 		}

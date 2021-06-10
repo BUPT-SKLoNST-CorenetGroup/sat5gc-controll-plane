@@ -53,8 +53,6 @@ func N1N2MessageTransfer(c echo.Context) error{
 		return err
 	}
 	var returncode = 200
-
-
 	/*-----------------------------------错误处理----------------------------------*/
 
 	if ueContext3gpp != nil &&
@@ -172,6 +170,13 @@ func N1N2MessageTransfer(c echo.Context) error{
 		return err
 	}
 	return c.JSON(returncode,N1N2MessageTransferRspDataJson)
+	/*给RAN发送消息，对应step12*/
+	var N2PduSessionRequest = models.N2PduSessionRequest {
+		N2SmInformation : N1N2MessageTransferReqData.N2InfoContainer.SmInfo,
+		N1MessageContainer: N1N2MessageTransferReqData.N1MessageContainer,
+		PduSessionId: N1N2MessageTransferReqData.PduSessionId,
+	}
+
 }
 
 

@@ -36,8 +36,10 @@ func initAMF(){
 	}
 	AMF.PlmnId = GenerateRandomPlmnId()
 	AMF.ListOfUeContextTransferReqData = make(map[string] *models.UeContextTransferReqData)
-	AMF.ListOfPDUSessionUE = make(map[int32]string)
+	AMF.ListOfPduSessionUE = make(map[int32]string)
 	AMF.ListOfPduSessionContext = make(map[int32] *models.PduSessionContext)
+	AMF.ListOfPduSessionSnssai = make(map[int32] *models.Snssai)
+	AMF.ListOfSmfId = make(map[int32]string)
 	AMF.AllowedNssai = make([]models.Snssai,1)
 	fmt.Println("AMF info:",AMF)
 }

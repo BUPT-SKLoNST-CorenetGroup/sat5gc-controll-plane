@@ -10,32 +10,26 @@
 package communication
 
 import (
+	"../../models"
+	"../handler"
 	"encoding/json"
 	"fmt"
 	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
-	"../../models"
-	"../handler"
 )
 
 // CancelRelocateUEContext - Namf_Communication CancelRelocateUEContext service Operation
 //func (s *IndividualUeContextDocumentApiService) CancelRelocateUEContext(ctx context.Context, ueContextId string, jsonData UeContextCancelRelocateData, binaryDataGtpcMessage *os.File) (ImplResponse, error) {
-func CancelRelocateUEContext(c echo.Context)error {
-	return nil
-}
+func CancelRelocateUEContext(c echo.Context)error {return nil}
 
 // CreateUEContext - Namf_Communication CreateUEContext service Operation
 //func (s *IndividualUeContextDocumentApiService) CreateUEContext(ctx context.Context, ueContextId string, jsonData UeContextCreateData, binaryDataN2Information *os.File, binaryDataN2InformationExt1 *os.File, binaryDataN2InformationExt2 *os.File, binaryDataN2InformationExt3 *os.File, binaryDataN2InformationExt4 *os.File, binaryDataN2InformationExt5 *os.File, binaryDataN2InformationExt6 *os.File, binaryDataN2InformationExt7 *os.File, binaryDataN2InformationExt8 *os.File, binaryDataN2InformationExt9 *os.File, binaryDataN2InformationExt10 *os.File, binaryDataN2InformationExt11 *os.File, binaryDataN2InformationExt12 *os.File, binaryDataN2InformationExt13 *os.File, binaryDataN2InformationExt14 *os.File, binaryDataN2InformationExt15 *os.File, binaryDataN2InformationExt16 *os.File) (ImplResponse, error) {
-func CreateUEContext(c echo.Context)error{
-	return nil
-}
+func CreateUEContext(c echo.Context)error{return nil}
 
 // EBIAssignment - Namf_Communication EBI Assignment service Operation
 //func (s *IndividualUeContextDocumentApiService) EBIAssignment(ctx context.Context, ueContextId string, assignEbiData AssignEbiData) (ImplResponse, error) {
-func EBIAssignment(c echo.Context)error {
-	return nil
-}
+func EBIAssignment(c echo.Context)error {return nil}
 
 // RegistrationStatusUpdate - Namf_Communication RegistrationStatusUpdate service Operation
 //func (s *IndividualUeContextDocumentApiService) RegistrationStatusUpdate(ctx context.Context, ueContextId string, ueRegStatusUpdateReqData UeRegStatusUpdateReqData) (ImplResponse, error) {
@@ -110,15 +104,11 @@ func RegistrationStatusUpdate(c echo.Context)error{
 
 // ReleaseUEContext - Namf_Communication ReleaseUEContext service Operation
 //func (s *IndividualUeContextDocumentApiService) ReleaseUEContext(ctx context.Context, ueContextId string, ueContextRelease UeContextRelease) (ImplResponse, error) {
-func ReleaseUEContext(c echo.Context)error {
-	return nil
-}
+func ReleaseUEContext(c echo.Context)error {return nil}
 
 // RelocateUEContext - Namf_Communication RelocateUEContext service Operation
 //func (s *IndividualUeContextDocumentApiService) RelocateUEContext(ctx context.Context, ueContextId string, jsonData UeContextRelocateData, binaryDataForwardRelocationRequest *os.File, binaryDataN2Information *os.File, binaryDataN2InformationExt1 *os.File, binaryDataN2InformationExt2 *os.File, binaryDataN2InformationExt3 *os.File, binaryDataN2InformationExt4 *os.File, binaryDataN2InformationExt5 *os.File, binaryDataN2InformationExt6 *os.File, binaryDataN2InformationExt7 *os.File, binaryDataN2InformationExt8 *os.File, binaryDataN2InformationExt9 *os.File, binaryDataN2InformationExt10 *os.File, binaryDataN2InformationExt11 *os.File, binaryDataN2InformationExt12 *os.File, binaryDataN2InformationExt13 *os.File, binaryDataN2InformationExt14 *os.File, binaryDataN2InformationExt15 *os.File, binaryDataN2InformationExt16 *os.File) (ImplResponse, error) {
-func RelocateUEContext(c echo.Context)error{
-	return nil
-}
+func RelocateUEContext(c echo.Context)error{return nil}
 
 //对应UE注册中的4、5步
 // UEContextTransfer - Namf_Communication UEContextTransfer service Operation

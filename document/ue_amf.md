@@ -1474,6 +1474,8 @@ S-NSSAI的选择根据：
 
 ​		AMF使用Nsmf_PDUSession_UpdateSMContext Request
 
+<font color="orange">已实现</font>
+
 ---
 
 > The AMF sends the S-NSSAI of the Serving PLMN from the Allowed NSSAI to the SMF. For roaming scenario  in local breakout (LBO), the AMF also sends the corresponding S-NSSAI of the HPLMN from the Mapping Of  Allowed NSSAI to the SMF. 
@@ -1518,6 +1520,8 @@ AMF要从 Allowed NSSAI中发送对应于Serving PLMN的S-NSSAI，漫游情景�
 
 ​		PDU Session request
 
+<font color="green">smf do </font>
+
 ---
 
 >When the SMF decides to not accept to establish a PDU Session, the SMF rejects the UE request via NAS SM  signalling including a relevant SM rejection cause by responding to the AMF with  Nsmf_PDUSession_CreateSMContext Response. The SMF also indicates to the AMF that the PDU Session ID  is to be considered as released, the SMF proceeds to step 20 and the PDU Session Establishment procedure is  stopped.
@@ -1528,7 +1532,7 @@ AMF要从 Allowed NSSAI中发送对应于Serving PLMN的S-NSSAI，漫游情景�
 
 **THEN**
 
-​		1.SMF通过Nsmf_PDUSession_CreateSMContext Response回复AMF，用包含原因的NAS SM  signalling拒		绝UE request
+​		1.SMF通过Nsmf_PDUSession_CreateSMContext Response回复AMF，用包含原因的NAS SM  signalling拒绝UE request
 
 ​		2.SMF告诉AMF， PDU Session ID应该被释放
 
@@ -1551,6 +1555,82 @@ AMF要从 Allowed NSSAI中发送对应于Serving PLMN的S-NSSAI，漫游情景�
 ### 11.SMF--->AMF
 
 > SMF to AMF: Namf_Communication_N1N2MessageTransfer (PDU Session ID, N2 SM information (PDU  Session ID, QFI(s), QoS Profile(s), CN Tunnel Info, S-NSSAI from the Allowed NSSAI, Session-AMBR, PDU  Session Type, User Plane Security Enforcement information, UE Integrity Protection Maximum Data Rate,  RSN), N1 SM container (PDU Session Establishment Accept ([QoS Rule(s) and QoS Flow level QoS parameters  if needed for the QoS Flow(s) associated with the QoS rule(s)], selected SSC mode, S-NSSAI(s), UE Requested DNN, allocated IPv4 address, interface identifier, Session-AMBR, selected PDU Session Type, [Reflective QoS  Timer] (if available), [P-CSCF address(es)], [Control Plane Only indicator], [Header Compression  Configuration], [Always-on PDU Session Granted], [Small Data Rate Control parameters], [Small Data Rate  Control Status], [Serving PLMN Rate Control]))). If multiple UPFs are used for the PDU Session, the CN  Tunnel Info contains tunnel information related with the UPFs that terminate N3. 
+
+
+
+> The SMF may provide the SMF derived CN assisted RAN parameters tuning to the AMF by invoking  Nsmf_PDUSession_SMContextStatusNotify (SMF derived CN assisted RAN parameters tuning) service. 
+
+<font color="green">SMF do</font>
+
+> The  AMF stores the SMF derived CN assisted RAN parameters tuning in the associated PDU Session context for this  UE.
+
+<font color="red">未实现</font>
+
+---
+
+> The **N2 SM information** carries information that the AMF shall **forward to** the (R)AN which includes:
+
+> - The **CN Tunnel Info** corresponds to the Core Network address(es) of the N3 tunnel corresponding to the  PDU Session. If two CN Tunnel Info are included for the PDU session for redundant transmission, the SMF  also indicates the NG-RAN that one of the CN Tunnel Info used as the redundancy tunnel of the PDU session  as described in clause 5.33.2.2 of TS 23.501 [2].
+>
+> - One or multiple **QoS profiles** and the corresponding **QFIs** can be provided to the (R)AN. This is further  described in TS 23.501 [2] clause 5.7. The SMF may indicate for each QoS Flow whether redundant  transmission shall be performed by a corresponding redundant transmission indicator. 
+>
+> - The **PDU Session ID** may be used by AN signalling with the UE to indicate to the UE the association  between (R)AN resources and a PDU Session for the UE.  
+>
+> - A PDU Session is associated to an S-NSSAI of the HPLMN and, if applicable, to a S-NSSAI of the VPLMN,  and a DNN. The S-NSSAI provided to the (R)AN, is the S-NSSAI with the value for the Serving PLMN (i.e.  the HPLMN S-NSSAI or, in LBO roaming case, the VPLMN S-NSSAI). 
+>
+> - User Plane Security Enforcement information is determined by the SMF as described in clause 5.10.3 of  TS 23.501 [2].  
+>
+> - If the User Plane Security Enforcement information indicates that Integrity Protection is "Preferred" or  "Required", the SMF also includes the UE Integrity Protection Maximum Data Rate as received in the PDU  Session Establishment Request.  - The use of the RSN parameter by NG-RAN is described in TS 23.501 [2] clause 5.33.2.1.
+
+<font color="green">SMF do </font>
+
+SMF发给AMF的N2 SM information，AMF应该直接打包发给RAN
+
+---
+
+> The **N1 SM container** contains the PDU Session Establishment Accept that the AMF shall provide to the UE. If  the UE requested P-CSCF discovery then the message shall also include the P-CSCF IP address(es) as  determined by the SMF and as described in TS 23.501 [2] clause 5.16.3.4. The PDU Session Establishment  Accept includes S-NSSAI from the Allowed NSSAI. For LBO roaming scenario, the PDU Session  Establishment Accept includes the S-NSSAI from the Allowed NSSAI for the VPLMN and also it includes the  corresponding S-NSSAI of the HPLMN from the Mapping Of Allowed NSSAI that SMF received in step 3. 
+
+<font color="green">SMF do </font>
+
+SMF发给AMF的N1 SM container，AMF应该直接打包发给RAN
+
+
+
+<font color="green">余下均为SMF do </font>
+
+### 12. AMF--->GNB
+
+> AMF to (R)AN: N2 PDU Session Request (N2 SM information, NAS message (PDU Session ID, N1 SM  container (PDU Session Establishment Accept)), [CN assisted RAN parameters tuning]). If the N2 SM  information is not included in the step 11, an N2 Downlink NAS Transport message is used instead. 
+
+> The AMF sends the NAS message containing **PDU Session ID** and **PDU Session Establishment Accept** targeted  to the UE and the **N2 SM information** received from the SMF within the N2 PDU Session Request to the (R)AN.  If the SMF derived CN assisted RAN parameters tuning are stored for the activated PDU Session(s), the AMF  may derive updated CN assisted RAN parameters tuning and provide them the (R)AN.
+
+AMF打包发给GNB
+
+1. N2 SM information
+2. PDU Session ID
+3. N1 SM  container(PDU Session Establishment Accept)
+
+### 13 GNB<--->UE
+
+>  (R)AN to UE: The (R)AN may issue **AN specific signalling** exchange with the UE that is related with the  information **received from SMF**. For example, in the case of a NG-RAN, an **RRC Connection** Reconfiguration  may take place with the UE establishing the necessary NG-RAN resources related to the QoS Rules for the PDU  Session request received in step 12. 
+
+<font color="red">未实现</font>
+
+>  (R)AN also allocates **(R)AN Tunnel Info** for the PDU Session. In the case of Dual Connectivity, the Master  RAN node may assign some (zero or more) QFIs to be setup to a Master RAN node and others to the Secondary  RAN node. The AN Tunnel Info includes a tunnel endpoint for each involved (R)AN node, and the QFIs  assigned to each tunnel endpoint. A QFI can be assigned to either the Master RAN node or the Secondary RAN  node and not to both. 
+
+<font color="red">未实现</font>
+
+>  If the (R)AN receives two **CN Tunnel** **Info** for a PDU session in step 12 for redundant transmission, (R)AN also  allocates two AN Tunnel Info correspondingly, and indicate to SMF one of the AN Tunnel Info is used as the  redundancy tunnel of the PDU session as described in clause 5.33.2.2 of TS 23.501 [2].
+
+<font color="red">未实现</font>
+
+>  (R)AN **forwards** the NAS message (PDU Session ID, N1 SM container (PDU Session Establishment Accept))  provided in step 12 to the UE. (R)AN shall only provide the NAS message to the UE if the AN specific  signalling exchange with the UE includes the (R)AN resource additions associated to the received N2 command.
+
+<font color="orange">已实现</font>
+
+>  If MICO mode is active and the NAS message Request Type in step 1 indicated "Emergency Request", then the  UE and the AMF shall locally deactivate MICO mode.
+
+>  If the N2 SM information is not included in the step 11, then the following steps 14 to 16b and step 17 are  omitted.
 
 
 

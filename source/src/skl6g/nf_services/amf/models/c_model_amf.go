@@ -6,12 +6,14 @@ type AMFInfo struct {
 	PlmnId PlmnId
 	//用于Old AMF保存UEContextTransfer服务中传入的UeContextTransferReqData
 	ListOfUeContextTransferReqData map[string] *UeContextTransferReqData
-	//PDU会话对应的UE
-	ListOfPDUSessionUE map[int32]string
-	//PDU会话列表
+	//Pdu会话对应的UE
+	ListOfPduSessionUE map[int32]string
+	//Pdu会话列表
 	ListOfPduSessionContext map[int32] *PduSessionContext
+	//Pdu会话对应的snssai
+	ListOfPduSessionSnssai map[int32] *Snssai
 	//Allowed Nssai
 	AllowedNssai []Snssai
-	//pdu session 对应的smfid
+	//Pdu session 对应的smfid
 	ListOfSmfId map[int32]string
 }
