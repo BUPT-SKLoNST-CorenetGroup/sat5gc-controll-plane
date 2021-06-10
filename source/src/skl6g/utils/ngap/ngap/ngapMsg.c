@@ -1263,3 +1263,53 @@ newInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PL
     NGAP_PDU_t *pdu = newNgapMsgPDU(0, ProcedureCode_id_InitialContextSetup, InitialContextSetupRequest, IEs, 9);
     return pdu;
 }
+
+NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, long *pduSessionId,
+                                              const char **pDUSessionNAS_PDU, ngap_NSSAI *snssai,
+                                              OCTET_STRING_t *pduSessionResourceSetupRequestTransfer,
+                                              int PDUSessionResourceSetupRequestListSUReqLen) {
+    //构建id-AMF_UE_NGAP_ID
+    PDUSessionResourceSetupRequestIEs_t *ieAmfUeNgapId = (PDUSessionResourceSetupRequestIEs_t *) calloc(1,
+                                                                                                        sizeof(PDUSessionResourceSetupRequestIEs_t));
+    ieAmfUeNgapId->id = ProtocolIE_ID_id_AMF_UE_NGAP_ID;
+    ieAmfUeNgapId->criticality = Criticality_reject;
+    ieAmfUeNgapId->value.present = PDUSessionResourceSetupRequestIEs__value_PR_AMF_UE_NGAP_ID;
+    long2INTEGER_t(&ieAmfUeNgapId->value.choice.AMF_UE_NGAP_ID, amfUeNgapId);
+
+    //构建id-RAN_UE_NGAP_ID
+    PDUSessionResourceSetupRequestIEs_t *ieRanUeNgapId = (PDUSessionResourceSetupRequestIEs_t *) calloc(1,
+                                                                                                        sizeof(PDUSessionResourceSetupRequestIEs_t));
+    ieRanUeNgapId->id = ProtocolIE_ID_id_RAN_UE_NGAP_ID;
+    ieRanUeNgapId->criticality = Criticality_reject;
+    ieRanUeNgapId->value.present = PDUSessionResourceSetupRequestIEs__value_PR_RAN_UE_NGAP_ID;
+    ieRanUeNgapId->value.choice.RAN_UE_NGAP_ID = ranUeNgapId;
+
+    //构建id-PDUSessionResourceSetupListSUReq
+    PDUSessionResourceSetupRequestIEs_t *iePDUSessionResourceSetupRequestListSUReq = (PDUSessionResourceSetupRequestIEs_t *) calloc(
+            1,
+            sizeof(PDUSessionResourceSetupRequestIEs_t));
+    iePDUSessionResourceSetupRequestListSUReq->criticality = Criticality_reject;
+    iePDUSessionResourceSetupRequestListSUReq->id = ProtocolIE_ID_id_PDUSessionResourceSetupListSUReq;
+    iePDUSessionResourceSetupRequestListSUReq->value.present = PDUSessionResourceSetupRequestIEs__value_PR_PDUSessionResourceSetupListSUReq;
+    iePDUSessionResourceSetupRequestListSUReq->value.choice.PDUSessionResourceSetupListSUReq; //这是个list
+
+
+    for (int i = 0; i < PDUSessionResourceSetupRequestListSUReqLen; i++) {
+        PDUSessionResourceSetupItemSUReq_t * item = (PDUSessionResourceSetupItemSUReq_t*) calloc(1, sizeof(PDUSessionResourceSetupItemSUReq_t));
+        item->pDUSessionID = pduSessionId[i];
+        item->pDUSessionNAS_PDU = (NAS_PDU_t*) calloc(1, sizeof(NAS_PDU_t));
+        setOctetString(item->pDUSessionNAS_PDU, pDUSessionNAS_PDU[i]);
+        setSst(&item->s_NSSAI.sST, snssai[i].SST, snssai[i].SSTLen);
+        item->s_NSSAI.sD = (SD_t*) calloc(1, sizeof(SD_t));
+        setSd(item->s_NSSAI.sD, snssai[i].SD, snssai[i].SDLen);
+        setOctetString(&item->pDUSessionResourceSetupRequestTransfer, pduSessionResourceSetupRequestTransfer); //有问题，要重写
+        ASN_SEQUENCE_ADD(&iePDUSessionResourceSetupRequestListSUReq->value.choice.PDUSessionResourceSetupListSUReq.list, item);
+    }
+
+    void *p1 = ieAmfUeNgapId;
+    void *p2 = ieRanUeNgapId;
+    void *p3 = iePDUSessionResourceSetupRequestListSUReq;
+    void *IEs[3] = {p1, p2, p3};
+    NGAP_PDU_t *pdu = newNgapMsgPDU(0, ProcedureCode_id_PDUSessionResourceSetup, PDUSessionResourceSetupRequest, IEs, 3);
+    return pdu;
+}

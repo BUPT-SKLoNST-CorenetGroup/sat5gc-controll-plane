@@ -21,7 +21,7 @@ int setAmfPointer(BIT_STRING_t *result, int amfPointer);
 int setSd(OCTET_STRING_t *result, const char *sd, int sdLen);
 
 //sst长度一定是2位，例如“01”,每两位代表一个octet（十六进制表示）
-int setSst(OCTET_STRING_t *result, const char *sd, int sdLen);
+int setSst(OCTET_STRING_t *result, const char *sst, int sdLen);
 
 int long2INTEGER_t(INTEGER_t *result, int64_t value);
 
@@ -37,4 +37,7 @@ int setMaskedIMEISV(BIT_STRING_t *result, uint64_t MaskedIMEISV);
 
 //security[]数组一共256位，即长度固定为32，如果数组长度大于32，默认只读取前32个uint8
 int setSecurityKey(BIT_STRING_t *result, uint8_t securitykey[]);
+
+//ipv4的数组一定是长度为4的
+int ipv42BIT_STRING_t(BIT_STRING_t* result, const uint8_t * ipv4);
 

@@ -112,19 +112,19 @@ int setSd(OCTET_STRING_t *result, const char *sd, int sdLen) {
     return 1;
 }
 
-int setSst(OCTET_STRING_t *result, const char *sd, int sdLen) {
+int setSst(OCTET_STRING_t *result, const char *sst, int sdLen) {
     if (sdLen != 2) {
         fprintf(stderr, "sst长度错误，应为2");
     }
     uint8_t octet1 = 0;
     int tempSd[2];
     for (int i = 0; i < sdLen; i++) {
-        if (sd[i] >= 'a' && sd[i] <= 'f') {
-            tempSd[i] = sd[i] - 'a' + 10;
-        } else if (sd[i] >= 'A' && sd[i] <= 'F') {
-            tempSd[i] = sd[i] - 'A' + 10;
-        } else if (sd[i] >= '0' && sd[i] <= '9') {
-            tempSd[i] = sd[i] - '0';
+        if (sst[i] >= 'a' && sst[i] <= 'f') {
+            tempSd[i] = sst[i] - 'a' + 10;
+        } else if (sst[i] >= 'A' && sst[i] <= 'F') {
+            tempSd[i] = sst[i] - 'A' + 10;
+        } else if (sst[i] >= '0' && sst[i] <= '9') {
+            tempSd[i] = sst[i] - '0';
         } else {
             fprintf(stderr, "错误的sst输入");
         }
@@ -230,6 +230,16 @@ int setMaskedIMEISV(BIT_STRING_t *result, uint64_t MaskedIMEISV) {
         MaskedIMEISV = MaskedIMEISV >> 8;
     }
     result->size = 8;
+    result->bits_unused = 0;
+    return 1;
+}
+
+int ipv42BIT_STRING_t(BIT_STRING_t *result, const uint8_t *ipv4) {
+    result->buf = (uint8_t *) calloc(4, sizeof(uint8_t));
+    for(int i = 0; i < 4; i++) {
+        result->buf[i] = ipv4[i];
+    }
+    result->size = 4;
     result->bits_unused = 0;
     return 1;
 }

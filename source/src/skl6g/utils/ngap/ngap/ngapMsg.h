@@ -17,6 +17,10 @@
 #include <SliceSupportItem.h>
 #include <DownlinkNASTransport.h>
 #include <AllowedNSSAI-Item.h>
+#include <PDUSessionResourceSetupItemSUReq.h>
+#include <PDUSessionResourceSetupRequestTransfer.h>
+#include <GTP-TEID.h>
+#include <QosFlowSetupRequestItem.h>
 #include "utils.h"
 
 enum NGAPMessageType {
@@ -213,7 +217,8 @@ NGAP_PDU_t *newInitialContextSetupRequest(int64_t amfUeNgapId,
 
 NGAP_PDU_t *go_buildInitialContextSetupRequest(int64_t amfUeNgapId,
                                                uint64_t ranUeNgapId,
-                                               ngap_PLMNIDENTITY guami_plmnidentity, int guami_amfRegionID, int guami_amfSetID, int guami_amfPointer,
+                                               ngap_PLMNIDENTITY guami_plmnidentity, int guami_amfRegionID,
+                                               int guami_amfSetID, int guami_amfPointer,
                                                ngap_NSSAI AllowedNssai[], int AllowedNssaiLen,
                                                int NEA1, int NEA2, int NEA3, int NIA1, int NIA2, int NIA3,
                                                int EEA1, int EEA2, int EEA3, int EIA1, int EIA2, int EIA3,
@@ -221,3 +226,22 @@ NGAP_PDU_t *go_buildInitialContextSetupRequest(int64_t amfUeNgapId,
                                                ngap_PLMNIDENTITY servingPLMN,
                                                uint64_t maskedIMEISV,
                                                const char *nasPdu);
+
+//参数可以再斟酌一下,特别是pduSessionResourceSetupRequestTransfer
+NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId,
+                                              uint64_t ranUeNgapId,
+                                              long *pduSessionId, const char **pDUSessionNAS_PDU,
+                                              ngap_NSSAI *snssai,
+                                              OCTET_STRING_t *pduSessionResourceSetupRequestTransfer,
+                                              int PDUSessionResourceSetupRequestListSUReqLen);
+
+OCTET_STRING_t *buildPDUSessionResourceSetupRequestTransfer(const uint8_t *transportLayerAddress, GTP_TEID_t gtpTEID,
+                                                            PDUSessionType_t pduSessionType,
+                                                            QosFlowIdentifier_t qosFlowIdentifier[],
+                                                            QosCharacteristics_t qosCharacteristics[],
+                                                            PriorityLevelARP_t priorityLevelArp[],
+                                                            Pre_emptionCapability_t preEmptionCapability[],
+                                                            Pre_emptionVulnerability_t preEmptionVulnerability[]
+                                                            int qosFlowLevelQosParametersLen) {
+
+}
