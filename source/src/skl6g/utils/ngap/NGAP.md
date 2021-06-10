@@ -1,2 +1,0 @@
-# NGAP Dev Log
-
