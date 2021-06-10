@@ -6,7 +6,7 @@ import (
 	"go.uber.org/zap/zapcore"
 	"strings"
 	"time"
-	)
+)
 
 var CLogger *zap.SugaredLogger
 
@@ -45,13 +45,14 @@ func InitCommonLogger(){
 	// level大写染色编码器
 	encoderConf.EncodeLevel = zapcore.CapitalColorLevelEncoder
 
+	//print(config.Nsmf_pdusession_log)
 	atom := zap.NewAtomicLevelAt(zap.InfoLevel)
 	config := zap.Config{
 		Level:      atom,                        // 日志级别
 		Development:   true,                        // 开发模式，堆栈跟踪
 		Encoding:     "json",                       // 输出格式 console 或 json
 		EncoderConfig:  encoderConf,                    // 编码器配置
-		OutputPaths:   []string{"stdout", "nsmf_pdusession.log"},       // 日志写入文件的地址
+		OutputPaths:   []string{"stdout", "./src/skl6g/logs/nsmf_pdusession.log"},       // 日志写入文件的地址
 		ErrorOutputPaths: []string{"stderr"},   // 将系统内的error记录到文件的地址
 	}
 

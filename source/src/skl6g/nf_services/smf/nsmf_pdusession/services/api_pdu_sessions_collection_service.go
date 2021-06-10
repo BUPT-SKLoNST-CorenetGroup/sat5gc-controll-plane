@@ -10,14 +10,18 @@
 package services
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"github.com/labstack/echo"
+	"golang.org/x/net/http2"
 	"io/ioutil"
 	"net/http"
+	config "skl6g/config/cfginstance"
 	"skl6g/logs"
 	"skl6g/nf_services/smf/models"
 	"strconv"
+	"time"
 )
 
 //import (
@@ -87,9 +91,9 @@ import (
 ////}
 
 func PostPDUSession(c echo.Context) error{
-	var sessionData models.PduSessionCreateData
-	//entity := "{\"mnc\":\"ramzes666\", \"mcc\":\"kiko\"}"
 
+	// Session Data Process - Example
+	var sessionData models.PduSessionCreateData
 
 	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
@@ -97,18 +101,34 @@ func PostPDUSession(c echo.Context) error{
 		return err
 	}
 	fmt.Println(result)
-	//fmt.Println([]byte(entity))
 
 
 	er := json.Unmarshal(result, &sessionData)
 	if er != nil {
-		fmt.Println("json.Unmarshal err:", err)
+		fmt.Println("json.Unmarshal err:", er)
 		return er
 	}
 
 	print(sessionData.Supi + strconv.Itoa(int(sessionData.PduSessionId)))
 	logs.GetCommonLogger().Infow("From AMF" + string(result))
 
-	return c.String(http.StatusOK, "Fuck U")
+	// HTTP/2 Request - Example
+	rst := []byte{}
+	reader := bytes.NewReader(rst)
+	request, err := http.NewRequest("GET", "https://localhost:8006/request", reader)
+	request.Header.Set("Content-Type", "application/json")
+
+
+	http2.ConfigureTransport(config.Transport)
+	client:=&http.Client{
+		Transport: config.Transport,
+		Timeout: 60 * time.Millisecond, // 请求超时
+	}
+	response, err := client.Do(request)
+	defer response.Body.Close()
+	body,err := ioutil.ReadAll(response.Body)
+	fmt.Println("FROM AMF ---- return string ----\n" + string(body))
+
+	return c.String(http.StatusOK, "??")
 }
 
