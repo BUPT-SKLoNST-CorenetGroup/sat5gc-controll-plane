@@ -237,7 +237,7 @@ func IsRoundRobin(want []balancer.SubConn, f func() balancer.SubConn) error {
 	return nil
 }
 
-// testClosure is a test util for TestIsRoundRobin.
+// testClosure is a test utils for TestIsRoundRobin.
 type testClosure struct {
 	r []balancer.SubConn
 	i int

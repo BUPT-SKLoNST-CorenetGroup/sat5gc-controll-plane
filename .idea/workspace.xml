@@ -2,12 +2,12 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="46ccf5e7-1155-42ec-aab5-969df2e6c834" name="Default Changelist" comment="">
-      <change afterPath="$PROJECT_DIR$/src/skl6g/config/cfginstance/netConfig.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/skl6g/config/cfginstance/path_config.go" beforeDir="false" afterPath="$PROJECT_DIR$/src/skl6g/config/cfginstance/pathConfig.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/skl6g/logs/nsmf_pdusession.log" beforeDir="false" afterPath="$PROJECT_DIR$/src/skl6g/logs/nsmf_pdusession.log" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/skl6g/nf_services/smf/nsmf_pdusession/nsmf_pdusession.go" beforeDir="false" afterPath="$PROJECT_DIR$/src/skl6g/nf_services/smf/nsmf_pdusession/nsmf_pdusession.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/skl6g/nf_services/smf/nsmf_pdusession/services/api_pdu_sessions_collection_service.go" beforeDir="false" afterPath="$PROJECT_DIR$/src/skl6g/nf_services/smf/nsmf_pdusession/services/api_pdu_sessions_collection_service.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/skl6g/util/nas/NAS.md" beforeDir="false" afterPath="$PROJECT_DIR$/src/skl6g/utils/nas/NAS.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/skl6g/util/ngap/NGAP.md" beforeDir="false" afterPath="$PROJECT_DIR$/src/skl6g/utils/ngap/NGAP.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/skl6g/util/pfcp/PFCP.md" beforeDir="false" afterPath="$PROJECT_DIR$/src/skl6g/utils/pfcp/PFCP.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/skl6g/util/sctp/SCTP.md" beforeDir="false" afterPath="$PROJECT_DIR$/src/skl6g/utils/sctp/SCTP.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -21,7 +21,7 @@
       </list>
     </option>
   </component>
-  <component name="GOROOT" url="file://D:/sdk/go1.16.4" />
+  <component name="GOROOT" url="file:///usr/local/go" />
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
