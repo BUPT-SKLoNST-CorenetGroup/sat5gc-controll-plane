@@ -6,8 +6,8 @@
 #define NGAP_TEST_H
 #include <stdio.h>
 #include <SliceSupportItem.h>
-#include "encode.h"
-#include "ngapMsg.h"
+#include "../encode.h"
+#include "../ngapMsg.h"
 #include "utils.h"
 #include <S-NSSAI.h>
 #include <aper_encoder.h>

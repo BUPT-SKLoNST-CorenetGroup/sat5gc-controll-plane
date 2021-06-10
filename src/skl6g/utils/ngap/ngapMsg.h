@@ -235,13 +235,13 @@ NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId,
                                               OCTET_STRING_t *pduSessionResourceSetupRequestTransfer,
                                               int PDUSessionResourceSetupRequestListSUReqLen);
 
-OCTET_STRING_t *buildPDUSessionResourceSetupRequestTransfer(const uint8_t *transportLayerAddress, GTP_TEID_t gtpTEID,
-                                                            PDUSessionType_t pduSessionType,
-                                                            QosFlowIdentifier_t qosFlowIdentifier[],
-                                                            QosCharacteristics_t qosCharacteristics[],
-                                                            PriorityLevelARP_t priorityLevelArp[],
-                                                            Pre_emptionCapability_t preEmptionCapability[],
-                                                            Pre_emptionVulnerability_t preEmptionVulnerability[]
-                                                            int qosFlowLevelQosParametersLen) {
-
-}
+//OCTET_STRING_t *buildPDUSessionResourceSetupRequestTransfer(const uint8_t *transportLayerAddress, GTP_TEID_t gtpTEID,
+//                                                            PDUSessionType_t pduSessionType,
+//                                                            QosFlowIdentifier_t qosFlowIdentifier[],
+//                                                            QosCharacteristics_t qosCharacteristics[],
+//                                                            PriorityLevelARP_t priorityLevelArp[],
+//                                                            Pre_emptionCapability_t preEmptionCapability[],
+//                                                            Pre_emptionVulnerability_t preEmptionVulnerability[]
+//                                                            int qosFlowLevelQosParametersLen) {
+//
+//}
