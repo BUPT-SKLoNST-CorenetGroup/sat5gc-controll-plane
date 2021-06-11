@@ -162,20 +162,17 @@ func N1N2MessageTransfer(c echo.Context) error{
 				}
 			}
 	}
-
+	//保存Pdu会话对应的smfId
+	handler.AMF.ListOfSmfId[N1N2MessageTransferReqData.PduSessionId] = N1N2MessageTransferReqData.SmfId
 	//返回消息
 	N1N2MessageTransferRspDataJson,err := json.Marshal(N1N2MessageTransferRspData)
 	if err != nil{
 		fmt.Println("json.Marshal error",err)
 		return err
 	}
-	return c.JSON(returncode,N1N2MessageTransferRspDataJson)
-	/*给RAN发送消息，对应step12*/
-	var N2PduSessionRequest = models.N2PduSessionRequest {
-		N2SmInformation : N1N2MessageTransferReqData.N2InfoContainer.SmInfo,
-		N1MessageContainer: N1N2MessageTransferReqData.N1MessageContainer,
-		PduSessionId: N1N2MessageTransferReqData.PduSessionId,
-	}
+	c.JSON(returncode,N1N2MessageTransferRspDataJson)
+	//step12——处理N2 Pdu Session Request/Response
+	handler.N2PduSession(N1N2MessageTransferReqData,ueContextId)
 
 }
 

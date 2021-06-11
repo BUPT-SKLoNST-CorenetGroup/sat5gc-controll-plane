@@ -26,6 +26,6 @@ func AcceptGnb2UeNasMessage(c echo.Context)error{
 	c.String(http.StatusInternalServerError,"Ue accept Gnb2UeNasMessage succeed")
 	/*-----------------------------------主逻辑-----------------------------------*/
 	//TODO 处理PDU Session Establishment Accept
-
+	fmt.Println("N2PduSessionRequest:",string(result))
 	return nil
 }

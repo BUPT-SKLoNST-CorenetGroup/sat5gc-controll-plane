@@ -11,6 +11,9 @@ package models
 
 type N1N2MessageTransferReqData struct {
 
+	//customized
+	SmfId string `json:"smfId"`
+
 	N1MessageContainer N1MessageContainer `json:"n1MessageContainer,omitempty"`
 
 	N2InfoContainer N2InfoContainer `json:"n2InfoContainer,omitempty"`
@@ -46,4 +49,7 @@ type N1N2MessageTransferReqData struct {
 	ExtBufSupport bool `json:"extBufSupport,omitempty"`
 
 	TargetAccess AccessType `json:"targetAccess,omitempty"`
+
+
+
 }
