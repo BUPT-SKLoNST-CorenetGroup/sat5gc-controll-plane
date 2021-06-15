@@ -1,10 +1,13 @@
 package handler
+import (
+	"../../models"
+)
 //TS 29.518 5.2.2.3.1.2 更新UE上下文
 func UpdateUEContext(){}
 //TS 29.518 5.2.2.3.1.2 存储N1N2信息
 func StoreN1N2Information(){}
-//TS 29.518 5.2.2.3.1.2 UE是否可达
-func UEIsReachable()bool{return false}
+//TS 29.518 5.2.2.3.1.2 UE是否不可达
+func UEIsUnReachable()bool{return false}
 //TS 29.518 5.2.2.3.1.2 AMF初始化和UE/RAN的通信
 func InitCommunicationWithUE5GAN(){}
 //TS 29.518 5.2.2.3.1.2 AMF在回复的Location头部中提供资源的URI，包含有存储的N1N2信息
@@ -16,7 +19,14 @@ func InvokedAsynchronousTypeCommunication()bool{return false}
 //TS 29.518 5.2.2.3.1.2 当UE处于CM-IDLE状态且可达3GPP接入，发起寻呼
 func PagingIssuedUEInCMIDLEReachableFor3GPPAccess()bool{return false}
 //TS 29.518 5.2.2.3.1.2 调用者（如SMF）请求只发送没有任何相关N2 SM信息的N1 NAS SM 信息
-func OnlyN1NASSMmessageWithoutAssociatedN2SMInformation()bool{return false}
+func OnlyN1NASSMmessageWithoutAssociatedN2SMInformation(N1N2MessageTransferReqData models.N1N2MessageTransferReqData)bool{
+	if N1N2MessageTransferReqData.N1MessageContainer != (models.N1MessageContainer{}) &&
+		N1N2MessageTransferReqData.N2InfoContainer.SmInfo == (models.N2SmInformation{}){
+		return true
+	}else{
+		return false
+	}
+}
 //TS 29.518 5.2.2.3.1.2 判断当前pdu会话的接入类型
 func GetCurrentPDUSessionAccessType()string{return "3GPP"}
 //TS 29.518 5.2.2.3.1.2 通过3GPP接入初始化N1 NAS SM message

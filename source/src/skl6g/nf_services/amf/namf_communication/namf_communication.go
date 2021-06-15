@@ -1,11 +1,11 @@
 package main
 
 import (
+	"../../config"
+	"./handler"
 	"./services"
 	"fmt"
 	"github.com/labstack/echo"
-	"../../config"
-	"./handler"
 	"os"
 )
 

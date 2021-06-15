@@ -16,4 +16,6 @@ type AMFInfo struct {
 	AllowedNssai []Snssai
 	//Pdu session 对应的smfid
 	ListOfSmfId map[int32]string
+	//Pdu session 对应的接入类型
+	ListOfPduAccessType map[int32]AccessType
 }

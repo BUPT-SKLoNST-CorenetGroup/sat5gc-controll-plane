@@ -26,82 +26,29 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="d1670e56-d362-4f3f-99f0-6c74d7b42776" name="Default Changelist" comment="">
-      <change beforePath="$PROJECT_DIR$/../../../../document/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/git.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/Snipaste_2021-05-20_15-34-17.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210520145122375.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210521093353629.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210521095312707.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210521095755897.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210521100757297.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210521100901757.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210521101234676.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210521101421466.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210521103151008.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210521103253813.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210521103406539.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210525150921249.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210525151925419.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210525161424848.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210526095841702.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210526140800757.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210526142026795.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210526142047997.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210526152005209.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210526154735065.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210526155627547.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210526155648218.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210526170029747.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210527090516971.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210527092054446.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210527092134447.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210527092206397.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210527092247329.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210527092314859.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210527092332407.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210527092417420.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210527104130251.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210530214658819.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210530215650833.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210530215721554.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210530215734563.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210531095749575.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210531095800528.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210531095946599.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210531100452152.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210531105337740.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210601095355930.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210603222911696.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210604182735995.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210604182751638.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210604182811845.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210604182843042.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210604182924081.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210604183011596.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210604183138675.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210604183310995.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210604184548158.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210607113801986.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210607113828944.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image-20210607113847950.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/image003.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/ue_registration_procedure.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/images/wx_20210520160837.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/nas.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/ue.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/ue_amf.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/ue_reg.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/代码流程图.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/测试截图.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/目录结构等.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/问题及注意.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../../../document/项目进度.md" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/amf/models/model_n1_n2_message_transfer_req_data.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/models/model_n1_n2_message_transfer_req_data.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/models/c_model_amf.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/models/c_model_amf.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/models/c_model_nas_message.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/models/c_model_nas_message.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/namf_communication/go.mod" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/namf_communication/go.sum" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/init.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/init.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/n1n2message.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/n1n2message.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/n2_pdu_session.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/n2_pdu_session.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/nas_message.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/nas_message.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/router.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/routers.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/namf_communication/namf_communication.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/namf_communication.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/amf/namf_communication/services/api_n1_n2_message_collection_document_service.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/services/api_n1_n2_message_collection_document_service.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/gnb/handler/n2_pdu_session_request.go" beforeDir="false" afterPath="$PROJECT_DIR$/gnb/handler/n2_pdu_session_request.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ue/procedures/accept_Gnb2Ue_Nas_Message.go" beforeDir="false" afterPath="$PROJECT_DIR$/ue/procedures/accept_Gnb2Ue_Nas_Message.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_cause.go" beforeDir="false" afterPath="$PROJECT_DIR$/smf/models/model_cause.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_cause_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_eps_interworking_indication_any_of.go" beforeDir="false" afterPath="$PROJECT_DIR$/smf/models/model_eps_interworking_indication_any_of.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ho_state.go" beforeDir="false" afterPath="$PROJECT_DIR$/smf/models/model_ho_state.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_ho_state_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_flow_access_type.go" beforeDir="false" afterPath="$PROJECT_DIR$/smf/models/model_qos_flow_access_type.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_flow_access_type_any_of.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_monitoring_req_any_of.go" beforeDir="false" afterPath="$PROJECT_DIR$/smf/models/model_qos_monitoring_req_any_of.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_create_data.go" beforeDir="false" afterPath="$PROJECT_DIR$/smf/models/model_sm_context_create_data.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_update_data.go" beforeDir="false" afterPath="$PROJECT_DIR$/smf/models/model_sm_context_update_data.go" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -159,7 +106,7 @@
     <property name="node.js.path.for.package.tslint" value="project" />
     <property name="node.js.selected.package.eslint" value="(autodetect)" />
     <property name="node.js.selected.package.tslint" value="(autodetect)" />
-    <property name="settings.editor.selected.configurable" value="terminal" />
+    <property name="settings.editor.selected.configurable" value="go.vgo" />
   </component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
@@ -197,5 +144,12 @@
       </map>
     </option>
     <option name="oldMeFiltersMigrated" value="true" />
+  </component>
+  <component name="VgoProject">
+    <environment>
+      <map>
+        <entry key="GOPROXY" value="https://goproxy.cn,direct" />
+      </map>
+    </environment>
   </component>
 </project>

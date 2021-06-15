@@ -42,7 +42,7 @@ func HandleN2PduSessionRequest(c echo.Context)error{
 		return err
 	}
 	reader := bytes.NewReader(gnb2UeNasMessageJson)
-	ueAddress := fmt.Sprintf("http://%s:%s/ue/Gnb2UeNasMessage","127.0.0.1",config.UePort)
+	ueAddress := fmt.Sprintf("http://%s:%s/ue/Gnb2UeNasMessage",config.Ip,config.UePort)
 	resp, err := http.Post(ueAddress,
 		"application/json;charset=utf-8",
 		reader)
@@ -68,8 +68,8 @@ func HandleN2PduSessionRequest(c echo.Context)error{
 		return err
 	}
 	reader = bytes.NewReader(n2PDUSessionResponseJson)
-	amfAddress := fmt.Sprintf("http://%s:%s/namf-comm/v1/ue-contexts/%s/n1-n2-messages",
-		"127.0.0.1",config.NewAmf,ueContextId)
+	amfAddress := fmt.Sprintf("http://%s:%s/amf/%s/UpdateSMContext",
+		config.Ip,config.NewAmf,ueContextId)
 	resp, err = http.Post(amfAddress,
 		"application/json;charset=utf-8",
 		reader)

@@ -16,5 +16,5 @@ const (
 	UL QosMonitoringReqAnyOf = "UL"
 	DL QosMonitoringReqAnyOf = "DL"
 	BOTH QosMonitoringReqAnyOf = "BOTH"
-	NONE QosMonitoringReqAnyOf = "NONE"
+	//NONE QosMonitoringReqAnyOf = "NONE"
 )

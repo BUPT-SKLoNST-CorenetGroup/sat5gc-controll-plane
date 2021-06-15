@@ -40,6 +40,7 @@ func initAMF(){
 	AMF.ListOfPduSessionContext = make(map[int32] *models.PduSessionContext)
 	AMF.ListOfPduSessionSnssai = make(map[int32] *models.Snssai)
 	AMF.ListOfSmfId = make(map[int32]string)
+	AMF.ListOfPduAccessType = make(map[int32]models.AccessType)
 	AMF.AllowedNssai = make([]models.Snssai,1)
 	fmt.Println("AMF info:",AMF)
 }

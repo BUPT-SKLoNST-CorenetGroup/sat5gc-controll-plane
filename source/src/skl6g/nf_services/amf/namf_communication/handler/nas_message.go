@@ -57,9 +57,12 @@ func HandleNasMessage(c echo.Context)error{
 	}
 	//Pdu session id与Snssai 对应关系添加到map中
 	AMF.ListOfPduSessionSnssai[NasMessage.PduSessionId] = &NasMessage.Snssai[0]
+	//Pdu session id关联Pdu session access type
+	AMF.ListOfPduAccessType[NasMessage.PduSessionId] = NasMessage.AccessType
 	/*------------------------------给SMF发送 step3------------------------------*/
 	smfAddress := SmfSelection()
 	smContextCreateData := smodels.SmContextCreateData{
+		G5GUTI:ueContextId,
 		Supi: ueContext.Supi,
 		Pei: ueContext.Pei,
 		PduSessionId:NasMessage.PduSessionId,

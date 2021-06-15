@@ -9,8 +9,14 @@
 
 package models
 
+import amodels "../../amf/models"
 // SmContextUpdateData - Data within Update SM Context Request
 type SmContextUpdateData struct {
+	//customized
+	N2SmInformation amodels.N2SmInformation `json:"n2SmInformation"`
+
+	//customized
+	RequestType RequestType `json:"requestType"`
 
 	Pei string `json:"pei,omitempty"`
 

@@ -13,7 +13,7 @@ type EpsInterworkingIndicationAnyOf string
 
 // List of EpsInterworkingIndicationAnyOf
 const (
-	NONE EpsInterworkingIndicationAnyOf = "NONE"
+	//NONE EpsInterworkingIndicationAnyOf = "NONE"
 	WITH_N26 EpsInterworkingIndicationAnyOf = "WITH_N26"
 	WITHOUT_N26 EpsInterworkingIndicationAnyOf = "WITHOUT_N26"
 	IWK_NON_3_GPP EpsInterworkingIndicationAnyOf = "IWK_NON_3GPP"
