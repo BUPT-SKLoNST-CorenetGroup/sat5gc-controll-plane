@@ -50,7 +50,19 @@ var routes = Routes{
 	{
 		"UpdateSmContexts",
 		strings.ToUpper("Post"),
-		"/sm-contexts/nsmf_comm/v1/modify",
+		"/sm-contexts/:smfId/modify",
 		UpdateSmContexts,
+	},
+	//{
+	//	"ModifySmContexts",
+	//	strings.ToUpper("Post"),
+	//	"/sm-contexts/:smfId/modify",
+	//	ModifySmContexts,
+	//},
+	{
+		"SMContextStatusNotify",
+		strings.ToUpper("Post"),
+		"/sm-contexts/nsmf_comm/v1/smstatusnotify",
+		SMContextStatusNotify,
 	},
 }

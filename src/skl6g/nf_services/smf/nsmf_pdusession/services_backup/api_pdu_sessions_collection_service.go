@@ -9,17 +9,6 @@
 
 package services
 
-import (
-	"encoding/json"
-	"fmt"
-	"github.com/labstack/echo"
-	"io/ioutil"
-	"net/http"
-	"skl6g/logs"
-	"skl6g/nf_services/smf/models"
-	"strconv"
-)
-
 //import (
 //	"context"
 //	"errors"
@@ -86,29 +75,29 @@ import (
 ////	return openapi.Response(http.StatusNotImplemented, nil), errors.New("PostPduSessions method not implemented")
 ////}
 
-func PostPDUSession(c echo.Context) error{
-	var sessionData models.PduSessionCreateData
-	//entity := "{\"mnc\":\"ramzes666\", \"mcc\":\"kiko\"}"
-
-
-	result, err := ioutil.ReadAll(c.Request().Body)
-	if err != nil {
-		fmt.Println("ioutil.ReadAll err:", err)
-		return err
-	}
-	fmt.Println(result)
-	//fmt.Println([]byte(entity))
-e
-
-	er := json.Unmarshal(result, &sessionData)
-	if er != nil {
-		fmt.Println("json.Unmarshal err:", err)
-		return er
-	}
-
-	print(sessionData.Supi + strconv.Itoa(int(sessionData.PduSessionId)))
-	logs.GetCommonLogger().Infow("From AMF" + string(result))
-
-	return c.String(http.StatusOK, "Fuck U")
-}
+//func PostPDUSession(c echo.Context) error{
+//	var sessionData models.PduSessionCreateData
+//	//entity := "{\"mnc\":\"ramzes666\", \"mcc\":\"kiko\"}"
+//
+//
+//	result, err := ioutil.ReadAll(c.Request().Body)
+//	if err != nil {
+//		fmt.Println("ioutil.ReadAll err:", err)
+//		return err
+//	}
+//	fmt.Println(result)
+//	//fmt.Println([]byte(entity))
+//e
+//
+//	er := json.Unmarshal(result, &sessionData)
+//	if er != nil {
+//		fmt.Println("json.Unmarshal err:", err)
+//		return er
+//	}
+//
+//	print(sessionData.Supi + strconv.Itoa(int(sessionData.PduSessionId)))
+//	logs.GetCommonLogger().Infow("From AMF" + string(result))
+//
+//	return c.String(http.StatusOK, "Fuck U")
+//}
 

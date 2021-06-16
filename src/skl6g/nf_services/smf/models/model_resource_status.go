@@ -10,5 +10,11 @@
 package models
 
 // ResourceStatus - Status of SM context or PDU session resource. Possible values are - RELEASED - UNCHANGED - TRANSFERRED - UPDATED - ALT_ANCHOR_SMF 
-type ResourceStatus struct {
-}
+type ResourceStatus string
+const (
+	RELEASED       ResourceStatus = "RELEASED"
+	UNCHANGED      ResourceStatus = "UNCHANGED"
+	TRANSFERRED    ResourceStatus = "TRANSFERRED"
+	UPDATED        ResourceStatus = "UPDATED"
+	ALT_ANCHOR_SMF ResourceStatus = "ALT_ANCHOR_SMF"
+)

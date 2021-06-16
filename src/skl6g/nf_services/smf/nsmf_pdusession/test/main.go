@@ -12,7 +12,9 @@ import (
 func main() {
 	//testPostSmContexts()
 	//testN1N2MessageTransfer()
-	testUpdateSmContexts()
+	//testUpdateSmContexts()
+	testModifySmContexts()
+	//testSMContextStatusNotify()
 }
 
 func testPostSmContexts(){
@@ -73,7 +75,7 @@ func testUpdateSmContexts() {
 	}
 	SmContextUpdateDataJson, _ := json.Marshal(SmContextUpdateData)
 	reader := bytes.NewReader(SmContextUpdateDataJson)
-	amfAddress := fmt.Sprintf("http://%s:%s/sm-contexts/%s", "127.0.0.1", "8084", "nsmf_comm/v1/modify")
+	amfAddress := fmt.Sprintf("http://%s:%s/sm-contexts/%s", "127.0.0.1", "8084", "nsmf_comm/v1/update")
 	rsp, err := http.Post(amfAddress,
 		"application/json;charset=utf-8",
 		reader)
@@ -88,4 +90,50 @@ func testUpdateSmContexts() {
 		fmt.Println("json.Unmarshal err:", err)
 	}
 	fmt.Println("response data: " + string(result))
+}
+
+func testModifySmContexts() {
+	/*-----------------------------------request----------------------------------*/
+	//空request
+	var req []byte
+	reader := bytes.NewReader(req)
+	smfAddress := fmt.Sprintf("http://%s:%s/sm-contexts/%s", "127.0.0.1", "8084", "nsmf_comm/v1/modify")
+	rsp, err := http.Post(smfAddress, "application/json;charset=utf-8", reader)
+	if err != nil{
+		fmt.Println("http post err: ", err)
+	}
+	defer rsp.Body.Close()
+	/*-----------------------------------response----------------------------------*/
+	result, err := ioutil.ReadAll(rsp.Body)
+	var SmContextUpdatedData models.SmContextUpdatedData
+	err = json.Unmarshal(result, &SmContextUpdatedData)
+	if err != nil{
+		fmt.Println("json.Unmarshal err:", err)
+	}
+	fmt.Println("response data: ", string(result))
+	/*--------------------request from UpdateN1N2MessageTransfer-------------------*/
+	result, err = ioutil.ReadAll(rsp.Body)
+	var N1N2MessageTransferReqData models_amf.N1N2MessageTransferReqData
+	err = json.Unmarshal(result, &N1N2MessageTransferReqData)
+	if err != nil{
+		fmt.Println("json.Unmarshal err:", err)
+	}
+	fmt.Println("request data: ", string(result))
+	/*--------------------response from UpdateN1N2MessageTransfer-------------------*/
+	rspN1N2Msg := "Msg Transfer Success"
+	rspN1N2MsgJson, err := json.Marshal(rspN1N2Msg)
+	if err != nil{
+		fmt.Println("Marshal err: ", err)
+	}
+	reader = bytes.NewReader(rspN1N2MsgJson)
+	rsp, err = http.Post(smfAddress, "application/json;charset=utf-8", reader)
+	if err != nil{
+		fmt.Println("http post err: ", err)
+	}
+	defer rsp.Body.Close()
+}
+
+func testSMContextStatusNotify() {
+	//接受来自smf的response
+
 }

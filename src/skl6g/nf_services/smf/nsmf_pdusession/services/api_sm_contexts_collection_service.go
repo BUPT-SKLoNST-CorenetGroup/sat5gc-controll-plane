@@ -27,9 +27,6 @@ import (
 func PostSmContexts(c echo.Context) error {
 	fmt.Println("access PostSmContexts!")
 	var SmContextCreateData models.SmContextCreateData
-	//var RspSMContextData models.RspSMContextData
-	//var ProblemDetails models.ProblemDetails
-	//var SmContextCreateError models.SmContextCreateError
 	var SmContextCreatedData models.SmContextCreatedData
 
 	var err error
@@ -49,6 +46,7 @@ func PostSmContexts(c echo.Context) error {
 		return err
 	}
 	fmt.Println("request" + string(result))
+	//SmContextCreateData, err = json.Marshal(result)
 	var returncode = http.StatusOK
 
 	/*-----------------------------------业务逻辑----------------------------------*/
@@ -58,7 +56,7 @@ func PostSmContexts(c echo.Context) error {
 		IdentifyExisitedPduSessionOrEmergencyPduSession(SmContextCreateData)
 		UpdateSMContext(SmContextCreateData)
 	}
-	if (c.Request() != nil){
+	if c.Request() != nil {
 		SmContextCreatedData, err = CreateSMContext(SmContextCreateData)
 		smContextStruct.PduSessionId[SmContextCreateData.PduSessionId] = SmContextCreatedData.SmContextId
 		//PduSessionCreatedData.SmContextId = smContextId
@@ -71,17 +69,6 @@ func PostSmContexts(c echo.Context) error {
 			fmt.Println("201 Created")
 		}
 	}
-
-	//UP Security Policy for PDU Session
-	//if (SmContextCreateData.UpSecurityInfo.UpSecurity.UpIntegr == models.UpIntegrity(models.REQUIRED)){
-	//	if DecideWhetherAcceptPduSessionRequest(SmContextCreateData.MaxIntegrityProtectedDataRateUl){
-	//
-	//	}else{
-	//		fmt.Println("reject pdu session request")
-	//		//ProblemDetails.Cause
-	//	}
-	//}
-
 	//Note 4
 	//reject PDU Session
 	if returncode != http.StatusCreated {
@@ -95,13 +82,6 @@ func PostSmContexts(c echo.Context) error {
 		return c.JSON(http.StatusNotFound,ProblemDetailsJson)
 	}
 
-	//返回消息(Json格式)
-	//SmContextCreatedData = models.SmContextCreatedData{SmContextId: "1"}
-	//SmContextCreatedDataJson, err := json.Marshal(SmContextCreatedData)
-	//if err != nil {
-	//	fmt.Println("json.Marshal error",err)
-	//	return err
-	//}
 
 	//step 11
 	err = c.JSON(returncode, &SmContextCreatedData)
@@ -109,17 +89,10 @@ func PostSmContexts(c echo.Context) error {
 		fmt.Println("err:", err)
 	}
 
-	//reader := bytes.NewReader(SmContextCreatedDataJson)
-	//a, err := http.Post("http://127.0.0.1:8084/sm-contexts/postTransfer",
-	//	"application/json;charset=utf-8",
-	//	reader)
-	//if err != nil{
-	//	fmt.Println("err: ", err)
-	//}
-	//if a == nil {}
 	c.Request().Body.Close()
 	time.Sleep(3*time.Second)
 
+	fmt.Println()
 	err = N1N2MessageTransfer(SmContextCreateData)
 	//if err != nil{
 	//	fmt.Println("err:", err)
@@ -131,21 +104,7 @@ func PostSmContexts(c echo.Context) error {
 func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error{
 	fmt.Println("access N1N2MessageTransfer!")
 	var err error
-	//var SmContextCreateData models.SmContextCreateData
-	// request取body
-	//var result []byte
-	//result, err =  ioutil.ReadAll(c.Request().Body)
-	//if err != nil{
-	//	fmt.Println("ioutil.ReadAll err:", err)
-	//	return err
-	//}
-	////json解码为SMContextCreatedData类型的数据
-	//err = json.Unmarshal(result, &SmContextCreateData)
-	//if err != nil {
-	//	fmt.Println("json.Unmarshal err:", err)
-	//	return err
-	//}
-	//fmt.Println("request" + string(result))
+	fmt.Println("SmContextCreateData: ", SmContextCreateData)
 
 	var N1N2MessageTransferReqData = models_amf.N1N2MessageTransferReqData{
 		PduSessionId: SmContextCreateData.PduSessionId,
@@ -154,30 +113,14 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error{
 		N2InfoContainer: models_amf.N2InfoContainer{},
 		SmContextId: smContextStruct.PduSessionId[SmContextCreateData.PduSessionId],
 	}
-	amfAdrress := fmt.Sprintf("https://%s:%s/namf-comm/v1/ue-contexts/%s/n1-n2-messages","10.112.73.219",
+	amfAdrress := fmt.Sprintf("https://%s:%s/namf-comm/v1/ue-contexts/%s/n1-n2-messages","10.28.235.205",
 		"8082", SmContextCreateData.G5GUTI)
 	//Path := fmt.Sprintf("/namf-comm/v1/ue-contexts/%s/n1-n2-messages", SmContextCreateData.G5GUTI)
 	//返回消息(Json格式)
 	N1N2MessageTransferReqDataJson, err := json.Marshal(N1N2MessageTransferReqData)
-	//reader := bytes.NewReader(N1N2MessageTransferReqDataJson)
-	//c.SetRequest(&http.Request{
-	//	Method: "POST",
-	//	URL: &url.URL{
-	//		Host: "10.112.73.219:8082",
-	//		Path: Path,
-	//		},
-	//	Body: io.ReadCloser{reader, reader},
-	//})
-
-	fmt.Println("N1N2MessageTransferReqData", N1N2MessageTransferReqData)
-	if err != nil {
-		fmt.Println("json.Marshal error",err)
-		return err
-	}
 	reader := bytes.NewReader(N1N2MessageTransferReqDataJson)
 	tr:=&http.Transport{TLSClientConfig:&tls.Config{InsecureSkipVerify:true},}
 	client:=&http.Client{Transport:tr}
-	//ServiceAddress := "https://127.0.0.1:8888/test"
 	resp, err := client.Post(amfAdrress,
 		"application/json;charset=utf-8",
 		reader)
