@@ -80,7 +80,6 @@ func testUpdateSmContexts() {
 	if err != nil{
 		fmt.Println("http post err:", err)
 	}
-	if true {}
 	defer rsp.Body.Close()
 	result, _ := ioutil.ReadAll(rsp.Body)
 	var SmContextUpdatedData models.SmContextUpdatedData
