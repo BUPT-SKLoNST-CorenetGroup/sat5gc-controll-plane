@@ -15,6 +15,7 @@ import (
 
 // SmContextCreatedData - Data within Create SM Context Response
 type SmContextCreatedData struct {
+	SmContextId string `json:"smContextId"`
 
 	HSmfUri string `json:"hSmfUri,omitempty"`
 

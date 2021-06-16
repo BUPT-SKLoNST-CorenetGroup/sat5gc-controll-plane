@@ -22,6 +22,7 @@ import (
 // N1N2MessageTransfer - Namf_Communication N1N2 Message Transfer (UE Specific) service Operation
 //func (s *N1N2MessageCollectionDocumentApiService) N1N2MessageTransfer(ctx context.Context, ueContextId string, n1N2MessageTransferReqData N1N2MessageTransferReqData) (ImplResponse, error) {
 func N1N2MessageTransfer(c echo.Context) error{
+	fmt.Println("Enter N1N2MessageTransfer")
 	var N1N2MessageTransferReqData models.N1N2MessageTransferReqData
 	var N1N2MessageTransferRspData models.N1N2MessageTransferRspData
 	var ProblemDetails models.ProblemDetails
@@ -53,7 +54,12 @@ func N1N2MessageTransfer(c echo.Context) error{
 		fmt.Println("json.Unmarshal err:", err)
 		return err
 	}
+	fmt.Println("Receive SmContextUpdateData:",string(result))
 	var returncode = 200
+	/*-----------------------------------测试----------------------------------*/
+	N1N2MessageTransferRspData.Cause = models.N1_N2_TRANSFER_INITIATED
+	fmt.Println("111 return N1N2MessageTransferRspData")
+	return c.JSON(returncode,N1N2MessageTransferRspData)
 	/*-----------------------------------错误处理----------------------------------*/
 
 	if ueContext3gpp != nil &&
@@ -166,13 +172,8 @@ func N1N2MessageTransfer(c echo.Context) error{
 	}
 	//保存Pdu会话对应的smfId
 	handler.AMF.ListOfSmfId[N1N2MessageTransferReqData.PduSessionId] = N1N2MessageTransferReqData.SmfId
-	//返回消息
-	N1N2MessageTransferRspDataJson,err := json.Marshal(N1N2MessageTransferRspData)
-	if err != nil{
-		fmt.Println("json.Marshal error",err)
-		return err
-	}
-	c.JSON(returncode,N1N2MessageTransferRspDataJson)
+	fmt.Println("111 return N1N2MessageTransferRspData")
+	c.JSON(returncode,N1N2MessageTransferRspData)
 	//step12——处理N2 Pdu Session Request/Response
 	handler.HandleN2PduSession(N1N2MessageTransferReqData,ueContextId)
 	return nil

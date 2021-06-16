@@ -1,19 +1,28 @@
 package handler
 
 import (
+	"../../config"
+	"crypto/tls"
 	"fmt"
 	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
-	"../../config"
 )
 
 //gnb不做任何处理，直接转发收到的UE的NasMessage
 func HandleNasMessage(c echo.Context)error{
 	ueContextId := c.Param("ueContextId")
 	c.String(http.StatusOK,"Gnb accept NasMessage succeed")
-	amfAddress := fmt.Sprintf("http://%s:%s/amf/%s/NasMessage",config.Ip,config.NewAmf,ueContextId)
-	resp,err := http.Post(amfAddress,
+	//如果需要测试自签名的证书 这里需要设置跳过证书检测 否则编译报错
+	tr:=&http.Transport{
+		TLSClientConfig:&tls.Config{
+			InsecureSkipVerify:true,
+			//Certificates:
+		},
+	}
+	client:=&http.Client{Transport:tr}
+	amfAddress := fmt.Sprintf("https://%s:%s/amf/%s/NasMessage",config.Ip,config.NewAmf,ueContextId)
+	resp,err := client.Post(amfAddress,
 		"application/json;charset=utf-8",
 		c.Request().Body)
 	if err != nil{

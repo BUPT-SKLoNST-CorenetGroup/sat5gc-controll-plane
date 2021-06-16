@@ -3,14 +3,15 @@ package handler
 *处理N2Message
 */
 import (
+	"../../../config"
+	"../../models"
 	"bytes"
+	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
-	"../../../config"
-	"../../models"
 )
 
 //customized
@@ -45,9 +46,12 @@ func HandleN2Message(c echo.Context)error{
 			return err
 		}
 		reader := bytes.NewReader(UEContextTransferReqDataJson)
-		ServiceAddress := fmt.Sprintf("http://%s:%s/namf-comm/v1/ue-contexts/%s/transfer",
+		//如果需要测试自签名的证书 这里需要设置跳过证书检测 否则编译报错
+		tr:=&http.Transport{TLSClientConfig:&tls.Config{InsecureSkipVerify:true},}
+		client:=&http.Client{Transport:tr}
+		ServiceAddress := fmt.Sprintf("https://%s:%s/namf-comm/v1/ue-contexts/%s/transfer",
 										config.Ip,config.OldAmf,G5_GUTI)
-		resp,err := http.Post(ServiceAddress,
+		resp,err := client.Post(ServiceAddress,
 		"application/json;charset=utf-8",
 			reader)
 		if err != nil{
@@ -98,9 +102,10 @@ func HandleN2Message(c echo.Context)error{
 			return err
 		}
 		reader = bytes.NewReader(UeRegStatusUpdateReqDataJson)
-		ServiceAddress = fmt.Sprintf("http://%s:%s/namf-comm/v1/ue-contexts/%s/transfer-update",
+		//如果需要测试自签名的证书 这里需要设置跳过证书检测 否则编译报错
+		ServiceAddress = fmt.Sprintf("https://%s:%s/namf-comm/v1/ue-contexts/%s/transfer-update",
 			config.Ip,config.OldAmf,G5_GUTI)
-		resp,err = http.Post(ServiceAddress,
+		resp,err = client.Post(ServiceAddress,
 			"application/json;charset=utf-8",
 			reader)
 		if err != nil{
@@ -140,6 +145,9 @@ func HandleN2Message(c echo.Context)error{
 	fmt.Println("UE registration steps 6——20 skip")
 	SendUERegistrationAccept(N2Message.RegistrationRequest)
 	return nil
+	//http.Request{
+	//
+	//}
 }
 
 //customized

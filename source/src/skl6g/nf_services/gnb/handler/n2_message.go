@@ -3,6 +3,7 @@ package handler
 import (
 	"../../amf/models"
 	"bytes"
+	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"io/ioutil"
@@ -27,8 +28,16 @@ func SendN2Message(N2Message models.N2Message,AmfAddress string,ueContextId stri
 		return
 	}
 	reader := bytes.NewReader(N2MessageJson)
-	Address := fmt.Sprintf("http://%s/amf/%s/N2Message",AmfAddress,ueContextId)
-	resp,err := http.Post(Address,
+	//如果需要测试自签名的证书 这里需要设置跳过证书检测 否则编译报错
+	tr:=&http.Transport{
+		TLSClientConfig:&tls.Config{
+			InsecureSkipVerify:true,
+			//Certificates:
+		},
+	}
+	client:=&http.Client{Transport:tr}
+	Address := fmt.Sprintf("https://%s/amf/%s/N2Message",AmfAddress,ueContextId)
+	resp,err := client.Post(Address,
 		"application/json;charset=utf-8",
 		reader)
 	if err != nil{

@@ -89,7 +89,19 @@ func HandleNasMessage(c echo.Context)error{
 		fmt.Println("ioutill readall err",err)
 		return err
 	}
+	var smContextCreatedData smodels.SmContextCreatedData
+	err = json.Unmarshal(body,&smContextCreatedData)
+	if err != nil{
+		fmt.Println("json unmarshal err",err)
+		return err
+	}
 	fmt.Println(string(body))
+	//保存pdu session对应的smf id
+	AMF.ListOfSmfId[smContextCreatedData.PduSessionId] = smContextCreatedData.SmContextId
+	fmt.Printf("PduSessionId is %d,SmContextId is %s\ntest succeed\n",smContextCreatedData.PduSessionId,
+		smContextCreatedData.SmContextId)
+	//a := io.ReadCloser()
+	//c.Request().Body.Close()
 	return nil
 }
 

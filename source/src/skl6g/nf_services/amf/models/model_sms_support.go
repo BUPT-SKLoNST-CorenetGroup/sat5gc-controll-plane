@@ -16,5 +16,5 @@ const (
 	_3_GPP SmsSupport = "3GPP"
 	NON_3_GPP SmsSupport = "NON_3GPP"
 	BOTH SmsSupport = "BOTH"
-	NONE SmsSupport = "NONE"
+	//NONE SmsSupport = "NONE"
 )

@@ -27,28 +27,16 @@
   <component name="ChangeListManager">
     <list default="true" id="d1670e56-d362-4f3f-99f0-6c74d7b42776" name="Default Changelist" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/amf/models/c_model_amf.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/models/c_model_amf.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/amf/models/c_model_nas_message.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/models/c_model_nas_message.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/amf/namf_communication/go.mod" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/amf/namf_communication/go.sum" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/init.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/init.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/n1n2message.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/n1n2message.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/n2_pdu_session.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/n2_pdu_session.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/models/model_sms_support.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/models/model_sms_support.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/n2_message.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/n2_message.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/nas_message.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/nas_message.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/amf/namf_communication/handler/router.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/handler/routers.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/amf/namf_communication/namf_communication.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/namf_communication.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/amf/namf_communication/services/api_n1_n2_message_collection_document_service.go" beforeDir="false" afterPath="$PROJECT_DIR$/amf/namf_communication/services/api_n1_n2_message_collection_document_service.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/gnb/handler/n2_pdu_session_request.go" beforeDir="false" afterPath="$PROJECT_DIR$/gnb/handler/n2_pdu_session_request.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/smf/models/model_cause.go" beforeDir="false" afterPath="$PROJECT_DIR$/smf/models/model_cause.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/smf/models/model_cause_any_of.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/smf/models/model_eps_interworking_indication_any_of.go" beforeDir="false" afterPath="$PROJECT_DIR$/smf/models/model_eps_interworking_indication_any_of.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/smf/models/model_ho_state.go" beforeDir="false" afterPath="$PROJECT_DIR$/smf/models/model_ho_state.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/smf/models/model_ho_state_any_of.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_flow_access_type.go" beforeDir="false" afterPath="$PROJECT_DIR$/smf/models/model_qos_flow_access_type.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_flow_access_type_any_of.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/smf/models/model_qos_monitoring_req_any_of.go" beforeDir="false" afterPath="$PROJECT_DIR$/smf/models/model_qos_monitoring_req_any_of.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_create_data.go" beforeDir="false" afterPath="$PROJECT_DIR$/smf/models/model_sm_context_create_data.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_update_data.go" beforeDir="false" afterPath="$PROJECT_DIR$/smf/models/model_sm_context_update_data.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/service_config.go" beforeDir="false" afterPath="$PROJECT_DIR$/config/service_config.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gnb/handler/n2_message.go" beforeDir="false" afterPath="$PROJECT_DIR$/gnb/handler/n2_message.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gnb/handler/nas_message.go" beforeDir="false" afterPath="$PROJECT_DIR$/gnb/handler/nas_message.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/smf/models/model_sm_context_created_data.go" beforeDir="false" afterPath="$PROJECT_DIR$/smf/models/model_sm_context_created_data.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/pdu_session_establishment/test_pdu_est.go" beforeDir="false" afterPath="$PROJECT_DIR$/test/pdu_session_establishment/test_pdu_est.go" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -99,7 +87,7 @@
     <property name="go.import.settings.migrated" value="true" />
     <property name="go.sdk.automatically.set" value="true" />
     <property name="go.tried.to.enable.integration.vgo.integrator" value="true" />
-    <property name="last_opened_file_path" value="$PROJECT_DIR$" />
+    <property name="last_opened_file_path" value="$PROJECT_DIR$/amf/models" />
     <property name="node.js.detected.package.eslint" value="true" />
     <property name="node.js.detected.package.tslint" value="true" />
     <property name="node.js.path.for.package.eslint" value="project" />
@@ -110,6 +98,7 @@
   </component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="E:\my_pro\source\source\src\skl6g\nf_services\amf\models" />
       <recent name="C:\my_pro\source\source\src\skl6g\nf_services\c_models" />
       <recent name="C:\my_pro\source\source\src\skl6g\nf_services\amf\models" />
       <recent name="C:\my_pro\source\source\src\skl6g\nf_services\models" />
