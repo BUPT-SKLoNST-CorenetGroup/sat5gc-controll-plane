@@ -57,9 +57,9 @@ func N1N2MessageTransfer(c echo.Context) error{
 	fmt.Println("Receive SmContextUpdateData:",string(result))
 	var returncode = 200
 	/*-----------------------------------测试----------------------------------*/
-	N1N2MessageTransferRspData.Cause = models.N1_N2_TRANSFER_INITIATED
-	fmt.Println("111 return N1N2MessageTransferRspData")
-	return c.JSON(returncode,N1N2MessageTransferRspData)
+	//N1N2MessageTransferRspData.Cause = models.N1_N2_TRANSFER_INITIATED
+	//fmt.Println("111 return N1N2MessageTransferRspData")
+	//return c.JSON(returncode,N1N2MessageTransferRspData)
 	/*-----------------------------------错误处理----------------------------------*/
 
 	if ueContext3gpp != nil &&
@@ -91,7 +91,7 @@ func N1N2MessageTransfer(c echo.Context) error{
 		handler.UESupportLPPInN1Mode() == false{
 		returncode = http.StatusForbidden
 		ProblemDetails.Cause = "UE_WITHOUT_N1_LPP_SUPPORT"
-	}else if handler.UEIsUnReachable() == false{
+	}else if handler.UEIsUnReachable() == true{
 		returncode = http.StatusGatewayTimeout
 		ProblemDetails.Cause = "UE_NOT_REACHABLE"
 	}

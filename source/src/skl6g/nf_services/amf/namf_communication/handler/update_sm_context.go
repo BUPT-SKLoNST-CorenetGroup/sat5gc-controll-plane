@@ -41,7 +41,7 @@ func HandleUpdateSMContext(c echo.Context)error{
 	}
 	sender := bytes.NewReader(result)
 	smfId := AMF.ListOfSmfId[n2PduSessionResponse.PduSessionId]
-	smfAddress := fmt.Sprintf("http://%s:%s/sm-contexts/%s/modify",config.Ip,config.SmfPort,smfId)
+	smfAddress := fmt.Sprintf("http://%s:%s/sm-contexts/%s/modify",config.SmfIp,config.SmfPort,smfId)
 	resp,err := http.Post(smfAddress,
 		"application/json;charset=utf-8",
 		sender)

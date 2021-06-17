@@ -4,6 +4,7 @@ import (
 	"../../amf/models"
 	"../../config"
 	"bytes"
+	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"github.com/labstack/echo"
@@ -68,9 +69,17 @@ func HandleN2PduSessionRequest(c echo.Context)error{
 		return err
 	}
 	reader = bytes.NewReader(n2PDUSessionResponseJson)
-	amfAddress := fmt.Sprintf("http://%s:%s/amf/%s/UpdateSMContext",
+	amfAddress := fmt.Sprintf("https://%s:%s/amf/%s/UpdateSMContext",
 		config.Ip,config.NewAmf,ueContextId)
-	resp, err = http.Post(amfAddress,
+	//如果需要测试自签名的证书 这里需要设置跳过证书检测 否则编译报错
+	tr:=&http.Transport{
+		TLSClientConfig:&tls.Config{
+			InsecureSkipVerify:true,
+			//Certificates:
+		},
+	}
+	client:=&http.Client{Transport:tr}
+	resp, err = client.Post(amfAddress,
 		"application/json;charset=utf-8",
 		reader)
 	if err != nil{
