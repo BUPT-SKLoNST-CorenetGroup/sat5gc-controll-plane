@@ -12,6 +12,7 @@ package services
 import (
 	"../../models"
 	models_amf "../../models_amf"
+	"../handler"
 	"bytes"
 	"crypto/tls"
 	"encoding/json"
@@ -19,22 +20,32 @@ import (
 	"github.com/labstack/echo"
 	"io/ioutil"
 	http "net/http"
-	"strconv"
 	"time"
 )
 
 // PostSmContexts - Create SM Context
+//step 5 - Nsmf_PDUSession_CreateSMContext Response
 func PostSmContexts(c echo.Context) error {
+	/*
+	request data struct:{
+		Supi SelectedDnn Dnn SNssai PduSessionId
+		[amfid] RequestType PcfId [priority access]
+		*SmallDataRateStatus N1SmMsg UeLocation AnType
+		RatType Pei Gpsi PresenceInLadn [subscription for pdu session status notification]
+		SelMode TraceData CpCiotEnabled CpOnlyInd
+	 */
 	fmt.Println("access PostSmContexts!")
 	var SmContextCreateData models.SmContextCreateData
 	var SmContextCreatedData models.SmContextCreatedData
+	var SmContextCreateError models.SmContextCreateError
 
 	var err error
 	err = nil
 
+	/*-------------------------------取出request的内容------------------------------*/
 	// request取body
 	var result []byte
-	result, err =  ioutil.ReadAll(c.Request().Body)
+	result, err =  ioutil.ReadAll(c.Request().Body) //result: request内容,SMContextCreateData类型
 	if err != nil{
 		fmt.Println("ioutil.ReadAll err:", err)
 		return err
@@ -46,42 +57,45 @@ func PostSmContexts(c echo.Context) error {
 		return err
 	}
 	fmt.Println("request" + string(result))
-	//SmContextCreateData, err = json.Marshal(result)
 	var returncode = http.StatusOK
 
 	/*-----------------------------------业务逻辑----------------------------------*/
-	//SMF创建sm context
-	if SmContextCreateData.RequestType == models.RequestType(models.EXISTING_PDU_SESSION) ||
-		SmContextCreateData.RequestType == models.RequestType(models.EXISTING_EMERGENCY_PDU_SESSION) {
-		IdentifyExisitedPduSessionOrEmergencyPduSession(SmContextCreateData)
-		UpdateSMContext(SmContextCreateData)
-	}
-	if c.Request() != nil {
-		SmContextCreatedData, err = CreateSMContext(SmContextCreateData)
-		smContextStruct.PduSessionId[SmContextCreateData.PduSessionId] = SmContextCreatedData.SmContextId
-		//PduSessionCreatedData.SmContextId = smContextId
-		//SmContextCreatedData = smContext
-		returncode = http.StatusCreated
-		if err != nil{
+	//判断request是create还是update
+	if SmContextCreateData.RequestType == models.RequestType(models.INITIAL_REQUEST) &&
+		handler.IsSmfProcessPduSessionEstablishRequest() {
+		//创建sm context,保存在created格式结构中
+		SmContextCreatedData, err = handler.CreateSMContext(SmContextCreateData)
+		if err != nil {
 			fmt.Println("create sm context err:", err)
 			return err
-		}else{
+		} else {
 			fmt.Println("201 Created")
 		}
-	}
-	//Note 4
-	//reject PDU Session
-	if returncode != http.StatusCreated {
-		ProblemDetails := models.ProblemDetails{
-			Cause: "SM_REJECTION",
-		}
-		ProblemDetailsJson,err := json.Marshal(ProblemDetails)
-		if err != nil{
-			fmt.Println("json.Marshal(ProblemDetails) err",err)
-		}
-		return c.JSON(http.StatusNotFound,ProblemDetailsJson)
+		//将request中的PduSessionId映射到response中的SmContextId
+		smContextStruct.PduSessionId[SmContextCreateData.PduSessionId] = SmContextCreatedData.SmContextId
+		//状态码设为201
+		returncode = http.StatusCreated
 	}
 
+	//SMF决定是否接收PduSession请求 + Note 4
+	if !handler.DecideWhetherAcceptPduSessionRequest(models.MAX_UE_RATE){
+		//SMF不建立Pdu Session
+		SmContextCreateError.Error = models.ExtProblemDetails{
+			Cause: "SM_REJECT",
+		}
+		SmContextCreateError.SmContextId = SmContextCreatedData.SmContextId
+		SmContextCreateError.N1SmMsg = models.RefToBinaryData{
+			ContentId: SmContextCreateError.SmContextId, //设置为SmContextId
+		}
+		SmContextCreateErrorJson, err := json.Marshal(SmContextCreateError)
+		if err != nil{
+			fmt.Println("json.Marshal(SmContextCreateError) err: ", err)
+		}
+		//TODO smf指令amf将pduSessionId转为released
+		//TODO pduSession建立流程中止，转step 20
+		returncode = http.StatusNotFound // 404
+		return c.JSON(returncode, SmContextCreateErrorJson)
+	}
 
 	//step 11
 	err = c.JSON(returncode, &SmContextCreatedData)
@@ -94,32 +108,44 @@ func PostSmContexts(c echo.Context) error {
 
 	fmt.Println()
 	err = N1N2MessageTransfer(SmContextCreateData)
-	//if err != nil{
-	//	fmt.Println("err:", err)
-	//}
 	return nil
 }
 
 // N1N2MessageTransfer - transfer n1 n2 msg between amf and smf
+// step 11 - Namf_Communication_N1N2MessageTransfer
 func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error{
+	/*
+		request data struct(smf->amf):{
+			PduSessionId [amfid] N2InfoContainer N1MessageContainer
+		}
+		*Nsmf_PDUSession_SMContextStatusNotify{
+		}
+	*/
 	fmt.Println("access N1N2MessageTransfer!")
 	var err error
-	fmt.Println("SmContextCreateData: ", SmContextCreateData)
 
+	/*-------------------------------request------------------------------*/
 	var N1N2MessageTransferReqData = models_amf.N1N2MessageTransferReqData{
 		PduSessionId: SmContextCreateData.PduSessionId,
 		SkipInd: false,
 		N1MessageContainer: models_amf.N1MessageContainer{},
-		N2InfoContainer: models_amf.N2InfoContainer{},
+		N2InfoContainer: models_amf.N2InfoContainer{
+			N2InformationClass: models_amf.N2SM,
+			RanInfo: models_amf.N2RanInformation{
+				N2InfoContent: models_amf.N2InfoContent{
+					NgapData: models_amf.RefToBinaryData{ContentId: string(SmContextCreateData.PduSessionId)},
+					NgapIeType: models_amf.PDU_RES_SETUP_REQ,
+				},
+			},
+		},
 		SmContextId: smContextStruct.PduSessionId[SmContextCreateData.PduSessionId],
 	}
-	amfAdrress := fmt.Sprintf("https://%s:%s/namf-comm/v1/ue-contexts/%s/n1-n2-messages","10.28.235.205",
-		"8082", SmContextCreateData.G5GUTI)
-	//Path := fmt.Sprintf("/namf-comm/v1/ue-contexts/%s/n1-n2-messages", SmContextCreateData.G5GUTI)
+	amfAdrress := fmt.Sprintf("https://%s:%s/namf-comm/v1/ue-contexts/%s/n1-n2-messages", destIp,
+		destPort, SmContextCreateData.G5GUTI)
 	//返回消息(Json格式)
 	N1N2MessageTransferReqDataJson, err := json.Marshal(N1N2MessageTransferReqData)
 	reader := bytes.NewReader(N1N2MessageTransferReqDataJson)
-	tr:=&http.Transport{TLSClientConfig:&tls.Config{InsecureSkipVerify:true},}
+	tr:=&http.Transport{TLSClientConfig:&tls.Config{InsecureSkipVerify:true}}
 	client:=&http.Client{Transport:tr}
 	resp, err := client.Post(amfAdrress,
 		"application/json;charset=utf-8",
@@ -138,7 +164,7 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error{
 		fmt.Println(string(body))
 		return nil
 	}
-	//fmt.Println("resp status: ", resp.StatusCode)
+	/*-------------------------------response------------------------------*/
 	var N1N2MessageTransferRspData models_amf.N1N2MessageTransferRspData
 	err = json.Unmarshal(body, &N1N2MessageTransferRspData)
 	if err != nil{
@@ -182,42 +208,3 @@ func UpdateSmContexts(c echo.Context) error{
 	}
 	return c.JSON(returncode, SmContextUpdatedData)
 }
-
-//process the PDU Session establishment request
-func ProcessPDUSessionEstablishmentRequest()bool{return true}
-//SMF creates an SM context and responds to the AMF by providing an SM Context ID
-func CreateSMContext(SmContextCreateData models.SmContextCreateData)(smContext models.SmContextCreatedData, err error){
-	//TODO 暂时设置成固定值 pdusessionid（map对应ue supi + pdusessionid）
-	//smContextId = PduSessionCreateData.Supi + "-" + strconv.FormatInt(int64(PduSessionCreateData.PduSessionId), 10)
-	smContext = models.SmContextCreatedData{
-		SmContextId: (SmContextCreateData.Supi + "-" + strconv.FormatInt(int64(SmContextCreateData.PduSessionId),10)),
-		PduSessionId: SmContextCreateData.PduSessionId,
-		//Dnn: PduSessionCreateData.Dnn,
-		SNssai: SmContextCreateData.SNssai,
-		//TODO 暂时设置成固定值 IPv4
-		//PduSessionType: models.PduSessionType(models.IPV4),
-		//SessionAmbr: models.Ambr{Uplink: "Uplink", Downlink: "Downlink"},
-	}
-	return smContext, nil
-}
-//SMF decides whether to accept or reject the PDU Session request
-func DecideWhetherAcceptPduSessionRequest(rate models.MaxIntegrityProtectedDataRate)bool{return true}
-//SMF shall identify the existing PDU session or emergency PDU session based on the PDU Session ID
-func IdentifyExisitedPduSessionOrEmergencyPduSession(SmContextCreateData models.SmContextCreateData){}
-//SMF updates SM context
-func UpdateSMContext(SmContextCreateData models.SmContextCreateData){}
-//TODO - N1N2 message deal
-func N1N2MsgTransferProcess(result []byte)bool{
-	return true
-}
-//SMF may use DNN Selection Mode when deciding whether to accept or reject the UE request
-//TODO fill into a string
-func useDNNSelectionMode(){}
-//distinguish Establishment cause is associated with priority services
-func establishmentCauseAssociatedWithPriorityServicesOrNot()bool{return true}
-//SMF uses the Message Priority header to determine if the UE request is subject to exemption from NAS level congestion control
-func ueRequestForNASCC(msgPriorityHeader string)bool{return true}
-//if the SMF (in the VPLMN) is not able to process some part of the N1 SM information that Home Routed Roaming is required
-func processN1SMInfo()bool{return true}
-//UP Security Policy for the PDU Session is determined to have Integrity Protection set to "Required"
-func uPsecPolicyForPDUSession()bool{return true}
