@@ -11,6 +11,7 @@ package models
 
 // SmContextCreateData - Data within Create SM Context Request
 type SmContextCreateData struct {
+	G5GUTI string `json:"g5GUTI,omitempty"`
 
 	Supi string `json:"supi,omitempty"`
 

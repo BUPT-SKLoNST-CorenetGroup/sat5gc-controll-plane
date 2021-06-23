@@ -11,4 +11,5 @@ package models
 
 // SmContextType - Type of SM Context information. Possible values are   - EPS_PDN_CONNECTION   - SM_CONTEXT 
 type SmContextType struct {
+
 }

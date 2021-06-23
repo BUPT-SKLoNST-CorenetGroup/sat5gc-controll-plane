@@ -1,27 +1,25 @@
 package main
 
 import (
+	"../../../../../vendor/github.com/labstack/echo"
+	"./handler"
+	"./services"
 	"fmt"
-	"github.com/labstack/echo"
-	"net/http"
+	"os"
 )
 
 func main(){
+	//参数中写明port
+	port := os.Args[1]
 	e := echo.New()
-	e.GET("/request", func(c echo.Context) error {
-		req := c.Request()
-		format := `
-			<code>
-				Protocol: %s<br>
-				Host: %s<br>
-				Remote Address: %s<br>
-				Method: %s<br>
-				Path: %s<br>
-			</code>
-		`
-		return c.HTML(http.StatusOK, fmt.Sprintf(format, req.Proto, req.Host, req.RemoteAddr, req.Method, req.URL.Path))
-	})
-
-	e.Logger.Fatal(e.StartTLS(":20777", "E:\\Project\\SKL6G\\src\\skl6g\\nf_services\\amf\\namf_communication\\auth\\cert.pem",
-		"E:\\Project\\SKL6G\\src\\skl6g\\nf_services\\amf\\namf_communication\\auth\\key.pem"))
+	//注册标准接口服务
+	communication.NewRouter(e.Group(""))
+	//注册自定义服务
+	handler.Init(e.Group(""),port)
+	//启动http server, 并监听8080端口，冒号（:）前面为空的意思就是绑定网卡所有Ip地址，本机支持的所有ip地址都可以访问
+	AMFAddress := ""+":"+port
+	fmt.Printf("AMF server address:%s\n",AMFAddress)
+	certFilePath := "./auth/cert.pem"
+	ketFilePath := "./auth/key.pem"
+	e.StartTLS(AMFAddress,certFilePath,ketFilePath)
 }
