@@ -1,3 +1,11 @@
+# Toolchain
+# Go vendor
+vendor/
+# Goland project folder
+.idea/
+# Visual Studio Code
+.vscode/
+
 ### Go template
 # Binaries for programs and plugins
 *.exe
