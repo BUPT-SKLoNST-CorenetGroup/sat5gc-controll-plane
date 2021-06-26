@@ -10,5 +10,10 @@
 package models
 
 // MaxIntegrityProtectedDataRate - Maximum Integrity Protected Data Rate. Possible values are   - 64_KBPS   - MAX_UE_RATE 
-type MaxIntegrityProtectedDataRate struct {
-}
+type MaxIntegrityProtectedDataRate string
+
+// List of MaxIntegrityProtectedDataRateAnyOf
+const (
+	_64_KBPS    MaxIntegrityProtectedDataRate = "64_KBPS"
+	MAX_UE_RATE MaxIntegrityProtectedDataRate = "MAX_UE_RATE"
+)

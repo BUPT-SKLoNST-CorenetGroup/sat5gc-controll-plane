@@ -11,11 +11,3 @@ package models
 
 type ResourceStatusAnyOf string
 
-// List of ResourceStatusAnyOf
-const (
-	RELEASED       ResourceStatusAnyOf = "RELEASED"
-	UNCHANGED      ResourceStatusAnyOf = "UNCHANGED"
-	TRANSFERRED    ResourceStatusAnyOf = "TRANSFERRED"
-	UPDATED        ResourceStatusAnyOf = "UPDATED"
-	ALT_ANCHOR_SMF ResourceStatusAnyOf = "ALT_ANCHOR_SMF"
-)

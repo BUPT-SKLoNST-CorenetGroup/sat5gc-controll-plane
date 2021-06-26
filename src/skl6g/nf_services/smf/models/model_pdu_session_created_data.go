@@ -15,6 +15,7 @@ import (
 
 // PduSessionCreatedData - Data within Create Response
 type PduSessionCreatedData struct {
+	SmContextId string `json:"SmContextId,omitempty"` //zyy created
 
 	PduSessionType PduSessionType `json:"pduSessionType"`
 

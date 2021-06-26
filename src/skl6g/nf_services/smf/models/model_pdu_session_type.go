@@ -9,5 +9,4 @@
 
 package models
 
-type PduSessionType struct {
-}
+type PduSessionType string

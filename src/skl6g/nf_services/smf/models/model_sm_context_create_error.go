@@ -15,6 +15,7 @@ import (
 
 // SmContextCreateError - Error within Create SM Context Response
 type SmContextCreateError struct {
+	SmContextId string `json:"smContextId,omitempty"` //zyy created
 
 	Error ExtProblemDetails `json:"error"`
 

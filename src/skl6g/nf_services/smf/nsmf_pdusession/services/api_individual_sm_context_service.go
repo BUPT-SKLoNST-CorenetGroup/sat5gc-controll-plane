@@ -9,222 +9,149 @@
 
 package services
 
-//import (
-//	"context"
-//	"errors"
-//	"net/http"
-//	"os"
-//)
-//
-//// IndividualSMContextApiService is a service that implents the logic for the IndividualSMContextApiServicer
-//// This service should implement the business logic for every endpoint for the IndividualSMContextApi API.
-//// Include any external packages or services that will be required by this service.
-//type IndividualSMContextApiService struct {
-//}
-//
-//// NewIndividualSMContextApiService creates a default api service
-//func NewIndividualSMContextApiService() openapi.IndividualSMContextApiServicer {
-//	return &IndividualSMContextApiService{}
-//}
-//
-//// ReleaseSmContext - Release SM Context
-//func (s *IndividualSMContextApiService) ReleaseSmContext(ctx context.Context, smContextRef string, smContextReleaseData models.SmContextReleaseData) (openapi.ImplResponse, error) {
-//	// TODO - update ReleaseSmContext with the required logic for this service method.
-//	// Add api_individual_sm_context_service.go to the .openapi-generator-ignore to avoid overwriting this service implementation when updating open api generation.
-//
-//
-//	//TODO: Uncomment the next line to return response Response(200, SmContextReleasedData{}) or use other options such as http.Ok ...
-//	//return Response(200, SmContextReleasedData{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(204, {}) or use other options such as http.Ok ...
-//	//return Response(204, nil),nil
-//
-//	//TODO: Uncomment the next line to return response Response(307, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(307, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(308, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(308, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(400, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(400, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(403, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(403, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(404, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(404, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(411, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(411, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(413, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(413, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(415, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(415, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(429, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(429, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(500, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(500, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(503, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(503, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(0, {}) or use other options such as http.Ok ...
-//	//return Response(0, nil),nil
-//
-//	return openapi.Response(http.StatusNotImplemented, nil), errors.New("ReleaseSmContext method not implemented")
-//}
-//
-//// RetrieveSmContext - Retrieve SM Context
-//func (s *IndividualSMContextApiService) RetrieveSmContext(ctx context.Context, smContextRef string, smContextRetrieveData models.SmContextRetrieveData) (openapi.ImplResponse, error) {
-//	// TODO - update RetrieveSmContext with the required logic for this service method.
-//	// Add api_individual_sm_context_service.go to the .openapi-generator-ignore to avoid overwriting this service implementation when updating open api generation.
-//
-//	//TODO: Uncomment the next line to return response Response(200, SmContextRetrievedData{}) or use other options such as http.Ok ...
-//	//return Response(200, SmContextRetrievedData{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(307, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(307, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(308, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(308, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(400, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(400, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(403, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(403, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(404, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(404, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(411, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(411, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(413, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(413, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(415, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(415, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(429, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(429, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(500, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(500, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(503, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(503, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(504, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(504, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(0, {}) or use other options such as http.Ok ...
-//	//return Response(0, nil),nil
-//
-//	return openapi.Response(http.StatusNotImplemented, nil), errors.New("RetrieveSmContext method not implemented")
-//}
-//
-//// SendMoData - Send MO Data
-//func (s *IndividualSMContextApiService) SendMoData(ctx context.Context, smContextRef string, jsonData models.SendMoDataReqData, binaryMoData *os.File) (openapi.ImplResponse, error) {
-//	// TODO - update SendMoData with the required logic for this service method.
-//	// Add api_individual_sm_context_service.go to the .openapi-generator-ignore to avoid overwriting this service implementation when updating open api generation.
-//
-//	//TODO: Uncomment the next line to return response Response(204, {}) or use other options such as http.Ok ...
-//	//return Response(204, nil),nil
-//
-//	//TODO: Uncomment the next line to return response Response(307, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(307, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(308, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(308, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(400, ExtProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(400, ExtProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(401, ExtProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(401, ExtProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(403, ExtProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(403, ExtProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(404, ExtProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(404, ExtProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(411, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(411, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(413, ExtProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(413, ExtProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(415, ExtProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(415, ExtProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(429, ExtProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(429, ExtProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(500, ExtProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(500, ExtProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(503, ExtProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(503, ExtProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(0, {}) or use other options such as http.Ok ...
-//	//return Response(0, nil),nil
-//
-//	return openapi.Response(http.StatusNotImplemented, nil), errors.New("SendMoData method not implemented")
-//}
-//
-//// UpdateSmContext - Update SM Context
-//func (s *IndividualSMContextApiService) UpdateSmContext(ctx context.Context, smContextRef string, smContextUpdateData models.SmContextUpdateData) (openapi.ImplResponse, error) {
-//	// TODO - update UpdateSmContext with the required logic for this service method.
-//	// Add api_individual_sm_context_service.go to the .openapi-generator-ignore to avoid overwriting this service implementation when updating open api generation.
-//
-//	//TODO: Uncomment the next line to return response Response(200, SmContextUpdatedData{}) or use other options such as http.Ok ...
-//	//return Response(200, SmContextUpdatedData{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(204, {}) or use other options such as http.Ok ...
-//	//return Response(204, nil),nil
-//
-//	//TODO: Uncomment the next line to return response Response(307, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(307, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(308, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(308, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(400, SmContextUpdateError{}) or use other options such as http.Ok ...
-//	//return Response(400, SmContextUpdateError{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(403, SmContextUpdateError{}) or use other options such as http.Ok ...
-//	//return Response(403, SmContextUpdateError{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(404, SmContextUpdateError{}) or use other options such as http.Ok ...
-//	//return Response(404, SmContextUpdateError{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(411, ProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(411, ProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(413, ExtProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(413, ExtProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(415, ExtProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(415, ExtProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(429, ExtProblemDetails{}) or use other options such as http.Ok ...
-//	//return Response(429, ExtProblemDetails{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(500, SmContextUpdateError{}) or use other options such as http.Ok ...
-//	//return Response(500, SmContextUpdateError{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(503, SmContextUpdateError{}) or use other options such as http.Ok ...
-//	//return Response(503, SmContextUpdateError{}), nil
-//
-//	//TODO: Uncomment the next line to return response Response(0, {}) or use other options such as http.Ok ...
-//	//return Response(0, nil),nil
-//
-//	return openapi.Response(http.StatusNotImplemented, nil), errors.New("UpdateSmContext method not implemented")
-//}
+import (
+	models "../../models"
+	models_amf "../../models_amf"
+	"bytes"
+	"crypto/tls"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/labstack/echo"
+	"io/ioutil"
+	"net/http"
+	"time"
+)
+
+// IndividualSMContextApiService is a service that implents the logic for the IndividualSMContextApiServicer
+// This service should implement the business logic for every endpoint for the IndividualSMContextApi API.
+// Include any external packages or services that will be required by this service.
+type IndividualSMContextApiService struct {
+}
+
+// ReleaseSmContext - Release SM Context
+func (s *IndividualSMContextApiService) ReleaseSmContext(c echo.Context) error {
+
+	return errors.New("ReleaseSmContext method not implemented")
+}
+
+// RetrieveSmContext - Retrieve SM Context
+func (s *IndividualSMContextApiService) RetrieveSmContext(c echo.Context) error {
+
+	return errors.New("RetrieveSmContext method not implemented")
+}
+
+// SendMoData - Send MO Data
+func (s *IndividualSMContextApiService) SendMoData(c echo.Context) error {
+
+	return errors.New("SendMoData method not implemented")
+}
+
+// ModifySmContexts - Update SM Context step 3a
+func ModifySmContexts(c echo.Context) error {
+	fmt.Println("access UpdateSmContext")
+	var err error
+	/*-----------------------------------request----------------------------------*/
+	//空request，不处理
+	// request取body
+	var result []byte
+	result, err =  ioutil.ReadAll(c.Request().Body)
+	if err != nil{
+		fmt.Println("ioutil.ReadAll err:", err)
+		return err
+	}
+	if result == nil {}
+
+	/*-----------------------------------response----------------------------------*/
+	//step 3a - Nsmf_PDUSession_UpdateSMContext Response
+	var SmContextUpdatedData models.SmContextUpdatedData
+
+	SmContextUpdatedData = models.SmContextUpdatedData{
+		N2SmInfo: models.RefToBinaryData{ContentId: "123"},
+		N1SmMsg: models.RefToBinaryData{ContentId: "123456"},
+	}
+
+	err = c.JSON(http.StatusOK, &SmContextUpdatedData)
+	if err != nil{
+		fmt.Println("json transfer err: ", err)
+	}
+
+	c.Request().Body.Close()
+	time.Sleep(3*time.Second)
+
+	/*-------------------------UpdateN1N2MessageTransfer---------------------------*/
+	err = UpdateN1N2MessageTransfer()
+	return nil
+}
+
+// UpdateN1N2MessageTransfer - step 3b
+func UpdateN1N2MessageTransfer() error{
+	fmt.Println("access UpdateN1N2MessageTransfer!")
+	var N1N2MessageTransferReqData models_amf.N1N2MessageTransferReqData
+	var N1N2MessageTransferRspData models_amf.N1N2MessageTransferRspData
+	/*-----------------------------------request----------------------------------*/
+	//smf request to amf
+	N1N2MessageTransferReqData = models_amf.N1N2MessageTransferReqData{
+		PduSessionId: 567,
+		N1MessageContainer: models_amf.N1MessageContainer{
+			N1MessageClass: models_amf.SM,
+			N1MessageContent: models_amf.RefToBinaryData{ContentId: "123"},
+		},
+		N2InfoContainer: models_amf.N2InfoContainer{
+			N2InformationClass: models_amf.N2InformationClass(models_amf.SM),
+		},
+	}
+	//test 本地地址
+	amfAddress := fmt.Sprintf("http://%s:%s/sm-contexts/nsmf_comm/v1/smstatusnotify","10.28.235.205",
+		"8082")
+	N1N2MessageTransferReqDataJson, err := json.Marshal(N1N2MessageTransferReqData)
+	if err != nil{
+		fmt.Println("Marshall err: ", err)
+	}
+	reader := bytes.NewReader(N1N2MessageTransferReqDataJson)
+	tr:=&http.Transport{TLSClientConfig:&tls.Config{InsecureSkipVerify:true},}
+	client:=&http.Client{Transport:tr}
+	resp, err := client.Post(amfAddress,
+		"application/json;charset=utf-8",
+		reader)
+	if err != nil{
+		fmt.Println("SMF send NasMessage failed", err)
+		return err
+	}
+	defer resp.Body.Close()
+	/*-----------------------------------response----------------------------------*/
+	//smf get response from amf
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil{
+		fmt.Println("ioutill readall err",err)
+		return err
+	}
+	if resp.StatusCode != http.StatusOK || resp.StatusCode != http.StatusCreated {
+		fmt.Println(string(body))
+		return nil
+	}
+	err = json.Unmarshal(body, &N1N2MessageTransferRspData)
+	if err != nil{
+		fmt.Println("unmarshal err:", err)
+	}
+	fmt.Println("N1N2MessageTransferRspData: ", string(body))
+	return nil
+}
+
+// SMContextStatusNotify - step 3c
+func SMContextStatusNotify(c echo.Context) error{
+	fmt.Println("access SMContextStatusNotify!")
+	/*-----------------------------------request----------------------------------*/
+
+	/*-----------------------------------response----------------------------------*/
+	//smf send response to amf
+	var SmContextStatusNotification models.SmContextStatusNotification
+	SmContextStatusNotification = models.SmContextStatusNotification{
+		StatusInfo: models.StatusInfo{
+			ResourceStatus: models.UPDATED,
+			CnAssistedRanPara: models.CnAssistedRanPara{},
+		},
+	}
+	return c.JSON(http.StatusOK, &SmContextStatusNotification)
+}
 

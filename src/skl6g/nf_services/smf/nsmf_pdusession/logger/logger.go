@@ -1,5 +1,5 @@
 package logger
 
-import "go.uber.org/zap"
-
-var smfLogger *zap.Logger
+//import "go.uber.org/zap"
+//
+//var smfLogger *zap.Logger

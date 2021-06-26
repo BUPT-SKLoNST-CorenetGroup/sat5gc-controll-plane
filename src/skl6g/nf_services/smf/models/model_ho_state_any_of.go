@@ -13,9 +13,4 @@ type HoStateAnyOf string
 
 // List of HoStateAnyOf
 const (
-	NONE_HO   HoStateAnyOf = "NONE"
-	PREPARING HoStateAnyOf = "PREPARING"
-	PREPARED  HoStateAnyOf = "PREPARED"
-	COMPLETED HoStateAnyOf = "COMPLETED"
-	CANCELLED HoStateAnyOf = "CANCELLED"
 )

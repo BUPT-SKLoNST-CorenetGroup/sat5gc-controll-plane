@@ -16,34 +16,48 @@
 
 ```
 ROOT PATH OF THE PROJECT, BOTH ON WINDOWS AND LINUX (using Goland) !
-.
-├── bin
-├── pkg
-│   └── windows_amd64
-└── src							
-    ├── github.com					// github go项目的源码，减少网络依赖
-    ├── golang.org					// mongodb-go源码
-    ├── go.mongodb.org					// golang官方源码
-    ├── google.golang.org				// google第三方库
-    ├── gopkg.in						
-    └── skl6g						// 项目目录
-        ├── config					// 配置目录
-        │   ├── cfgfile
-        │   └── cfginstance
-        ├── logs					// log目录,bad for ehco.log so far
-        └── nf_services				// 服务化接口目录
-            ├── amf
-            │   └── namf_communication
-            │       └── auth
-            └── smf
-                ├── models			// OpenAPI生成的所有SMF微服务的models
-                └── nsmf_pdusession		// 微服务目录
-                    ├── auth			// TLS所用pem
-                    ├── logger		// 该服务初始化的logger
-                    └── services		// OpenAPI生成的所有AMF微服务的api
+
+├─.idea
+├─src
+│  └─skl6g
+│      ├─config  			// 配置目录
+│      ├─logs				// 日志目录
+│      ├─nf_services		// 服务化接口目录
+│      │  ├─amf
+│      │  ├─gnb
+│      │  ├─smf
+│      │  ├─test
+│      │  └─ue
+│      └─utils				// 协议栈支持目录
+│          ├─nas
+│          ├─ngap
+│          └─pfcp
+└─vendor					// 依赖库目录
+    ├─github.com
+    ├─go.uber.org
+    ├─golang.org
+    └─gopkg.in
 ```
 
 
+
+**6.23. 更新**
+
+​		文件树更新为上图所示，把依赖包统一放在vendor下，方便后续管理。为了一致性，大家在构建module的时候可以考虑用go mod的特性，参考命令如下：
+
+```
+// 初始化module
+go mod init __MODULE_NAME__
+
+// 处理依赖
+go mod tidy
+
+// 下载依赖module
+go mod download
+
+// 将依赖包拉入vendor，注意路径
+go mod vendor
+```
 
 
 
@@ -102,7 +116,7 @@ func PostPDUSession(c echo.Context) error{
 
 ### 2.2 Logger的使用
 
-​		目前写了一个CommonLogger.go，位于/logs目录下开发的同学可以参照这个来写各个微服务自己使用的Logger，但目前log文件的位置还有点问题，后续会调整。
+​		目前写了一个CommonLogger.go，位于/logs目录下。使用Go开发的同学可以参照这个来写各个微服务自己使用的Logger，使用相对路径作为文件地址，打印自己的日志方便后续挑错，go-pfcp的部分也可以这么用，避免stdout输出信息爆炸。
 
 ```
 
