@@ -84,7 +84,7 @@ NGAP_PDU_t *test_go_buildDowmlinkTransport() {
     uint64_t ranuengapid = 1;
     const char* nasPdu = "123456789123456789";
     NGAP_PDU_t * test;
-    test = go_buildDownlinkNASTransport(amfuengapid, ranuengapid, nasPdu);
+    test = go_buildDownlinkNASTransport(amfuengapid, ranuengapid, nasPdu, 0);
     return test;
 }
 
@@ -159,7 +159,7 @@ NGAP_PDU_t *test_go_buildInitialContextSetupRequest() {
                                               securityKey,
                                               servingPLMN,
                                               maskedIMEISV,
-                                              nasPdu);
+                                              nasPdu, 96);
     return test;
 }
 

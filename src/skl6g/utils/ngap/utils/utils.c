@@ -1,8 +1,8 @@
 #include "utils.h"
 
 
-void setOctetString(OCTET_STRING_t *result, const char *buf) {
-    if (OCTET_STRING_fromBuf(result, buf, -1) != 0) {
+void setOctetString(OCTET_STRING_t *result, const char *buf, int len) {
+    if (OCTET_STRING_fromBuf(result, buf, len) != 0) {
         fprintf(stderr, "OCTET_STRING_fromBuf 构造错误");
     }
 }

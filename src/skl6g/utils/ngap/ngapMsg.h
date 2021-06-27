@@ -191,47 +191,33 @@ NGAP_PDU_t *go_buildNGSetupResponse(const char *amfName,
 //功能：生成对应的DownlinkNASTransport
 //返回值：指向NGAP_PDU_t的指针
 //参数:
-NGAP_PDU_t *newDownlinkNASTransport(int64_t amfUeNgapId,
-                                    uint64_t ranUeNgapId,
-                                    const char *nasPdu);
+NGAP_PDU_t *newDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu, int nasLen);
 
 //功能：go语言调用的函数，创建DownlinkNASTransport的NGAP消息
 //返回值：指向NGAP_PDU_t的指针
 //参数:
-NGAP_PDU_t *go_buildDownlinkNASTransport(int64_t amfUeNgapId,
-                                         uint64_t ranUeNgapId,
-                                         const char *nasPdu);
+NGAP_PDU_t *go_buildDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu, int nasLen);
 
-NGAP_PDU_t *newInitialContextSetupRequest(int64_t amfUeNgapId,
-                                          uint64_t ranUeNgapId,
-                                          ngap_PLMNIDENTITY guami_plmnidentity, int guami_amfRegionID,
-                                          int guami_amfSetID, int guami_amfPointer,
-                                          ngap_NSSAI AllowedNssai[], int AllowedNssaiLen,
-                                          int NEA1, int NEA2, int NEA3, int NIA1, int NIA2, int NIA3, int EEA1,
-                                          int EEA2, int EEA3, int EIA1, int EIA2, int EIA3,
-                                          uint8_t securityKey[],
-                                          ngap_PLMNIDENTITY servingPLMN,
-                                          uint64_t maskedIMEISV,
-                                          const char *nasPdu);
+NGAP_PDU_t *
+newInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PLMNIDENTITY guami_plmnidentity,
+                              int guami_amfRegionID, int guami_amfSetID, int guami_amfPointer,
+                              ngap_NSSAI *AllowedNssai, int AllowedNssaiLen, int NEA1, int NEA2, int NEA3, int NIA1,
+                              int NIA2, int NIA3, int EEA1, int EEA2, int EEA3, int EIA1, int EIA2, int EIA3,
+                              uint8_t *securityKey, ngap_PLMNIDENTITY servingPLMN, uint64_t maskedIMEISV,
+                              const char *nasPdu, int nasLen);
 
 
-NGAP_PDU_t *go_buildInitialContextSetupRequest(int64_t amfUeNgapId,
-                                               uint64_t ranUeNgapId,
-                                               ngap_PLMNIDENTITY guami_plmnidentity, int guami_amfRegionID,
-                                               int guami_amfSetID, int guami_amfPointer,
-                                               ngap_NSSAI AllowedNssai[], int AllowedNssaiLen,
-                                               int NEA1, int NEA2, int NEA3, int NIA1, int NIA2, int NIA3,
-                                               int EEA1, int EEA2, int EEA3, int EIA1, int EIA2, int EIA3,
-                                               uint8_t securityKey[],
-                                               ngap_PLMNIDENTITY servingPLMN,
-                                               uint64_t maskedIMEISV,
-                                               const char *nasPdu);
+NGAP_PDU_t *
+go_buildInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PLMNIDENTITY guami_plmnidentity,
+                                   int guami_amfRegionID, int guami_amfSetID, int guami_amfPointer,
+                                   ngap_NSSAI *AllowedNssai, int AllowedNssaiLen, int NEA1, int NEA2, int NEA3,
+                                   int NIA1, int NIA2, int NIA3, int EEA1, int EEA2, int EEA3, int EIA1, int EIA2,
+                                   int EIA3, uint8_t *securityKey, ngap_PLMNIDENTITY servingPLMN,
+                                   uint64_t maskedIMEISV, const char *nasPdu, int nasLen);
 
-//参数可以再斟酌一下,特别是pduSessionResourceSetupRequestTransfer
-NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId,
-                                              uint64_t ranUeNgapId,
-                                              long *pduSessionId, const char **pDUSessionNAS_PDU,
-                                              ngap_NSSAI *snssai,
+//参数可以再斟酌一下,特别是pduSessionResourceSetupRequestTransfer ：未完成
+NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, long *pduSessionId,
+                                              const char **pDUSessionNAS_PDU, int *nasLen, ngap_NSSAI *snssai,
                                               OCTET_STRING_t *pduSessionResourceSetupRequestTransfer,
                                               int PDUSessionResourceSetupRequestListSUReqLen);
 

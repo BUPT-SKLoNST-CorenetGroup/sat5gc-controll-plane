@@ -1089,13 +1089,14 @@ NGAP_PDU_t *go_buildNGSetupResponse(const char *amfName,
     return NGSetupResponse;
 }
 
-NGAP_PDU_t *go_buildDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu) {
+NGAP_PDU_t *
+go_buildDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu, int nasLen) {
     NGAP_PDU_t *downlinkNasTransport;
-    downlinkNasTransport = newDownlinkNASTransport(amfUeNgapId, ranUeNgapId, nasPdu);
+    downlinkNasTransport = newDownlinkNASTransport(amfUeNgapId, ranUeNgapId, nasPdu, 0);
     return downlinkNasTransport;
 }
 
-NGAP_PDU_t *newDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu) {
+NGAP_PDU_t *newDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu, int nasLen) {
     //构建id-AMF_UE_NGAP_ID
     DownlinkNASTransport_IEs_t *ieAmfUeNgapId = (DownlinkNASTransport_IEs_t *) calloc(1,
                                                                                       sizeof(DownlinkNASTransport_IEs_t));
@@ -1117,7 +1118,7 @@ NGAP_PDU_t *newDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, c
     ieNASPdu->id = ProtocolIE_ID_id_NAS_PDU;
     ieNASPdu->criticality = Criticality_reject;
     ieNASPdu->value.present = DownlinkNASTransport_IEs__value_PR_NAS_PDU;
-    setOctetString(&ieNASPdu->value.choice.NAS_PDU, nasPdu);
+    setOctetString(&ieNASPdu->value.choice.NAS_PDU, nasPdu, nasLen);
 
     void *p1 = ieAmfUeNgapId;
     void *p2 = ieRanUeNgapId;
@@ -1132,8 +1133,8 @@ go_buildInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ng
                                    int guami_amfRegionID, int guami_amfSetID, int guami_amfPointer,
                                    ngap_NSSAI *AllowedNssai, int AllowedNssaiLen, int NEA1, int NEA2, int NEA3,
                                    int NIA1, int NIA2, int NIA3, int EEA1, int EEA2, int EEA3, int EIA1, int EIA2,
-                                   int EIA3, uint8_t *securityKey, ngap_PLMNIDENTITY servingPLMN, uint64_t maskedIMEISV,
-                                   const char *nasPdu) {
+                                   int EIA3, uint8_t *securityKey, ngap_PLMNIDENTITY servingPLMN,
+                                   uint64_t maskedIMEISV, const char *nasPdu, int nasLen) {
     NGAP_PDU_t *initialContextSetupRequest;
     initialContextSetupRequest = newInitialContextSetupRequest(amfUeNgapId,
                                                                ranUeNgapId,
@@ -1145,16 +1146,17 @@ go_buildInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ng
                                                                securityKey,
                                                                servingPLMN,
                                                                maskedIMEISV,
-                                                               nasPdu);
+                                                               nasPdu, 0);
     return initialContextSetupRequest;
 }
 
 NGAP_PDU_t *
 newInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PLMNIDENTITY guami_plmnidentity,
-                              int guami_amfRegionID, int guami_amfSetID, int guami_amfPointer, ngap_NSSAI *AllowedNssai,
-                              int AllowedNssaiLen, int NEA1, int NEA2, int NEA3, int NIA1, int NIA2, int NIA3, int EEA1,
-                              int EEA2, int EEA3, int EIA1, int EIA2, int EIA3, uint8_t *securityKey,
-                              ngap_PLMNIDENTITY servingPLMN, uint64_t maskedIMEISV, const char *nasPdu) {
+                              int guami_amfRegionID, int guami_amfSetID, int guami_amfPointer,
+                              ngap_NSSAI *AllowedNssai, int AllowedNssaiLen, int NEA1, int NEA2, int NEA3, int NIA1,
+                              int NIA2, int NIA3, int EEA1, int EEA2, int EEA3, int EIA1, int EIA2, int EIA3,
+                              uint8_t *securityKey, ngap_PLMNIDENTITY servingPLMN, uint64_t maskedIMEISV,
+                              const char *nasPdu, int nasLen) {
     //构建id-AMF_UE_NGAP_ID
     InitialContextSetupRequestIEs_t *ieAmfUeNgapId = (InitialContextSetupRequestIEs_t *) calloc(1,
                                                                                                 sizeof(InitialContextSetupRequestIEs_t));
@@ -1247,7 +1249,7 @@ newInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PL
     ieNASPdu->id = ProtocolIE_ID_id_NAS_PDU;
     ieNASPdu->criticality = Criticality_ignore;
     ieNASPdu->value.present = InitialContextSetupRequestIEs__value_PR_NAS_PDU;
-    setOctetString(&ieNASPdu->value.choice.NAS_PDU, nasPdu);
+    setOctetString(&ieNASPdu->value.choice.NAS_PDU, nasPdu, nasLen);
 
     void *p1 = ieAmfUeNgapId;
     void *p2 = ieRanUeNgapId;
@@ -1265,7 +1267,7 @@ newInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PL
 }
 
 NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, long *pduSessionId,
-                                              const char **pDUSessionNAS_PDU, ngap_NSSAI *snssai,
+                                              const char **pDUSessionNAS_PDU, int *nasLen, ngap_NSSAI *snssai,
                                               OCTET_STRING_t *pduSessionResourceSetupRequestTransfer,
                                               int PDUSessionResourceSetupRequestListSUReqLen) {
     //构建id-AMF_UE_NGAP_ID
@@ -1298,11 +1300,11 @@ NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranU
         PDUSessionResourceSetupItemSUReq_t * item = (PDUSessionResourceSetupItemSUReq_t*) calloc(1, sizeof(PDUSessionResourceSetupItemSUReq_t));
         item->pDUSessionID = pduSessionId[i];
         item->pDUSessionNAS_PDU = (NAS_PDU_t*) calloc(1, sizeof(NAS_PDU_t));
-        setOctetString(item->pDUSessionNAS_PDU, pDUSessionNAS_PDU[i]);
+        setOctetString(item->pDUSessionNAS_PDU, pDUSessionNAS_PDU[i], nasLen[i]);
         setSst(&item->s_NSSAI.sST, snssai[i].SST, snssai[i].SSTLen);
         item->s_NSSAI.sD = (SD_t*) calloc(1, sizeof(SD_t));
         setSd(item->s_NSSAI.sD, snssai[i].SD, snssai[i].SDLen);
-        setOctetString(&item->pDUSessionResourceSetupRequestTransfer, pduSessionResourceSetupRequestTransfer); //有问题，要重写
+        setOctetString(&item->pDUSessionResourceSetupRequestTransfer, pduSessionResourceSetupRequestTransfer, 0); //有问题，要重写
         ASN_SEQUENCE_ADD(&iePDUSessionResourceSetupRequestListSUReq->value.choice.PDUSessionResourceSetupListSUReq.list, item);
     }
 
