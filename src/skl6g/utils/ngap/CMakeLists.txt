@@ -1896,6 +1896,8 @@ add_executable(ngap
         utils/utils.h
         encode.c
         encode.h
+        decode.h
+        decode.c
         main.c
         ngapIE.c
         ngapIE.h
