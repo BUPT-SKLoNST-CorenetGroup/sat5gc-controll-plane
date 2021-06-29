@@ -16,7 +16,7 @@ uint8_t *Encode(const asn_TYPE_descriptor_t desc, void *pdu) {
 		return buffer;
 	}
 	else {
-		fprintf(stderr, "Failed to encode % s, estimated % zd bytes\n",desc.name, res.result.encoded);
+		fprintf(stderr, "Failed to encode %s, estimated % zd bytes\n",desc.name, res.result.encoded);
 		return NULL;
 	}
 }

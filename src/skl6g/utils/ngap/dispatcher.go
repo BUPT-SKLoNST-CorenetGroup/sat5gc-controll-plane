@@ -1,7 +1,9 @@
-package ngap
+package main
 
 /*
-#include"./asn/"
+#cgo
+#include "decode.h"
+#include "./asn/NGAP-PDU.h"
 */
 import "C"
 
@@ -13,6 +15,12 @@ func Dispath(conn net.Conn, msg []byte) {
 
 	if len(msg) == 0 {
 		//结束连接
+		return
+	}
+
+	pdu := C.decode(C.asn_DEF_NGAP_PDU, &msg, 65535)
+	if pdu != nil {
+		//NGAP decode error
 		return
 	}
 

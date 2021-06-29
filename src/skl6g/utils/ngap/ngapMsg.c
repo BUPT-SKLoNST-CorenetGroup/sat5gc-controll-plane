@@ -1304,7 +1304,7 @@ NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranU
         setSst(&item->s_NSSAI.sST, snssai[i].SST, snssai[i].SSTLen);
         item->s_NSSAI.sD = (SD_t*) calloc(1, sizeof(SD_t));
         setSd(item->s_NSSAI.sD, snssai[i].SD, snssai[i].SDLen);
-        setOctetString(&item->pDUSessionResourceSetupRequestTransfer, pduSessionResourceSetupRequestTransfer, 0); //有问题，要重写
+        setOctetString(&item->pDUSessionResourceSetupRequestTransfer, pduSessionResourceSetupRequestTransfer->buf, pduSessionResourceSetupRequestTransfer->size); //有问题，要重写
         ASN_SEQUENCE_ADD(&iePDUSessionResourceSetupRequestListSUReq->value.choice.PDUSessionResourceSetupListSUReq.list, item);
     }
 
