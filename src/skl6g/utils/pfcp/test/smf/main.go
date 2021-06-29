@@ -32,6 +32,14 @@ func main() {
 		}
 		time.Sleep(time.Second * 5)
 	}
+	go func() {
+		ticker := time.NewTicker(time.Second * 5)
+
+		for {
+			<-ticker.C
+			transport.SendPfcpHeartbeatRequest(nodeId)
+		}
+	}()
 	if upf.UPFStatus == context.AssociatedSetUpSuccess {
 		transport.SendPfcpSessionEstablishmentRequest(nodeId)
 		time.Sleep(time.Second * 5)
@@ -45,6 +53,8 @@ func main() {
 	}
 
 	time.Sleep(time.Second * 10)
+	for {
+	}
 	//log.Printf("Another thread end")
 }
 
