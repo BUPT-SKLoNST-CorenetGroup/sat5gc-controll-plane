@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"../../../../../vendor/github.com/labstack/echo"
+	"github.com/labstack/echo"
 	"../../amf/models"
 	"encoding/json"
 	"fmt"

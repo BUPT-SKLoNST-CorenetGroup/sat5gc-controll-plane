@@ -10,11 +10,11 @@
 package communication
 
 import (
-	"../../../../../../vendor/github.com/labstack/echo"
 	"../../models"
 	"../handler"
 	"encoding/json"
-	"fmt"
+	"github.com/labstack/echo"
+	"go.uber.org/zap"
 	"io/ioutil"
 	"net/http"
 )
@@ -22,46 +22,42 @@ import (
 // N1N2MessageTransfer - Namf_Communication N1N2 Message Transfer (UE Specific) service Operation
 //func (s *N1N2MessageCollectionDocumentApiService) N1N2MessageTransfer(ctx context.Context, ueContextId string, n1N2MessageTransferReqData N1N2MessageTransferReqData) (ImplResponse, error) {
 func N1N2MessageTransfer(c echo.Context) error{
-	fmt.Println("Enter N1N2MessageTransfer")
 	var N1N2MessageTransferReqData models.N1N2MessageTransferReqData
 	var N1N2MessageTransferRspData models.N1N2MessageTransferRspData
 	var ProblemDetails models.ProblemDetails
 	var N1N2MessageTransferError models.N1N2MessageTransferError
 	ueContextId := c.Param("ueContextId")
 	pduSessionId := N1N2MessageTransferReqData.PduSessionId
+	ueContext3gpp := handler.GetUEContext(ueContextId,models.G3PP_ACCESS)
+	ueContextNon3gpp := handler.GetUEContext(ueContextId,models.G3PP_ACCESS)
 
-	ueContext3gpp := handler.GetUEContext(ueContextId,models.G3PP_ACCESS);
-	ueContextNon3gpp := handler.GetUEContext(ueContextId,models.G3PP_ACCESS);
 	//若UEContext不存在，返回CONTEXT_NOT_FOUND
 	if ueContext3gpp == nil && ueContextNon3gpp == nil{
 		ProblemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
 		ProblemDetailsJson,err := json.Marshal(ProblemDetails)
 		if err != nil{
-			fmt.Println("json.Marshal(ProblemDetails) err",err)
+			handler.Logger.Fatal("[AMF]Json Marshal Err",zap.Error(err))
 		}
 		return c.JSON(http.StatusNotFound,ProblemDetailsJson)
 	}
 
-	// 从request中取body
+	/*------------------------------解包------------------------------*/
 	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
-		fmt.Println("ioutil.ReadAll err:", err)
-		return err
+		handler.Logger.Fatal("[AMF]Io Util Read All Err",zap.Error(err))
 	}
-	//以json格式解码
 	err = json.Unmarshal(result, &N1N2MessageTransferReqData)
 	if err != nil {
-		fmt.Println("json.Unmarshal err:", err)
-		return err
+		handler.Logger.Fatal("[AMF]Json Unmarshal Err",zap.Error(err))
 	}
-	fmt.Println("Receive SmContextUpdateData:",string(result))
+	handler.Logger.Fatal("[AMF]Pdu Session Establishment Step 11:Receive N1N2MessageTransfer Request")
 	var returncode = 200
 	/*-----------------------------------测试----------------------------------*/
 	//N1N2MessageTransferRspData.Cause = models.N1_N2_TRANSFER_INITIATED
 	//fmt.Println("111 return N1N2MessageTransferRspData")
 	//return c.JSON(returncode,N1N2MessageTransferRspData)
-	/*-----------------------------------错误处理----------------------------------*/
 
+	/*-----------------------------------错误处理----------------------------------*/
 	if ueContext3gpp != nil &&
 		handler.AlreadyExistOngoingHigherORSamePriorityPagingProcedure(){
 		returncode = http.StatusConflict
@@ -95,19 +91,14 @@ func N1N2MessageTransfer(c echo.Context) error{
 		returncode = http.StatusGatewayTimeout
 		ProblemDetails.Cause = "UE_NOT_REACHABLE"
 	}
+
 	//如果有错误，则返回
 	if returncode != 200{
 		N1N2MessageTransferError.Error = ProblemDetails
-		N1N2MessageTransferErrorJson,err := json.Marshal(N1N2MessageTransferError)
-		if err != nil{
-			fmt.Println("json marshal err",err)
-			return err
-		}
-		return c.JSON(returncode,N1N2MessageTransferErrorJson)
+		return c.JSON(returncode,N1N2MessageTransferError)
 	}
 
 	/*-----------------------------------主逻辑-----------------------------------*/
-
 	//TS 29.518 5.2.2.3.1.2 2xx Response Cases case A
 	if  handler.GetUEState(*ueContext3gpp,"3GPP") == "CM-IDLE" &&
 		ueContext3gpp != nil{
@@ -150,30 +141,32 @@ func N1N2MessageTransfer(c echo.Context) error{
 	}else if handler.GetUEState(*ueContextNon3gpp,"Non_3GPP") == "CM-IDLE" &&
 		handler.GetUEState(*ueContext3gpp,"3GPP") == "CM-IDLE" &&
 			ueContextNon3gpp != nil{
-			//TODO-1. All the bullets specified in Case A are applicable.
+			//TODO 1. All the bullets specified in Case A are applicable.
 
-			//TODO-2. 存储3GPP接入相关的N1/N2信息，且当UE回复服务请求时，应该使用存储的N1/N2消息初始化与UE/5G-AN的通信
+			//TODO 2. 存储3GPP接入相关的N1/N2信息，且当UE回复服务请求时，应该使用存储的N1/N2消息初始化与UE/5G-AN的通信
 		handler.StoreN1N2InformationRelatedTo3GPPAccess()
-			//TODO-3. 如果没有收到N2信息且AMF初始化UE传呼，存储与非3GPP接入N1 NAS SM信息，之后当UE回复服
+			//TODO 3. 如果没有收到N2信息且AMF初始化UE传呼，存储与非3GPP接入N1 NAS SM信息，之后当UE回复服
 			//TODO    务请求，AMF应该使用存储的N1信息通过3GPP接入初始化与UE的通信
 		handler.StoreN1NASSMInformationRelatedToNon_3GPPaccess()
-			/*TODO-4. 当UE用List Of Allowed PDU Sessions作为回复且N2信息的非3GPP的PDU会话包含在列表中，通知唤
-			  TODO-   起服务操作的SMF，PDU会话的接入类型可以由非3GPP接入变为3GPP接入或者5*/
+			/*TODO 4. 当UE用List Of Allowed PDU Sessions作为回复且N2信息的非3GPP的PDU会话包含在列表中，通知唤
+			  TODO   起服务操作的SMF，PDU会话的接入类型可以由非3GPP接入变为3GPP接入或者5*/
 			if handler.UEResponseLOAPS() == true && handler.Non_3GPPPDUSessionOfN2InformationIsInTheList() == true{
 				handler.InformSMFWhichInvokedTheServiceOperation()
 			}else if handler.PagingHasFailed() == true || handler.NASNotificationHasFailed() == true||
 				(handler.UEResponseLOAPS() == true && handler.Non_3GPPPDUSessionOfN2InformationIsInTheList() == false){
-				/*TODO-5. 当AMF确定了传呼或者NAS Notification已经失败，或者当UE回复List Of Allowed PDU Sessions
+				/*TODO 5. 当AMF确定了传呼或者NAS Notification已经失败，或者当UE回复List Of Allowed PDU Sessions
 				  TODO-   且N2信息的非3GPP的PDU会话不在列表中，如果提供了Notification URI，则通知唤起服务的NF*/
 				if handler.GetNotificationURI() == true {
 					handler.InformNFWhichInvokedTheServiceOperation()
 				}
 			}
 	}
+
 	//保存Pdu会话对应的smfId
 	handler.AMF.ListOfSmfId[N1N2MessageTransferReqData.PduSessionId] = N1N2MessageTransferReqData.SmfId
-	fmt.Println("111 return N1N2MessageTransferRspData")
+	handler.Logger.Info("[AMF]Pdu Session Establishment Step 11:Return N1N2MessageTransfer Service Handled Result")
 	c.JSON(returncode,N1N2MessageTransferRspData)
+
 	//step12——处理N2 Pdu Session Request/Response
 	handler.HandleN2PduSession(N1N2MessageTransferReqData,ueContextId)
 	return nil

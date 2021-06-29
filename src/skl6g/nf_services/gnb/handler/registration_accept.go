@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"../../../../../vendor/github.com/labstack/echo"
+	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
 	"../../amf/models"

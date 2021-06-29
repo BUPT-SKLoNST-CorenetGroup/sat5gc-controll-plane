@@ -4,7 +4,7 @@ import (
 	"../../amf/models"
 	"encoding/json"
 	"fmt"
-	"../../config"
+	"../../../config"
 )
 
 //生成An message json

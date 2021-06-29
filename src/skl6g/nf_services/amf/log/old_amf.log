@@ -1,0 +1,8 @@
+{"level":"INFO","ts":"2021-06-29T16:52:57.069+0800","caller":"handler/init.go:79","msg":"[AMF]Initialization"}
+{"level":"INFO","ts":"2021-06-29T16:52:57.081+0800","caller":"handler/routers.go:14","msg":"[AMF]Customized Function Routers Registration"}
+{"level":"INFO","ts":"2021-06-29T16:52:57.082+0800","caller":"services/routers.go:31","msg":"[AMF]Services Routers Registration"}
+{"level":"INFO","ts":"2021-06-29T16:52:57.082+0800","caller":"namf_communication/namf_communication.go:23","msg":"[AMF]Bind IP Address","ip":"","port":"8083"}
+{"level":"INFO","ts":"2021-06-29T16:55:16.696+0800","caller":"services/api_individual_ue_context_document_service.go:126","msg":"[AMF]UE Registration step 4:Accept UEContextTransfer Service Request,UeContextId is 4600000000000000000"}
+{"level":"INFO","ts":"2021-06-29T16:55:16.697+0800","caller":"services/api_individual_ue_context_document_service.go:197","msg":"[AMF]UE Registration step 5:Return UEContextTransfer Service Handled Result"}
+{"level":"INFO","ts":"2021-06-29T16:55:16.700+0800","caller":"services/api_individual_ue_context_document_service.go:51","msg":"[AMF]UE Registration step 5-1:Accept RegistrationStatusUpdate Service Request,UeContextId is 4600000000000000000"}
+{"level":"INFO","ts":"2021-06-29T16:55:16.700+0800","caller":"services/api_individual_ue_context_document_service.go:96","msg":"[AMF]UE Registration step 5-2:Return RegistrationStatusUpdate Service Handled Result"}

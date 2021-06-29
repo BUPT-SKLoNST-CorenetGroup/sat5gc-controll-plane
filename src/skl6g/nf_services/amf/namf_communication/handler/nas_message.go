@@ -1,39 +1,66 @@
 package handler
-/*
-*处理NasMessage
-*/
+/****************************
+**           概要           **
+**       处理NasMessage     **
+****************************/
+
+/****************************************
+**                 标准流程              **
+**              Pdu会话建立step1         **
+**   Pdu Session Establishment Request **
+**                RAN--->AMF           **
+****************************************/
+
+/********************************************
+**                  标准流程                 **
+**               Pdu会话建立step3            **
+**   Pdu Session Create SM Context Request **
+**                 AMF--->SMF              **
+********************************************/
+
+/********************************************
+**                  标准流程                 **
+**               Pdu会话建立step5            **
+**  Pdu Session Create SM Context Response **
+**                 SMF--->AMF              **
+********************************************/
 import (
-	"../../../../../../vendor/github.com/labstack/echo"
 	"../../../../config"
 	smodels "../../../smf/models"
 	"../../models"
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/labstack/echo"
+	"go.uber.org/zap"
 	"io/ioutil"
 	"net/http"
 )
 
-//customized
+//HandleNasMessage customized
 //功能:处理NasMessage
 func HandleNasMessage(c echo.Context)error{
+	var NasMessage  models.NasMessage
+	var smContextCreatedData smodels.SmContextCreatedData
+	ueContextId := c.Param("ueContextId")
+
+
 	/*------------------------------解包------------------------------*/
 	result,err := ioutil.ReadAll(c.Request().Body)
 	if err != nil{
-		fmt.Println("ioutil readall err",err)
-		return c.String(http.StatusInternalServerError,"AMF accept NasMessage failed")
+		c.String(http.StatusInternalServerError,"AMF Accept NasMessage Failed")
+		Logger.Fatal("[AMF]Io Util Read All Err",zap.Error(err))
 	}
-	ueContextId := c.Param("ueContextId")
-	var NasMessage  models.NasMessage
-	err = json.Unmarshal(result,&NasMessage)
-	if err != nil{
-		fmt.Println("json unmarshal err",err)
-		return c.String(http.StatusInternalServerError,"AMF accept NasMessage failed")
+
+
+	if err = json.Unmarshal(result,&NasMessage);err != nil{
+		c.String(http.StatusInternalServerError,"AMF Accept NasMessage Failed")
+		Logger.Fatal("[AMF]Json Unmarshal Err",zap.Error(err))
 	}
-	c.String(http.StatusInternalServerError,"AMF accept NasMessage succeed")
-	fmt.Println("Accept NasMessage succeed")
-	fmt.Println("NasMessage:",NasMessage)
-	/*------------------------------主逻辑------------------------------*/
+	c.String(http.StatusInternalServerError,"AMF Accept NasMessage Succeed")
+	Logger.Info("[AMF]Pdu Session Establishment Step 1:Accept Pdu Session Establishment Request")
+	//fmt.Println("NasMessage:",NasMessage)
+	/*------------------------------Pdu Session Establishment Step 1------------------------------*/
 	ueContext := GetUEContext(ueContextId,NasMessage.AccessType)
 	if NasMessage.PduSessionType == models.Initial_Request{
 		//PDU Session ID未用于任何已存在的UE的Pdu Sessions中
@@ -59,7 +86,7 @@ func HandleNasMessage(c echo.Context)error{
 	AMF.ListOfPduSessionSnssai[NasMessage.PduSessionId] = &NasMessage.Snssai[0]
 	//Pdu session id关联Pdu session access type
 	AMF.ListOfPduAccessType[NasMessage.PduSessionId] = NasMessage.AccessType
-	/*------------------------------给SMF发送 step3------------------------------*/
+	/*------------------------------Pdu Session Establishment Step 3------------------------------*/
 	smfAddress := SmfSelection()
 	smContextCreateData := smodels.SmContextCreateData{
 		G5GUTI:ueContextId,
@@ -72,40 +99,40 @@ func HandleNasMessage(c echo.Context)error{
 	}
 	smContextCreateDataJson,err := json.Marshal(smContextCreateData)
 	if err != nil{
-		fmt.Println("json marshal err",err)
-		return err
+		Logger.Fatal("[AMF]Json Marshal Err",zap.Error(err))
 	}
 	reader := bytes.NewReader(smContextCreateDataJson)
 	resp, err := http.Post(smfAddress,
 		"application/json;charset=utf-8",
 		reader)
+	Logger.Info("[AMF]Pdu Session Establishment Step 3:Send Pdu Session Create SM Context Request")
+
+	/*------------------------------Pdu Session Establishment Step 5------------------------------*/
 	if err != nil{
-		fmt.Println("AMF send NasMessage failed")
+		Logger.Error("[AMF]Accept Pdu Session Create SM Context Response Failed")
 		return err
 	}
 	defer resp.Body.Close()
 	body,err := ioutil.ReadAll(resp.Body)
 	if err != nil{
-		fmt.Println("ioutill readall err",err)
-		return err
+		Logger.Fatal("[AMF]Io Util Read All Err",zap.Error(err))
 	}
-	var smContextCreatedData smodels.SmContextCreatedData
-	err = json.Unmarshal(body,&smContextCreatedData)
-	if err != nil{
-		fmt.Println("json unmarshal err",err)
-		return err
+	if err = json.Unmarshal(body,&smContextCreatedData);err != nil{
+		Logger.Fatal("[AMF]Json Unmarshal Err",zap.Error(err))
 	}
-	fmt.Println(string(body))
+
+	info := fmt.Sprintf("PduSessionId is %d,SmContextId is %s",smContextCreatedData.PduSessionId,
+		smContextCreatedData.SmContextId)
+	Logger.Info("[AMF]"+(string(body))+info)
+	//fmt.Println(string(body))
 	//保存pdu session对应的smf id
 	AMF.ListOfSmfId[smContextCreatedData.PduSessionId] = smContextCreatedData.SmContextId
-	fmt.Printf("PduSessionId is %d,SmContextId is %s\ntest succeed\n",smContextCreatedData.PduSessionId,
-		smContextCreatedData.SmContextId)
-	//a := io.ReadCloser()
-	//c.Request().Body.Close()
+	//fmt.Printf("PduSessionId is %d,SmContextId is %s\ntest succeed\n",smContextCreatedData.PduSessionId,
+	//	smContextCreatedData.SmContextId)
 	return nil
 }
 
-//customized
+//SmfSelection customized
 //功能:SMF选择
 func SmfSelection()string{
 	return fmt.Sprintf("http://%s:%s/sm-contexts",config.SmfIp,config.SmfPort)

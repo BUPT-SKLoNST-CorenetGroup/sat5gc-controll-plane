@@ -6,7 +6,7 @@
 package procedures
 
 import (
-	"../../config"
+	"../../../config"
 	"../handler"
 	"bytes"
 	"fmt"

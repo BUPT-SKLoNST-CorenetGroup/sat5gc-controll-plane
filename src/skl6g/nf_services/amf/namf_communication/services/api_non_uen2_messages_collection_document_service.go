@@ -10,7 +10,7 @@
 package communication
 
 import (
-	"../../../../../../vendor/github.com/labstack/echo"
+	"github.com/labstack/echo"
 )
 
 // NonUeN2MessageTransfer - Namf_Communication Non UE N2 Message Transfer service Operation

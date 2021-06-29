@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"github.com/labstack/echo"
 	"./procedures"
-	"../config"
+	"../../config"
 )
 
 func main(){

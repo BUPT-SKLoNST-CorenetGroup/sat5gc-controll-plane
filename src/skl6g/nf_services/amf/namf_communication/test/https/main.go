@@ -1,7 +1,7 @@
 package main
 
 import (
-	"../../../../../../../vendor/github.com/labstack/echo"
+	"../github.com/labstack/echo"
 	"encoding/json"
 	"fmt"
 	"io/ioutil"

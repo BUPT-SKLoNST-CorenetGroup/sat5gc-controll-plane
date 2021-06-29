@@ -7,7 +7,7 @@ import (
 	"io/ioutil"
 	"net/http"
 	"../handler"
-	"../../config"
+	"../../../config"
 )
 
 func SendNasMessage(c echo.Context)error{

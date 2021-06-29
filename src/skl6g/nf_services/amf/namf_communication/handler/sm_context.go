@@ -5,32 +5,31 @@ package handler
 import (
 	"../../../smf/models"
 	"encoding/json"
-	"fmt"
-	"../../../../../../vendor/github.com/labstack/echo"
+	"github.com/labstack/echo"
+	"go.uber.org/zap"
 	"io/ioutil"
 	"net/http"
 )
 
-//customized
-//处理SmContextCreatedData
+//HandleSmContextCreatedData customized
+//功能:处理SmContextCreatedData
 func HandleSmContextCreatedData(c echo.Context)error{
+	var smContextCreatedData  models.SmContextCreatedData
+	smContextId := c.Param("smContextId")
 	/*------------------------------解包------------------------------*/
 	result,err := ioutil.ReadAll(c.Request().Body)
 	if err != nil{
-		fmt.Println("ioutil readall err",err)
-		return c.String(http.StatusInternalServerError,"AMF accept smContextCreatedData failed")
+		c.String(http.StatusInternalServerError,"AMF Accept SmContextCreatedData Failed")
+		Logger.Fatal("[AMF]Io Util Read All Err",zap.Error(err))
 	}
-	smContextId := c.Param("smContextId")
+	if err = json.Unmarshal(result,&smContextCreatedData);err != nil{
+		c.String(http.StatusInternalServerError,"AMF Accept SmContextCreatedData Failed")
+		Logger.Fatal("[AMF]Json Unmarshal Err",zap.Error(err))
+	}
+	c.String(http.StatusOK,"AMF Accept SmContextCreatedData")
+	Logger.Info("[AMF]Accept Pdu Session Establishment Create SM Context Response")
+	//fmt.Println("smContextCreatedData:",string(result))
 
-	var smContextCreatedData  models.SmContextCreatedData
-	err = json.Unmarshal(result,&smContextCreatedData)
-	if err != nil{
-		fmt.Println("json unmarshal err",err)
-		return c.String(http.StatusInternalServerError,"AMF accept smContextCreatedData failed")
-	}
-	c.String(http.StatusOK,"AMF accept smContextCreatedData succeed")
-	fmt.Println("Accept smContextCreatedData succeed")
-	fmt.Println("smContextCreatedData:",string(result))
 	//保存pdu session到smContextId的映射
 	AMF.ListOfSmfId[smContextCreatedData.PduSessionId] = smContextId
 	return nil
