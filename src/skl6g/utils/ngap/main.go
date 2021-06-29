@@ -1,7 +1,7 @@
 package main
 
 func main() {
-	var msg []byte
+	msg := []byte("just a test")
 	Dispath(nil, msg)
 	return
 }
