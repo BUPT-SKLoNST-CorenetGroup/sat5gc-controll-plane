@@ -57,11 +57,3 @@ func main() {
 	}
 	//log.Printf("Another thread end")
 }
-
-
-
-//ListNode fast = head , slow = head;
-//while(fast != null){
-//fast = fast.next.next;
-//slow = slow.next;
-//}
