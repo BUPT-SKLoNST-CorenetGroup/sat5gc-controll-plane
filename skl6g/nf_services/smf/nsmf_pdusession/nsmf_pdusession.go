@@ -7,7 +7,7 @@ import (
 	"github.com/labstack/echo/middleware"
 	"net/http"
 	"os"
-	"skl6g/config/cfginstance"
+	"source"
 	"skl6g/logs"
 	"skl6g/nf_services/smf/nsmf_pdusession/services"
 	"strconv"
