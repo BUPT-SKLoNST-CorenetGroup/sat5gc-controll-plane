@@ -9,5 +9,4 @@
 
 package models
 
-type UpIntegrity struct {
-}
+type UpIntegrity string
