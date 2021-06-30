@@ -3,3 +3,42 @@
 #include <ProtocolIE-Field.h>
 #include <ProtocolIE-ID.h>
 #include <ServedGUAMIItem.h>
+#include <NGAP-PDU.h>
+#include <InitiatingMessage.h>
+#include <SuccessfulOutcome.h>
+#include "./asn/asn_application.h"
+#include "./asn/asn_codecs.h"
+#include "./asn/per_decoder.h"
+#include "./asn/NGAP-PDU.h"
+#include "decode.h"
+#include "utils/utils.h"
+#include "asn/ProtocolIE-ID.h"
+#include "asn/GlobalGNB-ID.h"
+
+NGAP_PDU_t *pdu;
+
+void * getNGSetupRequestProtocolIE(InitiatingMessage_t *msg, ProtocolIE_ID_t id);
+
+void * getNGSetupResponseProtocolIE(SuccessfulOutcome_t *msg, ProtocolIE_ID_t id);
+
+void * getInitialUEMessageProtocolIE(InitiatingMessage_t *msg, ProtocolIE_ID_t id);
+
+void * getDownlinkNASTransportProtocolIE(InitiatingMessage_t *msg, ProtocolIE_ID_t id);
+
+void * getUplinkNASTransportProtocolIE(InitiatingMessage_t *msg, ProtocolIE_ID_t id);
+
+void * getInitialContextSetupRequestProtocolIE(InitiatingMessage_t *msg, ProtocolIE_ID_t id);
+
+void * getInitialContextSetupResponseProtocolIE(SuccessfulOutcome_t *msg, ProtocolIE_ID_t id);
+
+void * getPDUSessionResourceSetupRequestProtocolIE(InitiatingMessage_t *msg, ProtocolIE_ID_t id);
+
+void * getPDUSessionResourceSetupResponseProtocolIE(SuccessfulOutcome_t *msg, ProtocolIE_ID_t id);
+
+long getInitiatingMessageProcedureCode(const uint8_t* buffer, size_t len);
+
+long getSuccessfulOutcomeProcedureCode(const uint8_t* buffer, size_t len);
+
+ngap_PLMNIDENTITY getGlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len);
+
+unsigned char* getGlobalGNBID_gnbId(const uint8_t* buffer, size_t len);

@@ -3,11 +3,13 @@ package main
 /*
 #cgo LDFLAGS: -lngap
 #include "decode.h"
+#include "ngapIE.h"
 #include "./asn/NGAP-PDU.h"
 */
 import "C"
 
 import (
+	"encoding/hex"
 	"net"
 	"reflect"
 	"unsafe"
@@ -21,13 +23,11 @@ func Dispath(conn net.Conn, msg []byte) {
 		//结束连接
 		return
 	}
-	data := (*reflect.SliceHeader)(unsafe.Pointer(&msg)).Data
-	pdu := C.decode(&C.asn_DEF_NGAP_PDU, (*C.uchar)(unsafe.Pointer(data)), len(msg))
-	if pdu != nil {
-		//NGAP decode error
-		return
-	}
+	hexMsg, _ := hex.DecodeString(string(msg))
+	data := (*reflect.SliceHeader)(unsafe.Pointer(&hexMsg)).Data
 
+	procedureCode := C.getProcedureCode((*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
+	println(procedureCode)
 }
 
 /* C代码

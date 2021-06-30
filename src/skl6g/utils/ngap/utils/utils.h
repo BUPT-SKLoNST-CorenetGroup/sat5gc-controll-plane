@@ -5,6 +5,122 @@
 #include <BIT_STRING.h>
 #include <INTEGER.h>
 
+enum NGAPMessageType {
+    //似乎不全？
+    AMFConfigurationUpdate = 0,
+    HandoverCancel,
+    HandoverRequired,
+    HandoverRequest,
+    InitialContextSetupRequest,
+    NGReset,
+    NGSetupRequest,
+    PathSwitchRequest,
+    PDUSessionResourceModifyRequest,
+    PDUSessionResourceModifyIndication,
+    PDUSessionResourceReleaseCommand,
+    PDUSessionResourceSetupRequest,
+    PWSCancelRequest,
+    RANConfigurationUpdate,
+    UEContextModificationRequest,
+    UEContextReleaseCommand,
+    UEContextResumeRequest,
+    UEContextSuspendRequest,
+    UERadioCapabilityCheckRequest,
+    UERadioCapabilityIDMappingRequest,
+    WriteReplaceWarningRequest,
+    AMFCPRelocationIndication,
+    AMFStatusIndication,
+    ConnectionEstablishmentIndication,
+    DeactivateTrace,
+    DownlinkNASTransport,
+    DownlinkNonUEAssociatedNRPPaTransport,
+    DownlinkRANConfigurationTransfer,
+    DownlinkRANEarlyStatusTransfer,
+    DownlinkRANStatusTransfer,
+    DownlinkRIMInformationTransfer,
+    DownlinkUEAssociatedNRPPaTransport,
+    ErrorIndication,
+    HandoverNotify,
+    HandoverSuccess,
+    InitialUEMessage,
+    LocationReport,
+    LocationReportingControl,
+    LocationReportingFailureIndication,
+    NASNonDeliveryIndication,
+    OverloadStart,
+    OverloadStop,
+    Paging,
+    PDUSessionResourceNotify,
+    PrivateMessage,
+    PWSFailureIndication,
+    PWSRestartIndication,
+    RANCPRelocationIndication,
+    RerouteNASRequest,
+    RetrieveUEInformation,
+    RRCInactiveTransitionReport,
+    SecondaryRATDataUsageReport,
+    TraceFailureIndication,
+    TraceStart,
+    UEContextReleaseRequest,
+    UEInformationTransfer,
+    UERadioCapabilityInfoIndication,
+    UETNLABindingReleaseRequest,
+    UplinkNASTransport,
+    UplinkNonUEAssociatedNRPPaTransport,
+    UplinkRANConfigurationTransfer,
+    UplinkRANEarlyStatusTransfer,
+    UplinkRANStatusTransfer,
+    UplinkRIMInformationTransfer,
+    UplinkUEAssociatedNRPPaTransport,
+
+    AMFConfigurationUpdateAcknowledge,
+    HandoverCancelAcknowledge,
+    HandoverCommand,
+    HandoverRequestAcknowledge,
+    InitialContextSetupResponse,
+    NGResetAcknowledge,
+    NGSetupResponse,
+    PathSwitchRequestAcknowledge,
+    PDUSessionResourceModifyResponse,
+    PDUSessionResourceModifyConfirm,
+    PDUSessionResourceReleaseResponse,
+    PDUSessionResourceSetupResponse,
+    PWSCancelResponse,
+    RANConfigurationUpdateAcknowledge,
+    UEContextModificationResponse,
+    UEContextReleaseComplete,
+    UEContextResumeResponse,
+    UEContextSuspendResponse,
+    UERadioCapabilityCheckResponse,
+    UERadioCapabilityIDMappingResponse,
+    WriteReplaceWarningResponse,
+
+    AMFConfigurationUpdateFailure,
+    HandoverPreparationFailure,
+    HandoverFailure,
+    InitialContextSetupFailure,
+    NGSetupFailure,
+    PathSwitchRequestFailure,
+    RANConfigurationUpdateFailure,
+    UEContextModificationFailure,
+    UEContextResumeFailure,
+    UEContextSuspendFailure
+} MessageType;
+
+typedef struct ngap_PLMNIDENTITY {
+    const char *MCC;
+    const char *MNC;
+    int MCCLen;
+    int MNCLen;
+} ngap_PLMNIDENTITY;
+
+typedef struct ngap_NSSAI {
+    const char *SST;
+    int SSTLen;
+    const char *SD;
+    int SDLen;
+} ngap_NSSAI;
+
 void setOctetString(OCTET_STRING_t *result, const char *buf, int len);
 
 void setBitString(BIT_STRING_t *result, const char *buf);
@@ -40,4 +156,8 @@ int setSecurityKey(BIT_STRING_t *result, uint8_t securitykey[]);
 
 //ipv4的数组一定是长度为4的
 int ipv42BIT_STRING_t(BIT_STRING_t* result, const uint8_t * ipv4);
+
+
+//从OCTET_STRING中提取plmnidentity，未实现
+ngap_PLMNIDENTITY getPlmnIdentity(OCTET_STRING_t *result);
 
