@@ -15,7 +15,6 @@
 #include "asn/ProtocolIE-ID.h"
 #include "asn/GlobalGNB-ID.h"
 
-NGAP_PDU_t *pdu;
 
 void * getNGSetupRequestProtocolIE(InitiatingMessage_t *msg, ProtocolIE_ID_t id);
 
@@ -39,6 +38,6 @@ long getInitiatingMessageProcedureCode(const uint8_t* buffer, size_t len);
 
 long getSuccessfulOutcomeProcedureCode(const uint8_t* buffer, size_t len);
 
-ngap_PLMNIDENTITY getGlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len);
+ngap_PLMNIDENTITY getNGSetupRequest_GlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len);
 
-unsigned char* getGlobalGNBID_gnbId(const uint8_t* buffer, size_t len);
+unsigned char* getNGSetupRequest_GlobalGNBID_gnbId(const uint8_t* buffer, size_t len);

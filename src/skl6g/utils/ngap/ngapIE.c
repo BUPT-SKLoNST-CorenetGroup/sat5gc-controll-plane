@@ -22,7 +22,7 @@ long getInitiatingMessageProcedureCode(const uint8_t* buffer, size_t len) {
     return procedureCode;
 }
 
-ngap_PLMNIDENTITY getGlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len) {
+ngap_PLMNIDENTITY getNGSetupRequest_GlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len) {
     ngap_PLMNIDENTITY result;
     NGAP_PDU_t *pdu = decode(&asn_DEF_NGAP_PDU, buffer, len);
     if(pdu == NULL) {
@@ -45,7 +45,7 @@ ngap_PLMNIDENTITY getGlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len)
     return result;
 }
 
-unsigned char* getGlobalGNBID_gnbId(const uint8_t* buffer, size_t len) {
+unsigned char* getNGSetupRequest_GlobalGNBID_gnbId(const uint8_t* buffer, size_t len) {
     unsigned char * result;  //gnb id 应该是22-32个bit，咱们就暂时定为32吧
     NGAP_PDU_t * pdu = decode(&asn_DEF_NGAP_PDU, buffer, len);
     if(pdu == NULL) {
