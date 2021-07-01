@@ -34,10 +34,12 @@ void * getPDUSessionResourceSetupRequestProtocolIE(InitiatingMessage_t *msg, Pro
 
 void * getPDUSessionResourceSetupResponseProtocolIE(SuccessfulOutcome_t *msg, ProtocolIE_ID_t id);
 
-long getInitiatingMessageProcedureCode(const uint8_t* buffer, size_t len);
+long getInitiatingMessageProcedureCode(const uint8_t *buffer, size_t len, NGAP_PDU_t *pdu);
 
-long getSuccessfulOutcomeProcedureCode(const uint8_t* buffer, size_t len);
+long getSuccessfulOutcomeProcedureCode(const uint8_t *buffer, size_t len, NGAP_PDU_t *pdu);
 
-ngap_PLMNIDENTITY getNGSetupRequest_GlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len);
+ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(const uint8_t *buffer, size_t len, NGAP_PDU_t *pdu);
 
-unsigned char* getNGSetupRequest_GlobalGNBID_gnbId(const uint8_t* buffer, size_t len);
+unsigned char *getNGSetupRequest_GlobalGNBID_gnbId(const uint8_t *buffer, size_t len, NGAP_PDU_t *pdu);
+
+PLMNIdentity_t * getNGSetupRequest_GlobalGNBID_gnbIdtest(const uint8_t* buffer, size_t len, NGAP_PDU_t * pdu);

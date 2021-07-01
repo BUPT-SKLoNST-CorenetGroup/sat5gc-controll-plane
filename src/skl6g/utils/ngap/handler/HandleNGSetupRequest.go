@@ -1,10 +1,11 @@
 package handler
 
 /*
-#include <NGAP_PDU.h>
- */
+#cgo LDFLAGS: -lngap
+#include "../asn/NGAP-PDU.h"
+*/
 import "C"
 
-func HandleNGSetupRequest(pdu *C.NGAP_PDU_t)  {
+func HandleNGSetupRequest(msg []byte) {
 
 }

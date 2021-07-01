@@ -10,21 +10,19 @@ void * getNGSetupRequestProtocolIE(InitiatingMessage_t *msg, ProtocolIE_ID_t id)
     return NULL;
 }
 
-long getInitiatingMessageProcedureCode(const uint8_t* buffer, size_t len) {
-    NGAP_PDU_t *pdu = decode(&asn_DEF_NGAP_PDU, buffer, len);
+long getInitiatingMessageProcedureCode(const uint8_t *buffer, size_t len, NGAP_PDU_t *pdu) {
     if(pdu == NULL) {
         printf("ERROR: getInitiatingMessageProcedureCode, pdu decode error");
         return -1;
     }
     long procedureCode = (long)pdu->choice.initiatingMessage->procedureCode;
     
-    ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
     return procedureCode;
 }
 
-ngap_PLMNIDENTITY getNGSetupRequest_GlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len) {
-    ngap_PLMNIDENTITY result;
-    NGAP_PDU_t *pdu = decode(&asn_DEF_NGAP_PDU, buffer, len);
+ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(const uint8_t *buffer, size_t len, NGAP_PDU_t *pdu) {
+    ngap_PLMNIDENTITY* result = (ngap_PLMNIDENTITY*)calloc(1, sizeof(ngap_PLMNIDENTITY));
+
     if(pdu == NULL) {
         printf("ERROR: getGlobalGNBID_PLMNIdentity, pdu decode error");
         return result;
@@ -33,7 +31,6 @@ ngap_PLMNIDENTITY getNGSetupRequest_GlobalGNBID_PLMNIdentity(const uint8_t* buff
     GlobalRANNodeID_t *globalRANNodeID = (GlobalRANNodeID_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_GlobalRANNodeID);
     if(globalRANNodeID == NULL) {
         printf("ERROR: getGlobalGNBID_PLMNIdentity");
-        ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
         return result;
     }
     GlobalGNB_ID_t* globalGNB_ID =  globalRANNodeID->choice.globalGNB_ID;
@@ -41,13 +38,11 @@ ngap_PLMNIDENTITY getNGSetupRequest_GlobalGNBID_PLMNIdentity(const uint8_t* buff
     //这里写个函数将globalGNB_ID->pLMNIdentity的值转换在ngap_PLMNIDENTITY result中，参考utils.c中的setPLMNIdentity;
     //这个函数定义在utils里面，还没实现，需要自己实现
     
-    ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
     return result;
 }
 
-unsigned char* getNGSetupRequest_GlobalGNBID_gnbId(const uint8_t* buffer, size_t len) {
+unsigned char *getNGSetupRequest_GlobalGNBID_gnbId(const uint8_t *buffer, size_t len, NGAP_PDU_t *pdu) {
     unsigned char * result;  //gnb id 应该是22-32个bit，咱们就暂时定为32吧
-    NGAP_PDU_t * pdu = decode(&asn_DEF_NGAP_PDU, buffer, len);
     if(pdu == NULL) {
         printf("ERROR: getGlobalGNBID_gnbId, pdu decode error");
         return NULL;
@@ -55,14 +50,12 @@ unsigned char* getNGSetupRequest_GlobalGNBID_gnbId(const uint8_t* buffer, size_t
     GlobalRANNodeID_t *globalRANNodeID = (GlobalRANNodeID_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_GlobalRANNodeID);
     if(globalRANNodeID == NULL) {
         printf("ERROR: getGlobalGNBID_gnbId");
-        ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
         return result;
     }
     GlobalGNB_ID_t * globalGNB_ID = globalRANNodeID->choice.globalGNB_ID;
     
     if(globalGNB_ID->gNB_ID.choice.gNB_ID.size < 3) {
         printf("ERROR: getGlobalGNBID_gnbId, gnb-id size error");
-        ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
         return result;
     }
 
@@ -72,6 +65,18 @@ unsigned char* getNGSetupRequest_GlobalGNBID_gnbId(const uint8_t* buffer, size_t
     for(int i = 0; i < globalGNB_ID->gNB_ID.choice.gNB_ID.size; i++) {
         result[i] = globalGNB_ID->gNB_ID.choice.gNB_ID.buf[i];
     }
-    ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
     return result;
+}
+
+PLMNIdentity_t * getNGSetupRequest_GlobalGNBID_gnbIdtest(const uint8_t* buffer, size_t len, NGAP_PDU_t * pdu) {
+    if(pdu == NULL) {
+        printf("ERROR: getGlobalGNBID_gnbId, pdu decode error");
+        return NULL;
+    }
+    GlobalRANNodeID_t *globalRANNodeID = (GlobalRANNodeID_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_GlobalRANNodeID);
+    if(globalRANNodeID == NULL) {
+        printf("ERROR: getGlobalGNBID_gnbId");
+        return NULL;
+    }
+    return &globalRANNodeID->choice.globalGNB_ID->pLMNIdentity;
 }
