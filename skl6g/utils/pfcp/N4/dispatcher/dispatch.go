@@ -1,64 +1,64 @@
 package dispatcher
 
 import (
-	"../../../../../../vendor/github.com/wmnsk/go-pfcp/message"
-	"../handler"
+	"github.com/wmnsk/go-pfcp/message"
 	"log"
+	"net"
+	"source/src/skl6g/utils/pfcp/N4/handler"
 )
 
 //var tar string = "Association Setup Request"
 
-func Dispatch(msg message.Message) []byte{
+func Dispatch(msg message.Message, addr *net.Addr) {
 	switch msg.MessageTypeName() {
 	case "Heartbeat Request":
-		return handler.HandlePfcpHeartbeatRequest(msg)
+		handler.HandlePfcpHeartbeatRequest(msg, addr)
 	case "Heartbeat Response":
-		return handler.HandlePfcpHeartbeatResponse(msg)
+		handler.HandlePfcpHeartbeatResponse(msg, addr)
 	case "PFD Management Request":
-		return handler.HandlePfcpPfdManagementRequest(msg)
+		handler.HandlePfcpPfdManagementRequest(msg, addr)
 	case "PFD Management Response":
-		return handler.HandlePfcpPfdManagementResponse(msg)
+		handler.HandlePfcpPfdManagementResponse(msg, addr)
 	case "Association Setup Request":
-		return handler.HandlePfcpAssociationSetupRequest(msg)
+		handler.HandlePfcpAssociationSetupRequest(msg, addr)
 	case "Association Setup Response":
-		return handler.HandlePfcpAssociationSetupResponse(msg)
+		handler.HandlePfcpAssociationSetupResponse(msg, addr)
 	case "Association Update Request":
-		return handler.HandlePfcpAssociationUpdateRequest(msg)
+		handler.HandlePfcpAssociationUpdateRequest(msg, addr)
 	case "Association Update Response":
-		return handler.HandlePfcpAssociationUpdateResponse(msg)
+		handler.HandlePfcpAssociationUpdateResponse(msg, addr)
 	case "Association Release Request":
-		return handler.HandlePfcpAssociationReleaseRequest(msg)
+		handler.HandlePfcpAssociationReleaseRequest(msg, addr)
 	case "Association Release Response":
-		return handler.HandlePfcpAssociationReleaseResponse(msg)
+		handler.HandlePfcpAssociationReleaseResponse(msg, addr)
 	case "Version Not Supported Response":
-		return handler.HandlePfcpVersionNotSupportedResponse(msg)
+		handler.HandlePfcpVersionNotSupportedResponse(msg, addr)
 	case "Node Report Request":
-		return handler.HandlePfcpNodeReportRequest(msg)
+		handler.HandlePfcpNodeReportRequest(msg, addr)
 	case "Node Report Response":
-		return handler.HandlePfcpNodeReportResponse(msg)
+		handler.HandlePfcpNodeReportResponse(msg, addr)
 	case "Session Set Deletion Request":
-		return handler.HandlePfcpSessionSetDeletionRequest(msg)
+		handler.HandlePfcpSessionSetDeletionRequest(msg, addr)
 	case "Session Set Deletion Response":
-		return handler.HandlePfcpSessionSetDeletionResponse(msg)
+		handler.HandlePfcpSessionSetDeletionResponse(msg, addr)
 	case "Session Establishment Request":
-		return handler.HandlePfcpSessionEstablishmentRequest(msg)
+		handler.HandlePfcpSessionEstablishmentRequest(msg, addr)
 	case "Session Establishment Response":
-		return handler.HandlePfcpSessionEstablishmentResponse(msg)
+		handler.HandlePfcpSessionEstablishmentResponse(msg, addr)
 	case "Session Modification Request":
-		return handler.HandlePfcpSessionModificationRequest(msg)
+		handler.HandlePfcpSessionModificationRequest(msg, addr)
 	case "Session Modification Response":
-		return handler.HandlePfcpSessionModificationResponse(msg)
+		handler.HandlePfcpSessionModificationResponse(msg, addr)
 	case "Session Deletion Request":
-		return handler.HandlePfcpSessionDeletionResquest(msg)
+		handler.HandlePfcpSessionDeletionResquest(msg, addr)
 	case "Session Deletion Response":
-		return handler.HandlePfcpSessionDeletionResponse(msg)
+		handler.HandlePfcpSessionDeletionResponse(msg, addr)
 	case "Session Report Request":
-		return handler.HandlePfcpSessionReportRequest(msg)
+		handler.HandlePfcpSessionReportRequest(msg, addr)
 	case "Session Report Response":
-		return handler.HandlePfcpSessionReportResponse(msg)
+		handler.HandlePfcpSessionReportResponse(msg, addr)
 	default:
 		log.Printf("Unknown PFCP message type: %s", msg.MessageTypeName())
-		tmp := []byte{1}
-		return tmp
+		return
 	}
 }
