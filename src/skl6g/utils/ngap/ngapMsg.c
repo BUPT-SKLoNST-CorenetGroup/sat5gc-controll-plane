@@ -1304,7 +1304,7 @@ NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranU
         setSst(&item->s_NSSAI.sST, snssai[i].SST, snssai[i].SSTLen);
         item->s_NSSAI.sD = (SD_t*) calloc(1, sizeof(SD_t));
         setSd(item->s_NSSAI.sD, snssai[i].SD, snssai[i].SDLen);
-        setOctetString(&item->pDUSessionResourceSetupRequestTransfer, pduSessionResourceSetupRequestTransfer->buf, pduSessionResourceSetupRequestTransfer->size); //有问题，要重写
+        setOctetString(&item->pDUSessionResourceSetupRequestTransfer, pduSessionResourceSetupRequestTransfer[i].buf, pduSessionResourceSetupRequestTransfer[i].size); //有问题，要重写
         ASN_SEQUENCE_ADD(&iePDUSessionResourceSetupRequestListSUReq->value.choice.PDUSessionResourceSetupListSUReq.list, item);
     }
 
@@ -1314,4 +1314,15 @@ NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranU
     void *IEs[3] = {p1, p2, p3};
     NGAP_PDU_t *pdu = newNgapMsgPDU(0, ProcedureCode_id_PDUSessionResourceSetup, PDUSessionResourceSetupRequest, IEs, 3);
     return pdu;
+}
+
+OCTET_STRING_t *buildPDUSessionResourceSetupRequestTransfer(const uint8_t *transportLayerAddress, GTP_TEID_t gtpTEID,
+                                                           PDUSessionType_t pduSessionType,
+                                                           QosFlowIdentifier_t qosFlowIdentifier[],
+                                                           FiveQI_t fiveQI[],
+                                                           PriorityLevelARP_t priorityLevelArp[],
+                                                           Pre_emptionCapability_t preEmptionCapability[],
+                                                           Pre_emptionVulnerability_t preEmptionVulnerability[],
+                                                           int qosFlowLevelQosParametersLen) {
+    PDUSessionResourceSetupRequestTransfer_t * 
 }

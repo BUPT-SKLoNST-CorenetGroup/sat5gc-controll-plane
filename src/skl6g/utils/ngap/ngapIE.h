@@ -43,3 +43,5 @@ ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu);
 unsigned char *getNGSetupRequest_GlobalGNBID_gnbId(NGAP_PDU_t *pdu);
 
 PLMNIdentity_t *getNGSetupRequest_GlobalGNBID_gnbIdtest(NGAP_PDU_t *pdu);
+
+int getPduPresent(NGAP_PDU_t *pdu);

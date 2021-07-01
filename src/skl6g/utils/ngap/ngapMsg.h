@@ -21,6 +21,10 @@
 #include <PDUSessionResourceSetupRequestTransfer.h>
 #include <GTP-TEID.h>
 #include <QosFlowSetupRequestItem.h>
+#include <QosFlowLevelQosParameters.h>
+#include <QosCharacteristics.h>
+#include <NonDynamic5QIDescriptor.h>
+#include <FiveQI.h>
 #include "./utils/utils.h"
 
 
@@ -82,6 +86,9 @@ NGAP_PDU_t *newDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, c
 //参数:
 NGAP_PDU_t *go_buildDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu, int nasLen);
 
+//功能：生成对应的InitialContextSetupRequest
+//返回值：指向NGAP_PDU_t的指针
+//参数:
 NGAP_PDU_t *
 newInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PLMNIDENTITY guami_plmnidentity,
                               int guami_amfRegionID, int guami_amfSetID, int guami_amfPointer,
@@ -91,6 +98,9 @@ newInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PL
                               const char *nasPdu, int nasLen);
 
 
+//功能：go语言调用的函数，创建InitialContextSetupRequest的NGAP消息
+//返回值：指向NGAP_PDU_t的指针
+//参数:
 NGAP_PDU_t *
 go_buildInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PLMNIDENTITY guami_plmnidentity,
                                    int guami_amfRegionID, int guami_amfSetID, int guami_amfPointer,
@@ -105,13 +115,12 @@ NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranU
                                               OCTET_STRING_t *pduSessionResourceSetupRequestTransfer,
                                               int PDUSessionResourceSetupRequestListSUReqLen);
 
-//OCTET_STRING_t *buildPDUSessionResourceSetupRequestTransfer(const uint8_t *transportLayerAddress, GTP_TEID_t gtpTEID,
-//                                                            PDUSessionType_t pduSessionType,
-//                                                            QosFlowIdentifier_t qosFlowIdentifier[],
-//                                                            QosCharacteristics_t qosCharacteristics[],
-//                                                            PriorityLevelARP_t priorityLevelArp[],
-//                                                            Pre_emptionCapability_t preEmptionCapability[],
-//                                                            Pre_emptionVulnerability_t preEmptionVulnerability[]
-//                                                            int qosFlowLevelQosParametersLen) {
-//
-//}
+//暂时只支持qosCharacteristic中的Dynamic5QI参数
+OCTET_STRING_t *buildPDUSessionResourceSetupRequestTransfer(const uint8_t *transportLayerAddress, GTP_TEID_t gtpTEID,
+                                                           PDUSessionType_t pduSessionType,
+                                                           QosFlowIdentifier_t qosFlowIdentifier[],
+                                                           FiveQI_t fiveQI[],
+                                                           PriorityLevelARP_t priorityLevelArp[],
+                                                           Pre_emptionCapability_t preEmptionCapability[],
+                                                           Pre_emptionVulnerability_t preEmptionVulnerability[],
+                                                           int qosFlowLevelQosParametersLen);

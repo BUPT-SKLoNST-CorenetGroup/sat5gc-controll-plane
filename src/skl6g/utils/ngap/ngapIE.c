@@ -20,6 +20,11 @@ long getInitiatingMessageProcedureCode(NGAP_PDU_t *pdu) {
     return procedureCode;
 }
 
+//TO-DO
+long getSuccessfulOutcomeProcedureCode(NGAP_PDU_t *pdu) {
+    return 1;
+}
+
 ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu) {
     ngap_PLMNIDENTITY* result = (ngap_PLMNIDENTITY*)calloc(1, sizeof(ngap_PLMNIDENTITY));
 
@@ -78,4 +83,9 @@ PLMNIdentity_t *getNGSetupRequest_GlobalGNBID_gnbIdtest(NGAP_PDU_t *pdu) {
         return NULL;
     }
     return &globalRANNodeID->choice.globalGNB_ID->pLMNIdentity;
+}
+
+//TO-DO
+int getPduPresent(NGAP_PDU_t *pdu) {
+    return 0;
 }
