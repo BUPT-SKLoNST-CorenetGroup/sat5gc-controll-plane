@@ -26,6 +26,8 @@
 #include <NonDynamic5QIDescriptor.h>
 #include <FiveQI.h>
 #include "./utils/utils.h"
+#include <GTPTunnel.h>
+#include "encode.h"
 
 
 //功能：根据messageType获取procedurePresent的值
@@ -112,15 +114,27 @@ go_buildInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ng
 //参数可以再斟酌一下,特别是pduSessionResourceSetupRequestTransfer ：未完成
 NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, long *pduSessionId,
                                               const char **pDUSessionNAS_PDU, int *nasLen, ngap_NSSAI *snssai,
-                                              OCTET_STRING_t *pduSessionResourceSetupRequestTransfer,
+                                              OCTET_STRING_t **pduSessionResourceSetupRequestTransfer,
                                               int PDUSessionResourceSetupRequestListSUReqLen);
 
-//暂时只支持qosCharacteristic中的Dynamic5QI参数
-OCTET_STRING_t *buildPDUSessionResourceSetupRequestTransfer(const uint8_t *transportLayerAddress, GTP_TEID_t gtpTEID,
-                                                           PDUSessionType_t pduSessionType,
-                                                           QosFlowIdentifier_t qosFlowIdentifier[],
-                                                           FiveQI_t fiveQI[],
-                                                           PriorityLevelARP_t priorityLevelArp[],
-                                                           Pre_emptionCapability_t preEmptionCapability[],
-                                                           Pre_emptionVulnerability_t preEmptionVulnerability[],
-                                                           int qosFlowLevelQosParametersLen);
+//暂时只支持qosCharacteristic中的Dynamic5QI参数,
+int
+buildPDUSessionResourceSetupRequestTransfer(OCTET_STRING_t *result, const uint8_t *transportLayerAddress,
+                                            const char *gtpTEID, PDUSessionType_t pduSessionType,
+                                            QosFlowIdentifier_t *qosFlowIdentifier, FiveQI_t *fiveQI,
+                                            PriorityLevelARP_t *priorityLevelArp,
+                                            Pre_emptionCapability_t *preEmptionCapability,
+                                            Pre_emptionVulnerability_t *preEmptionVulnerability,
+                                            int qosFlowSetupRequestLen);
+
+NGAP_PDU_t *go_buildPDUSessionResourceSetupRequest(long amfUeNgapId, unsigned long ranUeNgapId, long *pduSessionId,
+                                                   const char **pDUSessionNAS_PDU, int *nasLen, ngap_NSSAI *snssai,
+                                                   const uint8_t *transportLayerAddress[], const char *gtpTEID[],
+                                                   long pduSessionType[],
+                                                   long *qosFlowIdentifier[],
+                                                   long *fiveQI[],
+                                                   long *priorityLevelArp[],
+                                                   long *preEmptionCapability[],
+                                                   long *preEmptionVulnerability[],
+                                                   int qosFlowSetupRequestLen[],
+                                                   int PDUSessionResourceSetupRequestListSUReqLen);
