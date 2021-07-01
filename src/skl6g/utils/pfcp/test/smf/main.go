@@ -21,39 +21,34 @@ func main() {
 	upf := context.NewUPF(nodeId)
 	transport.SendPfcpAssociationSetupRequest(nodeId)
 	time.Sleep(time.Second * 5)
-	for i := 0; i <= 2; i++ {
-		if upf.UPFStatus == context.AssociatedSetUpSuccess {
-			transport.SendPfcpHeartbeatRequest(nodeId)
-			time.Sleep(time.Second * 5)
-			if upf.UPFStatus == context.HeartbeatSettingUp {
-				log.Printf("heartbeat successful!" )
-				upf.UPFStatus = context.AssociatedSetUpSuccess
-			}
-		}
-		time.Sleep(time.Second * 5)
-	}
-	go func() {
-		ticker := time.NewTicker(time.Second * 5)
-
-		for {
-			<-ticker.C
-			transport.SendPfcpHeartbeatRequest(nodeId)
-		}
-	}()
 	if upf.UPFStatus == context.AssociatedSetUpSuccess {
+		go func() {
+			ticker := time.NewTicker(time.Second * 5)
+
+			for {
+				<-ticker.C
+				transport.SendPfcpHeartbeatRequest(nodeId)
+				time.Sleep(time.Second * 1)
+				if upf.UPFStatus == context.HeartbeatSettingUp {
+					log.Printf("heartbeat successful!" )
+				}
+			}
+		}()
+	}
+	time.Sleep(time.Second * 10)
+	if upf.UPFStatus == context.HeartbeatSettingUp {
 		transport.SendPfcpSessionEstablishmentRequest(nodeId)
-		time.Sleep(time.Second * 5)
+		time.Sleep(time.Second * 3)
 		if upf.UPFStatus == context.SessionEstablishSuccess {
 			transport.SendPfcpSessionModificationRequest(nodeId)
-			time.Sleep(time.Second * 5)
-			if upf.UPFStatus == context.SessionModifiedSuccess {
-				log.Printf("SessionModified successful!" )
-			}
+			//time.Sleep(time.Second * 3)
+			//if upf.UPFStatus == context.SessionModifiedSuccess {
+			//	log.Printf("SessionModified successful!" )
+			//}
 		}
 	}
 
-	time.Sleep(time.Second * 10)
-	for {
+	for{
+		time.Sleep(time.Second * 1)
 	}
-	//log.Printf("Another thread end")
 }
