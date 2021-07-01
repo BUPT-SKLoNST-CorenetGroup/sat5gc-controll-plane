@@ -10,17 +10,17 @@ void * getNGSetupRequestProtocolIE(InitiatingMessage_t *msg, ProtocolIE_ID_t id)
     return NULL;
 }
 
-long getInitiatingMessageProcedureCode(const uint8_t *buffer, size_t len, NGAP_PDU_t *pdu) {
+long getInitiatingMessageProcedureCode(NGAP_PDU_t *pdu) {
     if(pdu == NULL) {
         printf("ERROR: getInitiatingMessageProcedureCode, pdu decode error");
         return -1;
     }
     long procedureCode = (long)pdu->choice.initiatingMessage->procedureCode;
-    
+
     return procedureCode;
 }
 
-ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(const uint8_t *buffer, size_t len, NGAP_PDU_t *pdu) {
+ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu) {
     ngap_PLMNIDENTITY* result = (ngap_PLMNIDENTITY*)calloc(1, sizeof(ngap_PLMNIDENTITY));
 
     if(pdu == NULL) {
@@ -37,11 +37,10 @@ ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(const uint8_t *buf
     
     //这里写个函数将globalGNB_ID->pLMNIdentity的值转换在ngap_PLMNIDENTITY result中，参考utils.c中的setPLMNIdentity;
     //这个函数定义在utils里面，还没实现，需要自己实现
-    
     return result;
 }
 
-unsigned char *getNGSetupRequest_GlobalGNBID_gnbId(const uint8_t *buffer, size_t len, NGAP_PDU_t *pdu) {
+unsigned char *getNGSetupRequest_GlobalGNBID_gnbId(NGAP_PDU_t *pdu) {
     unsigned char * result;  //gnb id 应该是22-32个bit，咱们就暂时定为32吧
     if(pdu == NULL) {
         printf("ERROR: getGlobalGNBID_gnbId, pdu decode error");
@@ -68,7 +67,7 @@ unsigned char *getNGSetupRequest_GlobalGNBID_gnbId(const uint8_t *buffer, size_t
     return result;
 }
 
-PLMNIdentity_t * getNGSetupRequest_GlobalGNBID_gnbIdtest(const uint8_t* buffer, size_t len, NGAP_PDU_t * pdu) {
+PLMNIdentity_t *getNGSetupRequest_GlobalGNBID_gnbIdtest(NGAP_PDU_t *pdu) {
     if(pdu == NULL) {
         printf("ERROR: getGlobalGNBID_gnbId, pdu decode error");
         return NULL;
