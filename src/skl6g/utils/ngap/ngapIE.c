@@ -22,8 +22,11 @@ long getInitiatingMessageProcedureCode(const uint8_t* buffer, size_t len) {
     return procedureCode;
 }
 
-ngap_PLMNIDENTITY getGlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len) {
-    ngap_PLMNIDENTITY result;
+ngap_PLMNIDENTITY* getGlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len) {
+    ngap_PLMNIDENTITY* result = (ngap_PLMNIDENTITY*)calloc(1,sizeof(ngap_PLMNIDENTITY));
+    result->MCC = 0;
+    result->MNC = 0;
+    //return result;
     NGAP_PDU_t *pdu = decode(&asn_DEF_NGAP_PDU, buffer, len);
     if(pdu == NULL) {
         printf("ERROR: getGlobalGNBID_PLMNIdentity, pdu decode error");
@@ -37,10 +40,8 @@ ngap_PLMNIDENTITY getGlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len)
         return result;
     }
     GlobalGNB_ID_t* globalGNB_ID =  globalRANNodeID->choice.globalGNB_ID;
-    
-    //这里写个函数将globalGNB_ID->pLMNIdentity的值转换在ngap_PLMNIDENTITY result中，参考utils.c中的setPLMNIdentity;
-    //这个函数定义在utils里面，还没实现，需要自己实现
-    
+    result = (unsigned char *)calloc(globalGNB_ID->gNB_ID.choice.gNB_ID.size, sizeof(unsigned char));
+    result = getPlmnIdentity(&globalGNB_ID->pLMNIdentity);
     ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
     return result;
 }
@@ -66,7 +67,6 @@ unsigned char* getGlobalGNBID_gnbId(const uint8_t* buffer, size_t len) {
         return result;
     }
 
-    result = (unsigned char *)calloc(globalGNB_ID->gNB_ID.choice.gNB_ID.size, sizeof(unsigned char));
 
     //有一个bit unused就暂时不处理吧。
     for(int i = 0; i < globalGNB_ID->gNB_ID.choice.gNB_ID.size; i++) {
@@ -74,4 +74,8 @@ unsigned char* getGlobalGNBID_gnbId(const uint8_t* buffer, size_t len) {
     }
     ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
     return result;
+}
+
+SupportedTAList *getSupportedTAList(){
+    
 }

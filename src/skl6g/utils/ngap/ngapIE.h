@@ -39,6 +39,7 @@ long getInitiatingMessageProcedureCode(const uint8_t* buffer, size_t len);
 
 long getSuccessfulOutcomeProcedureCode(const uint8_t* buffer, size_t len);
 
-ngap_PLMNIDENTITY getGlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len);
+ngap_PLMNIDENTITY* getGlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len);
 
 unsigned char* getGlobalGNBID_gnbId(const uint8_t* buffer, size_t len);
+

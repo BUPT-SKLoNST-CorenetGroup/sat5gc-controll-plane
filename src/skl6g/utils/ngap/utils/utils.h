@@ -121,6 +121,7 @@ typedef struct ngap_NSSAI {
     int SDLen;
 } ngap_NSSAI;
 
+
 void setOctetString(OCTET_STRING_t *result, const char *buf, int len);
 
 void setBitString(BIT_STRING_t *result, const char *buf);
@@ -157,7 +158,7 @@ int setSecurityKey(BIT_STRING_t *result, uint8_t securitykey[]);
 //ipv4的数组一定是长度为4的
 int ipv42BIT_STRING_t(BIT_STRING_t* result, const uint8_t * ipv4);
 
+//从OCTET_STRING中提取plmnidentity
+ngap_PLMNIDENTITY* getPlmnIdentity(OCTET_STRING_t *result);
 
-//从OCTET_STRING中提取plmnidentity，未实现
-ngap_PLMNIDENTITY getPlmnIdentity(OCTET_STRING_t *result);
 

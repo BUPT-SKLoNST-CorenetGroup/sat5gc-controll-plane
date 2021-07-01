@@ -45,10 +45,16 @@ int main() {
                           0x66, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x02, 0xf8, 0x39, 0x00, 0x00, 0x10, 0x08,
                           0x01, 0x02, 0x03, 0x00, 0x15, 0x40, 0x01, 0x40};
 
-    unsigned char * res = getGlobalGNBID_gnbId(buffer, 72);
-    for(int i = 0; i < 4; i++) {
-        printf("%hhu ", res[i]);
-        fflush(stdout);
-    }
+    // unsigned char * res = getGlobalGNBID_gnbId(buffer, 72);
+    // for(int i = 0; i < 4; i++) {
+    //     printf("%hhu ", res[i]);
+    //     fflush(stdout);
+    // }
+    //测试 getGlobalGNBID_PLMNIdentity
+    // ngap_PLMNIDENTITY* x = getGlobalGNBID_PLMNIdentity(buffer,72);
+    // printf("MCC is %s\n",x->MCC);
+    // printf("MNC is %s\n",x->MNC);
+    // printf("MCCLEN is %d\n",x->MCCLen);
+    // printf("MNCLEN is %d\n",x->MNCLen);
     return 0;
 }
