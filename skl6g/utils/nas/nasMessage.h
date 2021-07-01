@@ -107,7 +107,7 @@ enum NasInformationElementId{
     IMEISV_REQUEST = 0xE0,
     EPS_NAS_SECURITY_ALGORITHMS = 0x57,
     ADDITIONAL_5G_SECURITY_INFORMATION = 0x36,
-    ABBA = 0x38,
+    MT_ABBA = 0x38,
 
     // Security Mode Complete
     FIVEGS_MOBILE_IDENTITY = 0x77,
@@ -377,6 +377,33 @@ struct FiveGSUpdateType{
     uint8_t typeSet;
 };
 
+struct ABBA{
+    uint8_t ieId;
+    uint8_t *length;
+
+    uint16_t abba;
+};
+
+struct AuthenticationParameterRAND{
+    uint8_t ieId;
+
+    uint64_t rand1;
+    uint64_t rand2;
+};
+
+struct AuthenticationParameterAUTN{
+    uint8_t ieId;
+    uint8_t *length;
+
+    uint64_t sqnXorAk;
+    uint16_t amf;
+    uint64_t mac;
+};
+
+struct EAPMessage{
+
+};
+
 
 struct MessageRegistrationRequest{
     enum ExtendedProtocolDiscriminator extendedProtocolDiscriminator;
@@ -398,6 +425,19 @@ struct MessageRegistrationRequest{
     // REQUESTED_NSSAI = 0x2F,
     // FIVEGS_UPDATE_TYPE = 0x53,
 
+struct MessageAuthenticationRequest{
+    enum ExtendedProtocolDiscriminator extendedProtocolDiscriminator;
+    enum SecurityHeaderType securityHeaderType;
+    enum MessageType messageType;
+
+    uint8_t ngKSI;
+    struct ABBA *abba;
+
+    struct AuthenticationParameterRAND *authenticationParameterRAND;
+    struct AuthenticationParameterAUTN *authenticationParameterAUTN;
+    struct EAPMessage *eapMessage;
+};
+
 
 struct EncodeBuffer
 {
@@ -405,18 +445,5 @@ struct EncodeBuffer
     char* loc;
     uint32_t len;
 };
-
-
-// MessageEncode
-void messageRegistrationRequesetEncode(struct EncodeBuffer *encodeBuffer, struct MessageRegistrationRequest *messageRegistrationRequeset);
-
-
-
-// IE Encode
-void ieFiveGSMobileIdentityEncode(char** stream, struct FiveGSMobileIdentity *fivegsMobileId);
-void ieFiveGMMCapabilityEncode(char** stream, struct FiveGMMCapability *fiveGMMCapability);
-void ieUESecurityCapabilityEncode(char** stream, struct UESecurityCapability *ueSecurityCapability);
-void ieNSSAIEncode(char** stream, struct NSSAI *requestedNSSAI);
-void ieFiveGSUpdateType(char** stream, struct FiveGSUpdateType *fiveGSUpdateType);
 
 #endif
