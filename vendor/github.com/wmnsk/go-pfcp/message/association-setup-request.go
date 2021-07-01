@@ -5,7 +5,7 @@
 package message
 
 import (
-	"../../../../github.com/wmnsk/go-pfcp/ie"
+	"github.com/wmnsk/go-pfcp/ie"
 )
 
 // AssociationSetupRequest is a AssociationSetupRequest formed PFCP Header and its IEs above.

@@ -4,16 +4,17 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"source/src/skl6g/utils/pfcp/N4/udp"
 	"strconv"
 	"time"
 	"unsafe"
 
-	"../../../../../../vendor/github.com/wmnsk/go-pfcp/ie"
-	"../../../../../../vendor/github.com/wmnsk/go-pfcp/message"
+	"github.com/wmnsk/go-pfcp/ie"
+	"github.com/wmnsk/go-pfcp/message"
 )
-type Callback func(hbreq []byte)
+type Callback func(hbreq []byte, addr net.Addr)
 
-func SendPfcpHeartbeatRequest(callback Callback) {
+func SendPfcpHeartbeatRequest(ipaddr string) {
 	//var seq uint32 = 1
 	hbreq, err := message.NewHeartbeatRequest(   // get heartbeat packet
 		seq,
@@ -24,30 +25,33 @@ func SendPfcpHeartbeatRequest(callback Callback) {
 		log.Fatal(err)
 	}
 
-	straddress := &callback
-	strPiniter := fmt.Sprintf("%d", unsafe.Pointer(straddress))
-	fmt.Println("connection is", strPiniter)
-	intPointer, _ := strconv.ParseInt(strPiniter, 10, 0)
-	var pointer *Callback
-	pointer = *(**Callback)(unsafe.Pointer(&intPointer))
-	(Callback)(*pointer)(hbreq)
+	addr := &net.UDPAddr{
+		IP: net.ParseIP(ipaddr),
+		Port: PFCP_PORT,
+	}
+
+	udp.SendPfcp(hbreq, addr)
 }
 
-func SendPfcpHeartbeatResponse() []byte{
+func SendPfcpHeartbeatResponse(ipaddr string){
 	//var seq uint32 = 1
 	hbres, err := message.NewHeartbeatResponse(seq, ie.NewRecoveryTimeStamp(time.Now())).Marshal()
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	fmt.Printf("send the response messages to the client\n")
-	return hbres
+	addr := &net.UDPAddr{
+		IP: net.ParseIP(ipaddr),
+		Port: PFCP_PORT,
+	}
+
+	udp.SendPfcp(hbres, addr)
 }
 
-func SendPfcpAssociationSetupRequest(callback Callback) {
-	//var seq uint32 = 1
+func SendPfcpAssociationSetupRequest(ipaddr string) {
+	//var seq uint32 = 1 172.0.0.2:8805 go-pfcp.epc.3gppnetwork.org
 	hbreq, err := message.NewAssociationSetupRequest(seq,
-		ie.NewNodeID("", "", "go-pfcp.epc.3gppnetwork.org"),
+		ie.NewNodeID(cpaddr, "", ""),
 		ie.NewRecoveryTimeStamp(time.Now()),
 		ie.NewUPFunctionFeatures(0x01, 0x02),
 		ie.NewCPFunctionFeatures(0x3f),
@@ -83,20 +87,25 @@ func SendPfcpAssociationSetupRequest(callback Callback) {
 		log.Fatal(err)
 	}
 
-	straddress := &callback
-	strPiniter := fmt.Sprintf("%d", unsafe.Pointer(straddress))
-	fmt.Println("connection is", strPiniter)
-	intPointer, _ := strconv.ParseInt(strPiniter, 10, 0)
-	var pointer *Callback
-	pointer = *(**Callback)(unsafe.Pointer(&intPointer))
-	(Callback)(*pointer)(hbreq)
+	addr := &net.UDPAddr{
+		IP: net.ParseIP(ipaddr),
+		Port: PFCP_PORT,
+	}
+
+	udp.SendPfcp(hbreq, addr)
+	//straddress := &callback
+	//strPiniter := fmt.Sprintf("%d", unsafe.Pointer(straddress))
+	//fmt.Println("connection is", strPiniter)
+	//intPointer, _ := strconv.ParseInt(strPiniter, 10, 0)
+	//var pointer *Callback
+	//pointer = *(**Callback)(unsafe.Pointer(&intPointer))
+	//(Callback)(*pointer)(hbreq, addr)
 }
 
-func SendPfcpAssociationSetupResponse() []byte{
-	//var seq uint32 = 1
+func SendPfcpAssociationSetupResponse(ipaddr string){
 	hbres, err := message.NewAssociationSetupResponse(
 		seq,
-		ie.NewNodeID("", "", "go-pfcp.epc.3gppnetwork.org"),
+		ie.NewNodeID(upaddr, "", "go-pfcp.epc.3gppnetwork.org"),
 		ie.NewCause(ie.CauseRequestAccepted),
 		ie.NewRecoveryTimeStamp(time.Now()),
 		ie.NewUPFunctionFeatures(0x01, 0x02),
@@ -129,11 +138,15 @@ func SendPfcpAssociationSetupResponse() []byte{
 		log.Fatal(err)
 	}
 
-	fmt.Printf("send the response messages to the client\n")
-	return hbres
+	addr := &net.UDPAddr{
+		IP: net.ParseIP(ipaddr),
+		Port: PFCP_PORT,
+	}
+
+	udp.SendPfcp(hbres, addr)
 }
 
-func SendPfcpAssociationUpdateRequest(callback Callback) {
+func SendPfcpAssociationUpdateRequest(callback Callback, addr net.Addr) {
 	//var seq uint32 = 1
 	hbreq, err := message.NewAssociationUpdateRequest(seq,
 		ie.NewNodeID("", "", "go-pfcp.epc.3gppnetwork.org"),
@@ -182,7 +195,7 @@ func SendPfcpAssociationUpdateRequest(callback Callback) {
 	intPointer, _ := strconv.ParseInt(strPiniter, 10, 0)
 	var pointer *Callback
 	pointer = *(**Callback)(unsafe.Pointer(&intPointer))
-	(Callback)(*pointer)(hbreq)
+	(Callback)(*pointer)(hbreq, addr)
 }
 
 func SendPfcpAssociationUpdateResponse() []byte{
@@ -196,11 +209,11 @@ func SendPfcpAssociationUpdateResponse() []byte{
 		log.Fatal(err)
 	}
 
-	fmt.Printf("send the response messages to the client\n")
+	
 	return hbres
 }
 
-func SendPfcpAssociationReleaseRequest(callback Callback) {
+func SendPfcpAssociationReleaseRequest(callback Callback, addr net.Addr) {
 	//var seq uint32 = 1
 	hbreq, err := message.NewAssociationReleaseRequest(
 		seq, ie.NewNodeID("", "", "go-pfcp.epc.3gppnetwork.org")).Marshal()
@@ -214,7 +227,7 @@ func SendPfcpAssociationReleaseRequest(callback Callback) {
 	intPointer, _ := strconv.ParseInt(strPiniter, 10, 0)
 	var pointer *Callback
 	pointer = *(**Callback)(unsafe.Pointer(&intPointer))
-	(Callback)(*pointer)(hbreq)
+	(Callback)(*pointer)(hbreq, addr)
 }
 
 func SendPfcpAssociationReleaseResponse() []byte{
@@ -225,16 +238,25 @@ func SendPfcpAssociationReleaseResponse() []byte{
 	if err != nil {
 		log.Fatal(err)
 	}
-
-	fmt.Printf("send the response messages to the client\n")
+	
 	return hbres
 }
 
-func SendPfcpSessionEstablishmentRequest(callback Callback) {
+//type pdr struct {
+//	pdrID uint16,
+//	precedence uint32
+//}
+//
+//func pdr_IE_construct(pdrUnit pdr){
+//
+//	return ie.NewCreatedPDR(ie.NewPDRID(pdrUnit.pdrID), )
+//}
+
+func SendPfcpSessionEstablishmentRequest(ipaddr string) {
 	//var seq uint32 = 1
 	hbreq, err := message.NewSessionEstablishmentRequest(
 		mp, fo, seid, seq, pri,
-		ie.NewNodeID("", "", "go-pfcp.epc.3gppnetwork.org"),
+		ie.NewNodeID(cpaddr, "", "go-pfcp.epc.3gppnetwork.org"),
 		ie.NewFSEID(0x1111111122222222, net.ParseIP("127.0.0.1"), nil),
 		ie.NewCreatePDR(
 			ie.NewPDRID(0xffff),
@@ -436,20 +458,19 @@ func SendPfcpSessionEstablishmentRequest(callback Callback) {
 		log.Fatal(err)
 	}
 
-	straddress := &callback
-	strPiniter := fmt.Sprintf("%d", unsafe.Pointer(straddress))
-	fmt.Println("connection is", strPiniter)
-	intPointer, _ := strconv.ParseInt(strPiniter, 10, 0)
-	var pointer *Callback
-	pointer = *(**Callback)(unsafe.Pointer(&intPointer))
-	(Callback)(*pointer)(hbreq)
+	addr := &net.UDPAddr{
+		IP: net.ParseIP(ipaddr),
+		Port: PFCP_PORT,
+	}
+
+	udp.SendPfcp(hbreq, addr)
 }
 
-func SendPfcpSessionEstablishmentResponse()[]byte{
+func SendPfcpSessionEstablishmentResponse(ipaddr string){
 	//var seq uint32 = 1
 	hbres, err := message.NewSessionEstablishmentResponse(
 		mp, fo, seid, seq, pri,
-		ie.NewNodeID("", "", "go-pfcp.epc.3gppnetwork.org"),
+		ie.NewNodeID(upaddr, "", "go-pfcp.epc.3gppnetwork.org"),
 		ie.NewCause(ie.CauseRequestAccepted),
 		ie.NewOffendingIE(ie.Cause),
 		ie.NewFSEID(0x1111111122222222, net.ParseIP("127.0.0.1"), nil),
@@ -488,11 +509,15 @@ func SendPfcpSessionEstablishmentResponse()[]byte{
 		log.Fatal(err)
 	}
 
-	fmt.Printf("send the response messages to the client\n")
-	return hbres
+	addr := &net.UDPAddr{
+		IP: net.ParseIP(ipaddr),
+		Port: PFCP_PORT,
+	}
+
+	udp.SendPfcp(hbres, addr)
 }
 
-func SendPfcpSessionModificationRequest(callback Callback) {
+func SendPfcpSessionModificationRequest(ipaddr string) {
 	//var seq uint32 = 1
 	hbreq, err := message.NewSessionModificationRequest(
 		mp, fo, seid, seq, pri,
@@ -863,7 +888,7 @@ func SendPfcpSessionModificationRequest(callback Callback) {
 				ie.NewURRID(0xffffffff),
 			),
 		),
-		ie.NewNodeID("", "", "go-pfcp.epc.3gppnetwork.org"),
+		ie.NewNodeID(cpaddr, "", "go-pfcp.epc.3gppnetwork.org"),
 		ie.NewPortManagementInformationForTSCWithinSessionModificationRequest(
 			ie.NewPortManagementInformationContainer("go-pfcp"),
 		),
@@ -919,16 +944,15 @@ func SendPfcpSessionModificationRequest(callback Callback) {
 		log.Fatal(err)
 	}
 
-	straddress := &callback
-	strPiniter := fmt.Sprintf("%d", unsafe.Pointer(straddress))
-	fmt.Println("connection is", strPiniter)
-	intPointer, _ := strconv.ParseInt(strPiniter, 10, 0)
-	var pointer *Callback
-	pointer = *(**Callback)(unsafe.Pointer(&intPointer))
-	(Callback)(*pointer)(hbreq)
+	addr := &net.UDPAddr{
+		IP: net.ParseIP(ipaddr),
+		Port: PFCP_PORT,
+	}
+
+	udp.SendPfcp(hbreq, addr)
 }
 
-func SendPfcpSessionModificationResponse()[]byte{
+func SendPfcpSessionModificationResponse(ipaddr string) {
 	//var seq uint32 = 1
 	hbres, err := message.NewSessionModificationResponse(
 		mp, fo, seid, seq, pri,
@@ -1015,11 +1039,15 @@ func SendPfcpSessionModificationResponse()[]byte{
 		log.Fatal(err)
 	}
 
-	fmt.Printf("send the response messages to the client\n")
-	return hbres
+	addr := &net.UDPAddr{
+		IP: net.ParseIP(ipaddr),
+		Port: PFCP_PORT,
+	}
+
+	udp.SendPfcp(hbres, addr)
 }
 
-func SendPfcpSessionDeletionRequest(callback Callback) {
+func SendPfcpSessionDeletionRequest(callback Callback, addr net.Addr) {
 	//var seq uint32 = 1
 	hbreq, err := message.NewSessionDeletionRequest(mp, fo, seid, seq, pri).Marshal()
 	if err != nil {
@@ -1032,7 +1060,7 @@ func SendPfcpSessionDeletionRequest(callback Callback) {
 	intPointer, _ := strconv.ParseInt(strPiniter, 10, 0)
 	var pointer *Callback
 	pointer = *(**Callback)(unsafe.Pointer(&intPointer))
-	(Callback)(*pointer)(hbreq)
+	(Callback)(*pointer)(hbreq, addr)
 }
 
 func SendPfcpSessionDeletionResponse() []byte{
@@ -1077,11 +1105,10 @@ func SendPfcpSessionDeletionResponse() []byte{
 		log.Fatal(err)
 	}
 
-	fmt.Printf("send the response messages to the client\n")
 	return hbres
 }
 
-func SendPfcpSessionSetDeletionRequest(callback Callback) {
+func SendPfcpSessionSetDeletionRequest(callback Callback, addr net.Addr) {
 	//var seq uint32 = 1
 	hbreq, err := message.NewSessionSetDeletionRequest(
 		seq,
@@ -1097,7 +1124,7 @@ func SendPfcpSessionSetDeletionRequest(callback Callback) {
 	intPointer, _ := strconv.ParseInt(strPiniter, 10, 0)
 	var pointer *Callback
 	pointer = *(**Callback)(unsafe.Pointer(&intPointer))
-	(Callback)(*pointer)(hbreq)
+	(Callback)(*pointer)(hbreq, addr)
 }
 
 func SendPfcpSessionSetDeletionResponse() []byte{
@@ -1111,11 +1138,10 @@ func SendPfcpSessionSetDeletionResponse() []byte{
 		log.Fatal(err)
 	}
 
-	fmt.Printf("send the response messages to the client\n")
 	return hbres
 }
 
-func SendPfcpSessionReportRequest(callback Callback) {
+func SendPfcpSessionReportRequest(callback Callback, addr net.Addr) {
 	//var seq uint32 = 1
 	hbreq, err := message.NewSessionReportRequest(
 		mp, fo, seid, seq, pri,
@@ -1208,7 +1234,7 @@ func SendPfcpSessionReportRequest(callback Callback) {
 	intPointer, _ := strconv.ParseInt(strPiniter, 10, 0)
 	var pointer *Callback
 	pointer = *(**Callback)(unsafe.Pointer(&intPointer))
-	(Callback)(*pointer)(hbreq)
+	(Callback)(*pointer)(hbreq, addr)
 }
 
 func SendPfcpSessionReportResponse() []byte{
@@ -1232,11 +1258,10 @@ func SendPfcpSessionReportResponse() []byte{
 		log.Fatal(err)
 	}
 
-	fmt.Printf("send the response messages to the client\n")
 	return hbres
 }
 
-func SendPfcpPfdManagementRequest(callback Callback) {
+func SendPfcpPfdManagementRequest(callback Callback, addr net.Addr) {
 	//var seq uint32 = 1
 	hbreq, err := message.NewPFDManagementRequest(seq,
 		ie.NewApplicationIDsPFDs(
@@ -1255,7 +1280,7 @@ func SendPfcpPfdManagementRequest(callback Callback) {
 	intPointer, _ := strconv.ParseInt(strPiniter, 10, 0)
 	var pointer *Callback
 	pointer = *(**Callback)(unsafe.Pointer(&intPointer))
-	(Callback)(*pointer)(hbreq)
+	(Callback)(*pointer)(hbreq, addr)
 }
 
 func SendPfcpPfdManagementResponse() []byte{
@@ -1268,6 +1293,5 @@ func SendPfcpPfdManagementResponse() []byte{
 		log.Fatal(err)
 	}
 
-	fmt.Printf("send the response messages to the client\n")
 	return hbres
 }

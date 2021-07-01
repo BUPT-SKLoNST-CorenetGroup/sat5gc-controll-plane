@@ -1,8 +1,12 @@
 package main
 
 import (
-	"../../N4/transport"
-	"../../N4/udp"
+	"log"
+	"source/src/skl6g/utils/pfcp/N4/dispatcher"
+	"source/src/skl6g/utils/pfcp/N4/transport"
+	"source/src/skl6g/utils/pfcp/N4/udp"
+	"source/src/skl6g/utils/pfcp/context"
+	"time"
 )
 
 func main() {
@@ -10,17 +14,41 @@ func main() {
 	//if err != nil {
 	//	log.Printf("Wrong Ipaddress")
 	//}
-	//log.Printf("test for the waiting")
-	transport.SendPfcpAssociationSetupRequest(udp.SendPFCP)
-	transport.SendPfcpAssociationReleaseRequest(udp.SendPFCP)
-	transport.SendPfcpAssociationUpdateRequest(udp.SendPFCP)
 
-	transport.SendPfcpSessionDeletionRequest(udp.SendPFCP)
-	transport.SendPfcpSessionEstablishmentRequest(udp.SendPFCP)
-	transport.SendPfcpSessionSetDeletionRequest(udp.SendPFCP)
-	transport.SendPfcpSessionModificationRequest(udp.SendPFCP)
-	transport.SendPfcpSessionReportRequest(udp.SendPFCP)
+	log.Printf("Another thread beginning")
+	udp.Run(dispatcher.Dispatch, "127.0.0.1:8805")
+	nodeId := "127.0.0.2"
+	upf := context.NewUPF(nodeId)
+	transport.SendPfcpAssociationSetupRequest(nodeId)
+	time.Sleep(time.Second * 5)
+	if upf.UPFStatus == context.AssociatedSetUpSuccess {
+		go func() {
+			ticker := time.NewTicker(time.Second * 5)
 
-	transport.SendPfcpHeartbeatRequest(udp.SendPFCP)
-	transport.SendPfcpPfdManagementRequest(udp.SendPFCP)
+			for {
+				<-ticker.C
+				transport.SendPfcpHeartbeatRequest(nodeId)
+				time.Sleep(time.Second * 1)
+				if upf.UPFStatus == context.HeartbeatSettingUp {
+					log.Printf("heartbeat successful!" )
+				}
+			}
+		}()
+	}
+	time.Sleep(time.Second * 10)
+	if upf.UPFStatus == context.HeartbeatSettingUp {
+		transport.SendPfcpSessionEstablishmentRequest(nodeId)
+		time.Sleep(time.Second * 3)
+		if upf.UPFStatus == context.SessionEstablishSuccess {
+			transport.SendPfcpSessionModificationRequest(nodeId)
+			//time.Sleep(time.Second * 3)
+			//if upf.UPFStatus == context.SessionModifiedSuccess {
+			//	log.Printf("SessionModified successful!" )
+			//}
+		}
+	}
+
+	for{
+		time.Sleep(time.Second * 1)
+	}
 }
