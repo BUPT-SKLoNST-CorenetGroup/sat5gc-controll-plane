@@ -323,9 +323,12 @@ void addProtocolIE(void *pduValue, void *IE, enum NGAPMessageType msgType) {
         case PDUSessionResourceReleaseCommand:
             //TO-DO
             break;
-        case PDUSessionResourceSetupRequest:
-            //TO-DO
+        case PDUSessionResourceSetupRequest: {
+            PDUSessionResourceSetupRequest_t *pduValue11 = (PDUSessionResourceSetupRequest_t*)pduValue;
+            PDUSessionResourceSetupRequestIEs_t * ie11 = (PDUSessionResourceSetupRequestIEs_t*) IE;
+            ASN_SEQUENCE_ADD(&pduValue11->protocolIEs.list, ie11);
             break;
+        }
         case PWSCancelRequest:
             //TO-DO
             break;
@@ -1318,7 +1321,7 @@ NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranU
 
 int
 buildPDUSessionResourceSetupRequestTransfer(OCTET_STRING_t *result, const uint8_t *transportLayerAddress,
-                                            const char *gtpTEID, PDUSessionType_t pduSessionType,
+                                            const uint8_t *gtpTEID, PDUSessionType_t pduSessionType,
                                             QosFlowIdentifier_t *qosFlowIdentifier, FiveQI_t *fiveQI,
                                             PriorityLevelARP_t *priorityLevelArp,
                                             Pre_emptionCapability_t *preEmptionCapability,
@@ -1334,7 +1337,7 @@ buildPDUSessionResourceSetupRequestTransfer(OCTET_STRING_t *result, const uint8_
 
     GTPTunnel_t * gtpTunnel = (GTPTunnel_t *)calloc(1, sizeof(GTPTunnel_t));
     setTransportLayerAddress(&gtpTunnel->transportLayerAddress, transportLayerAddress);
-    setGTPTEID(&gtpTunnel->gTP_TEID, gtpTEID);
+    setGTPTEID(&gtpTunnel->gTP_TEID, gtpTEID, 4);
     ieULNGUUPTNLInformation->value.choice.UPTransportLayerInformation.choice.gTPTunnel = gtpTunnel;
 
     //构建id-PDUSessionType
@@ -1355,6 +1358,8 @@ buildPDUSessionResourceSetupRequestTransfer(OCTET_STRING_t *result, const uint8_
         QosFlowSetupRequestItem_t *item = (QosFlowSetupRequestItem_t *) calloc(1, sizeof(QosFlowSetupRequestItem_t));
         item->qosFlowIdentifier = qosFlowIdentifier[i];
         item->qosFlowLevelQosParameters.qosCharacteristics.present = QosCharacteristics_PR_nonDynamic5QI;
+        NonDynamic5QIDescriptor_t * nonDynamic5QI = (NonDynamic5QIDescriptor_t *) calloc(1, sizeof(NonDynamic5QIDescriptor_t));
+        item->qosFlowLevelQosParameters.qosCharacteristics.choice.nonDynamic5QI = nonDynamic5QI;
         item->qosFlowLevelQosParameters.qosCharacteristics.choice.nonDynamic5QI->fiveQI = fiveQI[i];
         item->qosFlowLevelQosParameters.allocationAndRetentionPriority.priorityLevelARP = priorityLevelArp[i];
         item->qosFlowLevelQosParameters.allocationAndRetentionPriority.pre_emptionCapability = preEmptionCapability[i];
@@ -1373,13 +1378,14 @@ buildPDUSessionResourceSetupRequestTransfer(OCTET_STRING_t *result, const uint8_
 
     if (OCTET_STRING_fromBuf(result,(char *)buffer, *len) == -1) {
         fprintf(stderr, "OCTET_STRING_fromBuf失败");
+        return -1;
     }
-    return -1;
+    return 1;
 }
 
 NGAP_PDU_t *go_buildPDUSessionResourceSetupRequest(long amfUeNgapId, unsigned long ranUeNgapId, long *pduSessionId,
                                                    const char **pDUSessionNAS_PDU, int *nasLen, ngap_NSSAI *snssai,
-                                                   const uint8_t **transportLayerAddress, const char **gtpTEID,
+                                                   const uint8_t **transportLayerAddress, const uint8_t **gtpTEID,
                                                    long *pduSessionType, long **qosFlowIdentifier, long **fiveQI,
                                                    long **priorityLevelArp, long **preEmptionCapability,
                                                    long **preEmptionVulnerability, int *qosFlowSetupRequestLen,

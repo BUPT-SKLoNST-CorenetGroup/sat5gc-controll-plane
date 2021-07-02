@@ -11,6 +11,7 @@
 #include "utils.h"
 #include <S-NSSAI.h>
 #include <aper_encoder.h>
+#include <malloc.h>
 
 void testBuildPlmnIdentity();
 
@@ -41,5 +42,9 @@ void testSetSecurityKey();
 void testSetMaskedIMEISV();
 
 NGAP_PDU_t *test_go_buildInitialContextSetupRequest();
+
+void test_buildPDUSessionResourceSetupRequestTransfer();
+
+NGAP_PDU_t *test_go_buildPDUSessionResourceSetupRequest();
 
 #endif //NGAP_TEST_H

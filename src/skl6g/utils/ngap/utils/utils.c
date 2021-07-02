@@ -248,8 +248,8 @@ int setTransportLayerAddress(TransportLayerAddress_t *transportLayerAddress, con
     return ipv42BIT_STRING_t(transportLayerAddress, ipv4);
 }
 
-int setGTPTEID(OCTET_STRING_t *result, const char *gtpTEID) {
-    if(strlen(gtpTEID) != 4) {
+int setGTPTEID(OCTET_STRING_t *result, const uint8_t *gtpTEID, int len) {
+    if(len != 4) {
         fprintf(stderr, "gtpTEID格式错误");
         return -1;
     }

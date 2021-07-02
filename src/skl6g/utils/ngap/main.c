@@ -23,22 +23,23 @@
 ////    testSetEUTRAIntegrityProtectionAlgorithms();
 ////    testSetSecurityKey();
 ////    testSetMaskedIMEISV();
-////    NGAP_PDU_t *test;
+//    NGAP_PDU_t *test;
 ////    test = test_go_buildNGSetupResponse();
 ////    test = test_go_buildDowmlinkTransport();
 ////test = test_go_buildInitialContextSetupRequest();
-////    ssize_t encoded;
-////    uint8_t *buffer;
-////    buffer = Encode(asn_DEF_NGAP_PDU, test);
+////    test_buildPDUSessionResourceSetupRequestTransfer();
+//    test = test_go_buildPDUSessionResourceSetupRequest();
+//    ssize_t encoded;
+//    uint8_t *buffer;
+//    buffer = EncodeWithLen(asn_DEF_NGAP_PDU, test, &encoded);
 ////    unsigned long len = malloc_usable_size(buffer) / sizeof(uint8_t);
-////    for (int i = 0; i < len; i++) {
-////        printf(" %x ", buffer[i]);
-////    }
-////    fflush(stdout);
-////    return 0;
-//
-////测试get decode
-////    00150044000004001b00090002f8395000000001005240170a00554552414e53494d2d676e622d3230382d39332d310066001000000000010002f839000010080102030015400140
+//    for (int i = 0; i < encoded; i++) {
+//        printf(" %x ", buffer[i]);
+//    }
+//    fflush(stdout);
+
+//测试get decode
+//    00150044000004001b00090002f8395000000001005240170a00554552414e53494d2d676e622d3230382d39332d310066001000000000010002f839000010080102030015400140
 //    uint8_t buffer[72] = {0x00, 0x15, 0x00, 0x44, 0x00, 0x00, 0x04, 0x00, 0x1b, 0x00, 0x09, 0x00, 0x02, 0xf8, 0x39, 0x50,
 //                          0x00, 0x00, 0x00, 0x01, 0x00, 0x52, 0x40, 0x17, 0x0a, 0x00, 0x55, 0x45, 0x52, 0x41, 0x4e, 0x53,
 //                          0x49, 0x4d, 0x2d, 0x67, 0x6e, 0x62, 0x2d, 0x32, 0x30, 0x38, 0x2d, 0x39, 0x33, 0x2d, 0x31, 0x00,
@@ -52,3 +53,5 @@
 //    }
 //    return 0;
 //}
+
+//00 1d 00 80 92 00 00 03 00 0a 00 02 00 01 00 55 00 02 00 01 00 4a 00  7f 00 40 01 54 7e 02331fd6b9027e00680100452e0101c211000901000631310101ff09060103e80103e859322905013c3c00012204010102037900060920410101097b000880000d0408080808250908696e7465726e65741201402001020321000003008b000a01f07f0000080000000100860001000088000700000000093800

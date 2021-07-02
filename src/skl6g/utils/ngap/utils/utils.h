@@ -161,7 +161,7 @@ int ipv42BIT_STRING_t(BIT_STRING_t* result, const uint8_t * ipv4);
 
 int setTransportLayerAddress(TransportLayerAddress_t* transportLayerAddress, const uint8_t* ipv4);
 
-int setGTPTEID(OCTET_STRING_t * result, const char * gtpTEID);
+int setGTPTEID(OCTET_STRING_t *result, const uint8_t *gtpTEID, int len);
 
 //从OCTET_STRING中提取plmnidentity，未实现
 ngap_PLMNIDENTITY getPlmnIdentity(OCTET_STRING_t *result);
