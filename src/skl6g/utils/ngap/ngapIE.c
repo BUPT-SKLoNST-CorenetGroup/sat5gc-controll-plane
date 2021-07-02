@@ -27,7 +27,8 @@ long getSuccessfulOutcomeProcedureCode(NGAP_PDU_t *pdu) {
 
 ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu) {
     ngap_PLMNIDENTITY* result = (ngap_PLMNIDENTITY*)calloc(1, sizeof(ngap_PLMNIDENTITY));
-
+    result->MCC = 0;
+    result->MNC = 0;
     if(pdu == NULL) {
         printf("ERROR: getGlobalGNBID_PLMNIdentity, pdu decode error");
         return result;
@@ -39,9 +40,8 @@ ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu) {
         return result;
     }
     GlobalGNB_ID_t* globalGNB_ID =  globalRANNodeID->choice.globalGNB_ID;
-    
-    //这里写个函数将globalGNB_ID->pLMNIdentity的值转换在ngap_PLMNIDENTITY result中，参考utils.c中的setPLMNIdentity;
-    //这个函数定义在utils里面，还没实现，需要自己实现
+    result = (unsigned char *)calloc(globalGNB_ID->gNB_ID.choice.gNB_ID.size, sizeof(unsigned char));
+    result = getPlmnIdentity(&globalGNB_ID->pLMNIdentity);
     return result;
 }
 
@@ -63,7 +63,6 @@ unsigned char *getNGSetupRequest_GlobalGNBID_gnbId(NGAP_PDU_t *pdu) {
         return result;
     }
 
-    result = (unsigned char *)calloc(globalGNB_ID->gNB_ID.choice.gNB_ID.size, sizeof(unsigned char));
 
     //有一个bit unused就暂时不处理吧。
     for(int i = 0; i < globalGNB_ID->gNB_ID.choice.gNB_ID.size; i++) {
@@ -85,7 +84,18 @@ PLMNIdentity_t *getNGSetupRequest_GlobalGNBID_gnbIdtest(NGAP_PDU_t *pdu) {
     return &globalRANNodeID->choice.globalGNB_ID->pLMNIdentity;
 }
 
+<<<<<<< HEAD
+//
+SupportedTAList_t *getNGSetupRequest_SupportedTAList(NGAP_PDU_t *pdu){
+    SupportedTAList_t *supportedTAList = (SupportedTAList_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_SupportedTAList);
+    if(supportedTAList == NULL) {
+        printf("ERROR: supportedTAList");
+        return NULL;
+    }
+    return supportedTAList;
+=======
 //TO-DO
 int getPduPresent(NGAP_PDU_t *pdu) {
     return 0;
+>>>>>>> a7b801014642e31a1569eb0c15cee29d3f37612f
 }
