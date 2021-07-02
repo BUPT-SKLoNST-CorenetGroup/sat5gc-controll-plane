@@ -107,13 +107,6 @@ enum NGAPMessageType {
     UEContextSuspendFailure
 } MessageType;
 
-typedef struct ngap_PLMNIDENTITY {
-    const char *MCC;
-    const char *MNC;
-    int MCCLen;
-    int MNCLen;
-} ngap_PLMNIDENTITY;
-
 typedef struct ngap_NSSAI {
     const char *SST;
     int SSTLen;
@@ -121,6 +114,12 @@ typedef struct ngap_NSSAI {
     int SDLen;
 } ngap_NSSAI;
 
+typedef struct ngap_PLMNIDENTITY {
+    const char *MCC;
+    const char *MNC;
+    int MCCLen;
+    int MNCLen;
+} ngap_PLMNIDENTITY;
 
 void setOctetString(OCTET_STRING_t *result, const char *buf, int len);
 

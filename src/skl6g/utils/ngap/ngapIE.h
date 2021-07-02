@@ -14,8 +14,8 @@
 #include "utils/utils.h"
 #include "asn/ProtocolIE-ID.h"
 #include "asn/GlobalGNB-ID.h"
+#include "asn/SupportedTAList.h"
 
-NGAP_PDU_t *pdu;
 
 void * getNGSetupRequestProtocolIE(InitiatingMessage_t *msg, ProtocolIE_ID_t id);
 
@@ -35,11 +35,12 @@ void * getPDUSessionResourceSetupRequestProtocolIE(InitiatingMessage_t *msg, Pro
 
 void * getPDUSessionResourceSetupResponseProtocolIE(SuccessfulOutcome_t *msg, ProtocolIE_ID_t id);
 
-long getInitiatingMessageProcedureCode(const uint8_t* buffer, size_t len);
+long getInitiatingMessageProcedureCode(NGAP_PDU_t *pdu);
 
-long getSuccessfulOutcomeProcedureCode(const uint8_t* buffer, size_t len);
+long getSuccessfulOutcomeProcedureCode(NGAP_PDU_t *pdu);
 
-ngap_PLMNIDENTITY* getGlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len);
+ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu);
 
-unsigned char* getGlobalGNBID_gnbId(const uint8_t* buffer, size_t len);
+unsigned char *getNGSetupRequest_GlobalGNBID_gnbId(NGAP_PDU_t *pdu);
 
+SupportedTAList_t *getNGSetupRequest_SupportedTAList(NGAP_PDU_t *pdu);

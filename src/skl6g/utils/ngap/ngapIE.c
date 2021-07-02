@@ -10,24 +10,20 @@ void * getNGSetupRequestProtocolIE(InitiatingMessage_t *msg, ProtocolIE_ID_t id)
     return NULL;
 }
 
-long getInitiatingMessageProcedureCode(const uint8_t* buffer, size_t len) {
-    NGAP_PDU_t *pdu = decode(&asn_DEF_NGAP_PDU, buffer, len);
+long getInitiatingMessageProcedureCode(NGAP_PDU_t *pdu) {
     if(pdu == NULL) {
         printf("ERROR: getInitiatingMessageProcedureCode, pdu decode error");
         return -1;
     }
     long procedureCode = (long)pdu->choice.initiatingMessage->procedureCode;
-    
-    ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
+
     return procedureCode;
 }
 
-ngap_PLMNIDENTITY* getGlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len) {
-    ngap_PLMNIDENTITY* result = (ngap_PLMNIDENTITY*)calloc(1,sizeof(ngap_PLMNIDENTITY));
+ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu) {
+    ngap_PLMNIDENTITY* result = (ngap_PLMNIDENTITY*)calloc(1, sizeof(ngap_PLMNIDENTITY));
     result->MCC = 0;
     result->MNC = 0;
-    //return result;
-    NGAP_PDU_t *pdu = decode(&asn_DEF_NGAP_PDU, buffer, len);
     if(pdu == NULL) {
         printf("ERROR: getGlobalGNBID_PLMNIdentity, pdu decode error");
         return result;
@@ -36,19 +32,16 @@ ngap_PLMNIDENTITY* getGlobalGNBID_PLMNIdentity(const uint8_t* buffer, size_t len
     GlobalRANNodeID_t *globalRANNodeID = (GlobalRANNodeID_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_GlobalRANNodeID);
     if(globalRANNodeID == NULL) {
         printf("ERROR: getGlobalGNBID_PLMNIdentity");
-        ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
         return result;
     }
     GlobalGNB_ID_t* globalGNB_ID =  globalRANNodeID->choice.globalGNB_ID;
     result = (unsigned char *)calloc(globalGNB_ID->gNB_ID.choice.gNB_ID.size, sizeof(unsigned char));
     result = getPlmnIdentity(&globalGNB_ID->pLMNIdentity);
-    ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
     return result;
 }
 
-unsigned char* getGlobalGNBID_gnbId(const uint8_t* buffer, size_t len) {
+unsigned char *getNGSetupRequest_GlobalGNBID_gnbId(NGAP_PDU_t *pdu) {
     unsigned char * result;  //gnb id 应该是22-32个bit，咱们就暂时定为32吧
-    NGAP_PDU_t * pdu = decode(&asn_DEF_NGAP_PDU, buffer, len);
     if(pdu == NULL) {
         printf("ERROR: getGlobalGNBID_gnbId, pdu decode error");
         return NULL;
@@ -56,14 +49,12 @@ unsigned char* getGlobalGNBID_gnbId(const uint8_t* buffer, size_t len) {
     GlobalRANNodeID_t *globalRANNodeID = (GlobalRANNodeID_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_GlobalRANNodeID);
     if(globalRANNodeID == NULL) {
         printf("ERROR: getGlobalGNBID_gnbId");
-        ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
         return result;
     }
     GlobalGNB_ID_t * globalGNB_ID = globalRANNodeID->choice.globalGNB_ID;
     
     if(globalGNB_ID->gNB_ID.choice.gNB_ID.size < 3) {
         printf("ERROR: getGlobalGNBID_gnbId, gnb-id size error");
-        ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
         return result;
     }
 
@@ -72,10 +63,28 @@ unsigned char* getGlobalGNBID_gnbId(const uint8_t* buffer, size_t len) {
     for(int i = 0; i < globalGNB_ID->gNB_ID.choice.gNB_ID.size; i++) {
         result[i] = globalGNB_ID->gNB_ID.choice.gNB_ID.buf[i];
     }
-    ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
     return result;
 }
 
-SupportedTAList *getSupportedTAList(){
-    
+PLMNIdentity_t *getNGSetupRequest_GlobalGNBID_gnbIdtest(NGAP_PDU_t *pdu) {
+    if(pdu == NULL) {
+        printf("ERROR: getGlobalGNBID_gnbId, pdu decode error");
+        return NULL;
+    }
+    GlobalRANNodeID_t *globalRANNodeID = (GlobalRANNodeID_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_GlobalRANNodeID);
+    if(globalRANNodeID == NULL) {
+        printf("ERROR: getGlobalGNBID_gnbId");
+        return NULL;
+    }
+    return &globalRANNodeID->choice.globalGNB_ID->pLMNIdentity;
+}
+
+//
+SupportedTAList_t *getNGSetupRequest_SupportedTAList(NGAP_PDU_t *pdu){
+    SupportedTAList_t *supportedTAList = (SupportedTAList_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_SupportedTAList);
+    if(supportedTAList == NULL) {
+        printf("ERROR: supportedTAList");
+        return NULL;
+    }
+    return supportedTAList;
 }
