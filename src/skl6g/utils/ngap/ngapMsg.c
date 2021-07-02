@@ -1268,7 +1268,7 @@ newInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PL
 
 NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, long *pduSessionId,
                                               const char **pDUSessionNAS_PDU, int *nasLen, ngap_NSSAI *snssai,
-                                              OCTET_STRING_t *pduSessionResourceSetupRequestTransfer,
+                                              OCTET_STRING_t **pduSessionResourceSetupRequestTransfer,
                                               int PDUSessionResourceSetupRequestListSUReqLen) {
     //构建id-AMF_UE_NGAP_ID
     PDUSessionResourceSetupRequestIEs_t *ieAmfUeNgapId = (PDUSessionResourceSetupRequestIEs_t *) calloc(1,
@@ -1304,7 +1304,7 @@ NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranU
         setSst(&item->s_NSSAI.sST, snssai[i].SST, snssai[i].SSTLen);
         item->s_NSSAI.sD = (SD_t*) calloc(1, sizeof(SD_t));
         setSd(item->s_NSSAI.sD, snssai[i].SD, snssai[i].SDLen);
-        setOctetString(&item->pDUSessionResourceSetupRequestTransfer, pduSessionResourceSetupRequestTransfer->buf, pduSessionResourceSetupRequestTransfer->size); //有问题，要重写
+        setOctetString(&item->pDUSessionResourceSetupRequestTransfer, pduSessionResourceSetupRequestTransfer[i]->buf, pduSessionResourceSetupRequestTransfer[i]->size); //可能有问题，要重写
         ASN_SEQUENCE_ADD(&iePDUSessionResourceSetupRequestListSUReq->value.choice.PDUSessionResourceSetupListSUReq.list, item);
     }
 
@@ -1314,4 +1314,95 @@ NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranU
     void *IEs[3] = {p1, p2, p3};
     NGAP_PDU_t *pdu = newNgapMsgPDU(0, ProcedureCode_id_PDUSessionResourceSetup, PDUSessionResourceSetupRequest, IEs, 3);
     return pdu;
+}
+
+int
+buildPDUSessionResourceSetupRequestTransfer(OCTET_STRING_t *result, const uint8_t *transportLayerAddress,
+                                            const char *gtpTEID, PDUSessionType_t pduSessionType,
+                                            QosFlowIdentifier_t *qosFlowIdentifier, FiveQI_t *fiveQI,
+                                            PriorityLevelARP_t *priorityLevelArp,
+                                            Pre_emptionCapability_t *preEmptionCapability,
+                                            Pre_emptionVulnerability_t *preEmptionVulnerability,
+                                            int qosFlowSetupRequestLen) {
+    //构建id-UL-NGU-UP-TNLInformation
+    PDUSessionResourceSetupRequestTransferIEs_t * ieULNGUUPTNLInformation = (PDUSessionResourceSetupRequestTransferIEs_t *) calloc(1,
+                                                                                                                                   sizeof(PDUSessionResourceSetupRequestTransferIEs_t));
+    ieULNGUUPTNLInformation->id = ProtocolIE_ID_id_UL_NGU_UP_TNLInformation;
+    ieULNGUUPTNLInformation->criticality = Criticality_reject;
+    ieULNGUUPTNLInformation->value.present = PDUSessionResourceSetupRequestTransferIEs__value_PR_UPTransportLayerInformation;
+    ieULNGUUPTNLInformation->value.choice.UPTransportLayerInformation.present = UPTransportLayerInformation_PR_gTPTunnel;
+
+    GTPTunnel_t * gtpTunnel = (GTPTunnel_t *)calloc(1, sizeof(GTPTunnel_t));
+    setTransportLayerAddress(&gtpTunnel->transportLayerAddress, transportLayerAddress);
+    setGTPTEID(&gtpTunnel->gTP_TEID, gtpTEID);
+    ieULNGUUPTNLInformation->value.choice.UPTransportLayerInformation.choice.gTPTunnel = gtpTunnel;
+
+    //构建id-PDUSessionType
+    PDUSessionResourceSetupRequestTransferIEs_t * iePDUSessionType = (PDUSessionResourceSetupRequestTransferIEs_t *) calloc(1, sizeof(PDUSessionResourceSetupRequestTransferIEs_t));
+    iePDUSessionType->id = ProtocolIE_ID_id_PDUSessionType;
+    iePDUSessionType->criticality = Criticality_reject;
+    iePDUSessionType->value.present = PDUSessionResourceSetupRequestTransferIEs__value_PR_PDUSessionType;
+    iePDUSessionType->value.choice.PDUSessionType = pduSessionType;
+
+    //构建id-QosFlowSetupRequestList
+    PDUSessionResourceSetupRequestTransferIEs_t * ieQosFlowSetupRequestList = (PDUSessionResourceSetupRequestTransferIEs_t *) calloc(1,
+                                                                                                                                     sizeof(PDUSessionResourceSetupRequestTransferIEs_t));
+    ieQosFlowSetupRequestList->id = ProtocolIE_ID_id_QosFlowSetupRequestList;
+    ieQosFlowSetupRequestList->criticality = Criticality_reject;
+    ieQosFlowSetupRequestList->value.present = PDUSessionResourceSetupRequestTransferIEs__value_PR_QosFlowSetupRequestList;
+
+    for(int i = 0; i < qosFlowSetupRequestLen; i++) {
+        QosFlowSetupRequestItem_t *item = (QosFlowSetupRequestItem_t *) calloc(1, sizeof(QosFlowSetupRequestItem_t));
+        item->qosFlowIdentifier = qosFlowIdentifier[i];
+        item->qosFlowLevelQosParameters.qosCharacteristics.present = QosCharacteristics_PR_nonDynamic5QI;
+        item->qosFlowLevelQosParameters.qosCharacteristics.choice.nonDynamic5QI->fiveQI = fiveQI[i];
+        item->qosFlowLevelQosParameters.allocationAndRetentionPriority.priorityLevelARP = priorityLevelArp[i];
+        item->qosFlowLevelQosParameters.allocationAndRetentionPriority.pre_emptionCapability = preEmptionCapability[i];
+        item->qosFlowLevelQosParameters.allocationAndRetentionPriority.pre_emptionVulnerability = preEmptionVulnerability[i];
+        ASN_SEQUENCE_ADD(&ieQosFlowSetupRequestList->value.choice.QosFlowSetupRequestList.list, item);
+    }
+
+    //添加ie到pduSessionResourceSetupRequestTransfer
+    PDUSessionResourceSetupRequestTransfer_t * pduSessionResourceSetupRequestTransfer = (PDUSessionResourceSetupRequestTransfer_t *) calloc(1, sizeof(PDUSessionResourceSetupRequestTransfer_t));
+    ASN_SEQUENCE_ADD(&pduSessionResourceSetupRequestTransfer->protocolIEs.list, ieULNGUUPTNLInformation);
+    ASN_SEQUENCE_ADD(&pduSessionResourceSetupRequestTransfer->protocolIEs.list, iePDUSessionType);
+    ASN_SEQUENCE_ADD(&pduSessionResourceSetupRequestTransfer->protocolIEs.list, ieQosFlowSetupRequestList);
+
+    ssize_t * len = (ssize_t*) calloc(1, sizeof(ssize_t));
+    uint8_t *buffer = EncodeWithLen(asn_DEF_PDUSessionResourceSetupRequestTransfer, pduSessionResourceSetupRequestTransfer, len);
+
+    if (OCTET_STRING_fromBuf(result,(char *)buffer, *len) == -1) {
+        fprintf(stderr, "OCTET_STRING_fromBuf失败");
+    }
+    return -1;
+}
+
+NGAP_PDU_t *go_buildPDUSessionResourceSetupRequest(long amfUeNgapId, unsigned long ranUeNgapId, long *pduSessionId,
+                                                   const char **pDUSessionNAS_PDU, int *nasLen, ngap_NSSAI *snssai,
+                                                   const uint8_t **transportLayerAddress, const char **gtpTEID,
+                                                   long *pduSessionType, long **qosFlowIdentifier, long **fiveQI,
+                                                   long **priorityLevelArp, long **preEmptionCapability,
+                                                   long **preEmptionVulnerability, int *qosFlowSetupRequestLen,
+                                                   int PDUSessionResourceSetupRequestListSUReqLen) {
+    NGAP_PDU_t *PDUSessionResourceSetupRequest;
+    OCTET_STRING_t *pduSessionResourceSetupRequestTransfer[PDUSessionResourceSetupRequestListSUReqLen];
+    for (int i = 0; i < PDUSessionResourceSetupRequestListSUReqLen; i++) {
+        OCTET_STRING_t *item = (OCTET_STRING_t *) calloc(1, sizeof(OCTET_STRING_t));
+        if (buildPDUSessionResourceSetupRequestTransfer(item, transportLayerAddress[i], gtpTEID[i],
+                                                        pduSessionType[i],
+                                                        qosFlowIdentifier[i],
+                                                        fiveQI[i],
+                                                        priorityLevelArp[i],
+                                                        preEmptionCapability[i],
+                                                        preEmptionVulnerability[i],
+                                                        qosFlowSetupRequestLen[i]) == -1) {
+            fprintf(stderr, "buildPDUSessionResourceSetupRequestTransfer失败");
+        }
+        pduSessionResourceSetupRequestTransfer[i] = item;
+    }
+    PDUSessionResourceSetupRequest = newPDUSessionResourceSetupRequest(amfUeNgapId, ranUeNgapId, pduSessionId,
+                                                                       pDUSessionNAS_PDU, nasLen, snssai,
+                                                                       pduSessionResourceSetupRequestTransfer,
+                                                                       PDUSessionResourceSetupRequestListSUReqLen);
+    return PDUSessionResourceSetupRequest;
 }

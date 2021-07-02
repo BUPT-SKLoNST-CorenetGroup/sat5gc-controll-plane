@@ -20,6 +20,11 @@ long getInitiatingMessageProcedureCode(NGAP_PDU_t *pdu) {
     return procedureCode;
 }
 
+//TO-DO
+long getSuccessfulOutcomeProcedureCode(NGAP_PDU_t *pdu) {
+    return 1;
+}
+
 ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu) {
     ngap_PLMNIDENTITY* result = (ngap_PLMNIDENTITY*)calloc(1, sizeof(ngap_PLMNIDENTITY));
     result->MCC = 0;
@@ -79,6 +84,7 @@ PLMNIdentity_t *getNGSetupRequest_GlobalGNBID_gnbIdtest(NGAP_PDU_t *pdu) {
     return &globalRANNodeID->choice.globalGNB_ID->pLMNIdentity;
 }
 
+<<<<<<< HEAD
 //
 SupportedTAList_t *getNGSetupRequest_SupportedTAList(NGAP_PDU_t *pdu){
     SupportedTAList_t *supportedTAList = (SupportedTAList_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_SupportedTAList);
@@ -87,4 +93,9 @@ SupportedTAList_t *getNGSetupRequest_SupportedTAList(NGAP_PDU_t *pdu){
         return NULL;
     }
     return supportedTAList;
+=======
+//TO-DO
+int getPduPresent(NGAP_PDU_t *pdu) {
+    return 0;
+>>>>>>> a7b801014642e31a1569eb0c15cee29d3f37612f
 }

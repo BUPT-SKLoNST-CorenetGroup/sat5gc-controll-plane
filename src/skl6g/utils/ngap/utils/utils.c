@@ -244,6 +244,7 @@ int ipv42BIT_STRING_t(BIT_STRING_t *result, const uint8_t *ipv4) {
     return 1;
 }
 
+<<<<<<< HEAD
 //从OCTET_STRING中提取plmnidentity
 ngap_PLMNIDENTITY* getPlmnIdentity(OCTET_STRING_t *result){
     int MCCLen = 3;
@@ -279,3 +280,21 @@ ngap_PLMNIDENTITY* getPlmnIdentity(OCTET_STRING_t *result){
     x->MNCLen = MNCLen;
     return x;
 }
+=======
+int setTransportLayerAddress(TransportLayerAddress_t *transportLayerAddress, const uint8_t *ipv4) {
+    return ipv42BIT_STRING_t(transportLayerAddress, ipv4);
+}
+
+int setGTPTEID(OCTET_STRING_t *result, const char *gtpTEID) {
+    if(strlen(gtpTEID) != 4) {
+        fprintf(stderr, "gtpTEID格式错误");
+        return -1;
+    }
+
+    if(OCTET_STRING_fromBuf(result, gtpTEID, 4) == -1) {
+        fprintf(stderr, "OCTET_STRING_fromBuf失败");
+    }
+    return 1;
+}
+
+>>>>>>> a7b801014642e31a1569eb0c15cee29d3f37612f
