@@ -251,8 +251,7 @@ enum FiveG_SMCause{
 };
 
 
-struct PlainNasMessageCommon
-{
+struct PlainNasMessageCommon{
     enum ExtendedProtocolDiscriminator extendedProtocolDiscriminator;
     enum SecurityHeaderType securityHeaderType;
     
@@ -261,14 +260,14 @@ struct PlainNasMessageCommon
 };
 
 
-struct SecureNasMessage
-{
+struct SecureNasMessage{
     enum ExtendedProtocolDiscriminator extendedProtocolDiscriminator;
     enum SecurityHeaderType securityHeaderType;
     
     uint32_t messageAuthenticationCode;
     uint8_t sequenceNumber;
 
+    enum MessageType messageType;
     void *plainNasMessage;
 };
 
@@ -307,6 +306,13 @@ enum ProtectionSchemeIdentity{
     NULL_SCHEME = 0b0000,
     ECIES_SCHEME_PROFILE_A = 0b0001,
     ECIES_SCHEME_PROFILE_B = 0b0010,
+};
+
+
+enum FiveGSTrackingAreaIdentityListElementType{
+    NON_CONSECUTIVE_TAC_LIST_FOR_ONE_PLMN_OR_SNPN = 0b00,
+    CONSECUTIVE_TAC_LISTlist_FOR_ONE_PLMN_OR_SNPN = 0b01,
+    TAC_LIST_FOR_DIFFERENT_PLMN = 0b10,
 };
 
 struct FiveGSMobileIdentity
@@ -404,6 +410,87 @@ struct EAPMessage{
 
 };
 
+// NAS security algorithms
+struct NasSecurityAlgorithms{
+    uint8_t ieId;
+
+    uint8_t caAlgorithm;
+    uint8_t iaAlgorithm;
+};
+
+// IMEISV request
+struct IMEISVRequest{
+    uint8_t ieId;
+
+    uint8_t requestContent;
+};
+    
+// Additional 5G security information
+struct Additional5gSecurityInformation{
+    uint8_t ieId;
+    uint8_t *length;
+
+    uint8_t RinmrAndHdp;
+};
+
+// Extended protocol discriminator
+// Security header type
+// Spare half octet
+// Message type
+// 5GS registration result
+
+// 5GS mobile identity
+// 5GS tracking area identity list
+// NSSAI
+// GPRS timer 3
+// GPRS timer 2
+struct FiveGSRegistrationResult{
+    uint8_t ieId;
+    uint8_t *length;
+
+// Spare | Spare | Spare | Emergency registered | 
+// NSSAA Performed | SMS allowed | 5GS registration result value
+    uint8_t resultVal;
+};
+
+struct GPRSTimer2{
+    uint8_t ieId;
+    uint8_t *length;
+
+    uint8_t val;
+};
+
+struct GPRSTimer3{
+
+    uint8_t ieId;
+    uint8_t *length;
+
+    // 0 0 0 value is incremented in multiples of 10 minutes 
+    // 0 0 1 value is incremented in multiples of 1 hour 
+    // 0 1 0 value is incremented in multiples of 10 hours
+    // 0 1 1 value is incremented in multiples of 2 seconds
+    // 1 0 0 value is incremented in multiples of 30 seconds
+    // 1 0 1 value is incremented in multiples of 1 minute
+    // 1 1 0 value is incremented in multiples of 320 hours (NOTE 1)
+    uint8_t unit;
+    uint8_t val;
+};
+
+struct FiveGSTrackingAreaIdentityList{
+    uint8_t ieId;
+    uint8_t *length;
+
+    // Spare | bit 7&6 - element type
+    enum FiveGSTrackingAreaIdentityListElementType listElementType;
+    // bit 5-1 number of elements, 5 bits in total
+    uint8_t elementNum;
+
+    uint32_t mcc;
+    uint32_t mnc;
+    uint8_t tai;
+};
+
+
 
 struct MessageRegistrationRequest{
     enum ExtendedProtocolDiscriminator extendedProtocolDiscriminator;
@@ -419,6 +506,7 @@ struct MessageRegistrationRequest{
     struct NSSAI *requestedNSSAI;
     struct FiveGSUpdateType *fiveGSUpdateType;
 };
+
 
     // FIVEG_MM_CAPABILITY = 0x10,
     // UE_SECUTIRY_CAPABILITY = 0x2E,
@@ -436,6 +524,67 @@ struct MessageAuthenticationRequest{
     struct AuthenticationParameterRAND *authenticationParameterRAND;
     struct AuthenticationParameterAUTN *authenticationParameterAUTN;
     struct EAPMessage *eapMessage;
+};
+
+
+struct MessageSecurityModeCommand{
+    // Extended protocol discriminator
+    enum ExtendedProtocolDiscriminator extendedProtocolDiscriminator;
+
+    // Security header type
+    enum SecurityHeaderType securityHeaderType;
+
+    // Spare half octet
+    // Message type
+    enum MessageType messageType;
+
+    // NAS security algorithms
+    struct NasSecurityAlgorithms *selectedNasSecurityAlgorithm;
+
+    // NAS key set identifier
+    uint8_t ngSKI;
+
+
+    // Spare half octet
+    // UE security capability
+    struct UESecurityCapability *replayedUESecurityCapability;
+
+    // IMEISV request
+    struct IMEISVRequest *imeisvRequest;
+
+    // Additional 5G security information
+    struct Additional5gSecurityInformation *additional5gSecurityInformation;
+
+
+    // EPS NAS security algorithms
+    // EAP message
+    // ABBA
+    // S1 UE security capability
+};
+
+
+struct MessageRegistrationAccept{
+    // Extended protocol discriminator
+    enum ExtendedProtocolDiscriminator extendedProtocolDiscriminator;
+
+    // Security header type
+    enum SecurityHeaderType securityHeaderType;
+
+    // Spare half octet
+    // Message type
+    enum MessageType messageType;
+
+    struct FiveGSRegistrationResult *fiveGSRegistrationResult;
+    
+    struct FiveGSMobileIdentity *fiveG_GUTI;
+
+    struct FiveGSTrackingAreaIdentityList *TAIlist;
+
+    struct NSSAI *selecedNSSAI;
+
+
+    struct GPRSTimer2 *T3052;
+    struct GPRSTimer2 *T3512;
 };
 
 
