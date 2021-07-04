@@ -15,6 +15,12 @@
 #include "asn/ProtocolIE-ID.h"
 #include "asn/GlobalGNB-ID.h"
 #include "asn/SupportedTAList.h"
+#include "asn/NRCellIdentity.h"
+#include "asn/PDUSessionID.h"
+#include "asn/TimeStamp.h"
+#include "asn/PDUSessionResourceSetupItemSURes.h"
+#include "asn/UserLocationInformation.h"
+#include "asn/UserLocationInformationNR.h"
 
 
 void * getNGSetupRequestProtocolIE(InitiatingMessage_t *msg, ProtocolIE_ID_t id);
@@ -48,3 +54,36 @@ SupportedTAList_t *getNGSetupRequest_SupportedTAList(NGAP_PDU_t *pdu);
 PLMNIdentity_t *getNGSetupRequest_GlobalGNBID_gnbIdtest(NGAP_PDU_t *pdu);
 
 int getPduPresent(NGAP_PDU_t *pdu);
+
+RANNodeName_t *getNGSetupRequest_RANNodeName_ranNodeName(NGAP_PDU_t *pdu);
+
+PagingDRX_t *getNGSetupRequest_PagingDRX_pagingDRX(NGAP_PDU_t *pdu);
+
+AMF_UE_NGAP_ID_t *getUplinkNASTransport_AMF_UE_NGAP_ID(NGAP_PDU_t *pdu);
+
+RAN_UE_NGAP_ID_t *getUplinkNASTransport_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu);
+
+NAS_PDU_t *getUplinkNASTransport_NAS_PDU(NGAP_PDU_t *pdu);
+
+PLMNIdentity_t *getUplinkNASTransport_nr_CGI(NGAP_PDU_t *pdu);
+
+NRCellIdentity_t *getUplinkNASTransport_nr_CGI_nRCell(NGAP_PDU_t *pdu);
+
+PLMNIdentity_t *getUplinkNASTransport_tAI_PLMNIdentity(NGAP_PDU_t *pdu);
+
+TAC_t *getUplinkNASTransport_tAI_tAC(NGAP_PDU_t *pdu);
+
+TimeStamp_t *getUplinkNASTransport_tAI_timeStamp(NGAP_PDU_t *pdu);
+
+AMF_UE_NGAP_ID_t *getInitialContextResponse_AMF_UE_NGAP_ID(NGAP_PDU_t *pdu);
+
+RAN_UE_NGAP_ID_t *getInitialContextResponse_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu);
+
+AMF_UE_NGAP_ID_t *getPDUSessionResourceSetupResponse_AMF_UE_NGAP_ID(NGAP_PDU_t *pdu);
+
+RAN_UE_NGAP_ID_t *getPDUSessionResourceSetupResponse_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu);
+
+PDUSessionID_t *getPDUSessionResourceSetupResponse_PDUSessionID(NGAP_PDU_t *pdu);
+
+OCTET_STRING_t *getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer(NGAP_PDU_t *pdu);
+
