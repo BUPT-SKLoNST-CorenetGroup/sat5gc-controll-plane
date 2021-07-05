@@ -55,6 +55,9 @@ long getSuccessfulOutcomeProcedureCode(NGAP_PDU_t *pdu) {
     return 1;
 }
 
+int getPduPresent(NGAP_PDU_t *pdu) {
+    return (int)pdu->present;
+}
 
 //NGSetupRequest
 ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu) {
@@ -125,10 +128,6 @@ SupportedTAList_t *getNGSetupRequest_SupportedTAList(NGAP_PDU_t *pdu){
     }
     return supportedTAList;
 
-}
-//TO-DO
-int getPduPresent(NGAP_PDU_t *pdu) {
-    return 0;
 }
 
 RANNodeName_t *getNGSetupRequest_RANNodeName_ranNodeName(NGAP_PDU_t *pdu){

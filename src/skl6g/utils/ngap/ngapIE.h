@@ -41,10 +41,15 @@ void * getPDUSessionResourceSetupRequestProtocolIE(InitiatingMessage_t *msg, Pro
 
 void * getPDUSessionResourceSetupResponseProtocolIE(SuccessfulOutcome_t *msg, ProtocolIE_ID_t id);
 
+
+int getPduPresent(NGAP_PDU_t *pdu);
+
 long getInitiatingMessageProcedureCode(NGAP_PDU_t *pdu);
 
 long getSuccessfulOutcomeProcedureCode(NGAP_PDU_t *pdu);
 
+
+// NG Setup Request
 ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu);
 
 unsigned char *getNGSetupRequest_GlobalGNBID_gnbId(NGAP_PDU_t *pdu);
@@ -53,12 +58,12 @@ SupportedTAList_t *getNGSetupRequest_SupportedTAList(NGAP_PDU_t *pdu);
 
 PLMNIdentity_t *getNGSetupRequest_GlobalGNBID_gnbIdtest(NGAP_PDU_t *pdu);
 
-int getPduPresent(NGAP_PDU_t *pdu);
-
 RANNodeName_t *getNGSetupRequest_RANNodeName_ranNodeName(NGAP_PDU_t *pdu);
 
 PagingDRX_t *getNGSetupRequest_PagingDRX_pagingDRX(NGAP_PDU_t *pdu);
 
+
+// Uplink NAS Transport
 AMF_UE_NGAP_ID_t *getUplinkNASTransport_AMF_UE_NGAP_ID(NGAP_PDU_t *pdu);
 
 RAN_UE_NGAP_ID_t *getUplinkNASTransport_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu);
@@ -75,10 +80,14 @@ TAC_t *getUplinkNASTransport_tAI_tAC(NGAP_PDU_t *pdu);
 
 TimeStamp_t *getUplinkNASTransport_tAI_timeStamp(NGAP_PDU_t *pdu);
 
+
+// Initial Context Response
 AMF_UE_NGAP_ID_t *getInitialContextResponse_AMF_UE_NGAP_ID(NGAP_PDU_t *pdu);
 
 RAN_UE_NGAP_ID_t *getInitialContextResponse_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu);
 
+
+// PDU Session Resource Setup Response
 AMF_UE_NGAP_ID_t *getPDUSessionResourceSetupResponse_AMF_UE_NGAP_ID(NGAP_PDU_t *pdu);
 
 RAN_UE_NGAP_ID_t *getPDUSessionResourceSetupResponse_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu);

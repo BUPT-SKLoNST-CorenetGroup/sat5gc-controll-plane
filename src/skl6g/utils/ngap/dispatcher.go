@@ -8,7 +8,6 @@ package main
 */
 import "C"
 import (
-	//"encoding/hex"
 	"encoding/hex"
 	"net"
 	"ngap/handler"
@@ -21,36 +20,42 @@ func Dispatch(conn net.Conn, msg []byte) {
 	//这里应该有操作通过获取amf的信息从而获取并添加ran的信息
 	//包括通过Conn，搜索到对应的RAN信息
 
+
 	if len(msg) == 0 {
 		//结束连接
 		return
 	}
 
+	//固定测试的时候需要hex.DecodeString，不知道实际的时候需不需要
 	hexMsg, _ := hex.DecodeString(string(msg))
 	data := (*reflect.SliceHeader)(unsafe.Pointer(&hexMsg)).Data
-	pduPresent := C.getPduPresent((*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
+	pdu := C.decode(&C.asn_DEF_NGAP_PDU, (*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
+	pduPresent := C.getPduPresent(pdu)
+
+	//pduPresent := C.getPduPresent((*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
 
 	switch pduPresent {
-	case 0: // NGAP_PDU_Present_InitiatingMessage
-		procedureCode := C.getInitiatingMessageProcedureCode((*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
+	case 1: // NGAP_PDU_Present_InitiatingMessage
+		procedureCode := C.getInitiatingMessageProcedureCode(pdu)
 		switch procedureCode {
 		case ProcedureCodeNGSetup:
-			handler.HandleNGSetupRequest(msg)
+			handler.HandleNGSetupRequest(nil, pdu)
 		case ProcedureCodeInitialUEMessage:
-			handler.HandleInitialUEMessage(msg)
+			handler.HandleInitialUEMessage(nil, msg)
 		case ProcedureCodeUplinkNASTransport:
-			handler.HandleUplinkNASTransport(msg)
+			handler.HandleUplinkNASTransport(nil, pdu)
 		}
-	case 1: //NGAP_PDU_Present_SuccessfulOutcome
-		procedureCode := C.getSuccessfulOutcomeProcedureCode((*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
+	case 2: //NGAP_PDU_Present_SuccessfulOutcome
+		procedureCode := C.getSuccessfulOutcomeProcedureCode(pdu)
+		//procedureCode := C.getSuccessfulOutcomeProcedureCode((*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
 		switch procedureCode {
 		case ProcedureCodeInitialContextSetup:
-			handler.HandleInitialContextSetupResponse(msg)
+			handler.HandleInitialContextSetupResponse(nil, msg)
 		case ProcedureCodePDUSessionResourceSetup:
-			handler.HandlePDUSessionResourceSetupResponse(msg)
+			handler.HandlePDUSessionResourceSetupResponse(nil, msg)
 		}
 	}
-
+	C.ASN_STRUCT_FREE(C.asn_DEF_NGAP_PDU, pdu)
 }
 
 //hexMsg, _ := hex.DecodeString(string(msg))
