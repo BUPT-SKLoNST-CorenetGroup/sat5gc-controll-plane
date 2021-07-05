@@ -595,4 +595,80 @@ struct EncodeBuffer
     uint32_t len;
 };
 
+
+struct DecodeStruct{
+    uint8_t messageType;
+
+    struct ParamRegistrationRequest *paramRegistrationRequest;
+    struct ParamAuthenticationResponse *paramAuthenticationResponse;
+
+};
+
+
+struct ParamRegistrationRequest{
+    uint8_t extendedProtocolDiscriminator;
+    uint8_t messageType;
+
+    uint8_t fiveGSRegistrationType;
+    uint8_t ngKSI;
+    
+    // struct FiveGSMobileIdentity *fivegsMobileId;
+    uint32_t mcc;
+    uint32_t mnc;
+
+    uint32_t routingIndicator;
+    uint8_t protectionSchemeId;
+    uint8_t homeNetworkPKI;
+
+    // struct FiveGMMCapability *fiveGMMCapability
+    uint8_t mmCapabilitySet1;
+    uint8_t mmCapabilitySet2;
+    uint8_t mmCapabilitySet3;
+
+    // struct UESecurityCapability *ueSecurityCapability;
+    uint8_t ueSecurityCapabilitySet1;
+    uint8_t ueSecurityCapabilitySet2;
+    uint8_t ueSecurityCapabilitySet3;
+    uint8_t ueSecurityCapabilitySet4;
+
+
+    // struct NSSAI *requestedNSSAI;
+    uint8_t SST;
+    uint32_t SD;
+
+    // struct FiveGSUpdateType *fiveGSUpdateType;
+    uint8_t typeSet;
+};
+
+struct ParamAuthenticationResponse{
+    // 24d63ca4b368300f8f731601042cb439
+    uint8_t extendedProtocolDiscriminator;
+    uint8_t messageType;
+
+    uint64_t RES1;
+    uint64_t RES2;
+};
+
+
+struct ParamSecureModeComplete{
+    // 4370816125816151
+    uint8_t extendedProtocolDiscriminator;
+    uint8_t messageType;
+
+    uint16_t imeiSV;
+};
+
+
+struct ParamRegistrationComplete{
+    // 4370816125816151
+    uint8_t extendedProtocolDiscriminator;
+    uint8_t messageType;
+};
+
+
+struct ParamULNasTransport{
+
+};
+
+
 #endif

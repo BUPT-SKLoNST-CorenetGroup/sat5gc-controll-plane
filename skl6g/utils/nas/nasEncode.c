@@ -2,7 +2,7 @@
 
 
 // message Encode
-void messageRegistrationRequesetEncode(struct EncodeBuffer *encodeBuffer, struct MessageRegistrationRequest *messageRegistrationRequeset){
+void messageRegistrationRequestEncode(struct EncodeBuffer *encodeBuffer, struct MessageRegistrationRequest *messageRegistrationRequeset){
 
     if(encodeBuffer->loc == 0){
         memset(encodeBuffer->buffer, '\0', MAX_BUFFER_SIZE);
@@ -648,7 +648,7 @@ void ieGPRSTimer2Encode(char **stream, struct GPRSTimer2 *gprsTimer){
 
     **stream = gprsTimer->val;
     (*stream)++;
-    
+
 }
 
 
