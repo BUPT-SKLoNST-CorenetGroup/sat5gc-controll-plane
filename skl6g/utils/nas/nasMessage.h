@@ -583,7 +583,7 @@ struct MessageRegistrationAccept{
     struct NSSAI *selecedNSSAI;
 
 
-    struct GPRSTimer2 *T3052;
+    struct GPRSTimer2 *T3502;
     struct GPRSTimer2 *T3512;
 };
 
