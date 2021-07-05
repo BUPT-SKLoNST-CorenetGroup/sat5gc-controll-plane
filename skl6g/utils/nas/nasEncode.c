@@ -175,6 +175,22 @@ void messageRegistrationAcceptEncode(struct EncodeBuffer *encodeBuffer, struct M
     (encodeBuffer->loc)++;
     printf("%lx %ul\n", *(encodeBuffer->loc - 1), encodeBuffer->loc);
 
+    ieFiveGSRegistrationResultEncode(&(encodeBuffer->loc), messageRegistrationAccept->fiveGSRegistrationResult);
+
+    if(messageRegistrationAccept->fiveG_GUTI)
+        ieFiveGSMobileIdentityEncode(&(encodeBuffer->loc), messageRegistrationAccept->fiveG_GUTI);
+
+    if(messageRegistrationAccept->TAIlist)
+        ieFiveGSTrackingAreaIdentityListEncode(&(encodeBuffer->loc), messageRegistrationAccept->TAIlist);
+    
+    if(messageRegistrationAccept->selecedNSSAI)
+        ieNSSAIEncode(&(encodeBuffer->loc), messageRegistrationAccept->selecedNSSAI);
+
+    if(messageRegistrationAccept->T3502)
+        ieGPRSTimer2Encode(&(encodeBuffer->loc), messageRegistrationAccept->T3502);
+
+    if(messageRegistrationAccept->T3512)
+        ieGPRSTimer2Encode(&(encodeBuffer->loc), messageRegistrationAccept->T3512);
     
 }
 
