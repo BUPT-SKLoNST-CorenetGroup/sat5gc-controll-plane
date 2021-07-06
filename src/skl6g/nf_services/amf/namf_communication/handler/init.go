@@ -18,9 +18,11 @@ import (
 	"go.uber.org/zap/zapcore"
 	"math/rand"
 	"os"
+	"source/src/skl6g/config"
+	"source/src/skl6g/nf_services/amf/models"
 )
 
-var AMF models.AMFInfo
+var AMF models.AMFContext
 var ChinaMobileMNC = []string{"00", "02", "04", "07", "08"} //中国移动的MNC
 var Logger *zap.Logger
 var filePath = "../log/" //Log文件路径
@@ -123,4 +125,8 @@ func generateRandomPlmnId() models.PlmnId {
 	plmnid.Mcc = "460" //代表中国
 	plmnid.Mnc = ChinaMobileMNC[rand.Intn(len(ChinaMobileMNC))]
 	return plmnid
+}
+
+func AMFSelf() *models.AMFContext {
+	return &AMF
 }

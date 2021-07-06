@@ -26,8 +26,13 @@ uint8_t* transfer(uint8_t* str, int len){
     return result;
 }
 
-int main() {
-    //NGSetupRequest
+//int main() {
+//    test()
+//    return 0;
+//}
+
+void test() {
+//NGSetupRequest
     //char *str = "00150044000004001b00090002f8395000000001005240170a00554552414e53494d2d676e622d3230382d39332d310066001000000000010002f839000010080102030015400140";
 
     char *str = "000f405500000500550002000100260027267e004179000d0102f8390000000000000000501001002e04f0f0f0f02f050401010203530100007940135002f839000000010002f839000001e44f44d9005a4001200070400100";
@@ -64,9 +69,9 @@ int main() {
     /*-----------------------------------------------------------------------------------------*/
 
     /*--------------------------测试 getNGSetupRequest_SupportedTAList--------------------------*/
-    
+
     /*-----------------------------------------------------------------------------------------*/
-    
+
     RAN_UE_NGAP_ID_t * RAN_UE_NGAP_ID = getInitialUEMessage_RAN_UE_NGAP_ID(pdu);
     printf("RAN_UE_NGAP_ID = %d\n",*RAN_UE_NGAP_ID);
 
@@ -91,5 +96,5 @@ int main() {
     printf("UEContextRequest = %lld\n",*UEContextRequest);
 
     ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
-    return 0;
+
 }

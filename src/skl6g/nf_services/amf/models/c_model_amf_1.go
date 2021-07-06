@@ -1,7 +1,10 @@
 package models
 
+import "net"
+
 type AMFContext struct {
 	Ue   map[string]*AMFUe
+	Ran  map[net.Conn]*AMFRan
 	NfId string
 	Name string
 

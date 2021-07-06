@@ -11,6 +11,8 @@ import (
 	"encoding/hex"
 	"net"
 	"reflect"
+	"source/src/skl6g/nf_services/amf/models"
+	AMFCommHandler "source/src/skl6g/nf_services/amf/namf_communication/handler"
 	"source/src/skl6g/utils/ngap/handler"
 	"unsafe"
 )
@@ -19,7 +21,15 @@ func Dispatch(conn net.Conn, msg []byte) {
 
 	//这里应该有操作通过获取amf的信息从而获取并添加ran的信息
 	//包括通过Conn，搜索到对应的RAN信息
+	var ran *models.AMFRan
 
+	ran, included := findAMFRanByConn(conn)
+	if !included {
+		//建立一个新的ran并加入AMFContext中
+		ran := models.AMFRan{}
+		ran.Conn = conn
+		AMFCommHandler.AMF.Ran[conn] = &ran
+	}
 
 	if len(msg) == 0 {
 		//结束连接
@@ -39,9 +49,9 @@ func Dispatch(conn net.Conn, msg []byte) {
 		procedureCode := C.getInitiatingMessageProcedureCode(pdu)
 		switch procedureCode {
 		case ProcedureCodeNGSetup:
-			handler.HandleNGSetupRequest(nil, pdu)
+			handler.HandleNGSetupRequest(ran, pdu)
 		case ProcedureCodeInitialUEMessage:
-			handler.HandleInitialUEMessage(nil, msg)
+			handler.HandleInitialUEMessage(ran, msg)
 		case ProcedureCodeUplinkNASTransport:
 			handler.HandleUplinkNASTransport(nil, pdu)
 		}
@@ -50,13 +60,21 @@ func Dispatch(conn net.Conn, msg []byte) {
 		//procedureCode := C.getSuccessfulOutcomeProcedureCode((*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
 		switch procedureCode {
 		case ProcedureCodeInitialContextSetup:
-			handler.HandleInitialContextSetupResponse(nil, msg)
+			handler.HandleInitialContextSetupResponse(ran, msg)
 		case ProcedureCodePDUSessionResourceSetup:
-			handler.HandlePDUSessionResourceSetupResponse(nil, msg)
+			handler.HandlePDUSessionResourceSetupResponse(ran, msg)
 		}
 	}
 	C.ASN_STRUCT_FREE(C.asn_DEF_NGAP_PDU, pdu)
 }
+
+func findAMFRanByConn(conn net.Conn) (*models.AMFRan, bool) {
+	if result, included := AMFCommHandler.AMF.Ran[conn]; included  {
+		return result, true
+	}
+	return nil, false
+}
+
 
 //hexMsg, _ := hex.DecodeString(string(msg))
 //data := (*reflect.SliceHeader)(unsafe.Pointer(&hexMsg)).Data

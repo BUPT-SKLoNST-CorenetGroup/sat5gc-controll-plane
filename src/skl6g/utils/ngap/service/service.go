@@ -6,7 +6,7 @@ import (
 	"io"
 	"log"
 	"net"
-	"ngap/handler"
+	"source/src/skl6g/nf_services/amf/models"
 	"sync"
 )
 
@@ -162,7 +162,7 @@ func Terminate() {
 	log.Printf("SCTP server closed")
 }
 
-func send2RAN(ran *handler.AMFRan, msg []byte) {
+func Send2RAN(ran *models.AMFRan, msg []byte) {
 	if ran == nil {
 		println("ran is nil")
 		return
