@@ -613,19 +613,24 @@ struct ParamRegistrationRequest{
     uint8_t ngKSI;
     
     // struct FiveGSMobileIdentity *fivegsMobileId;
+    uint8_t suciFormat;
+    uint8_t identityType;
     uint32_t mcc;
     uint32_t mnc;
+    uint64_t imeiSV;
 
     uint32_t routingIndicator;
     uint8_t protectionSchemeId;
     uint8_t homeNetworkPKI;
 
     // struct FiveGMMCapability *fiveGMMCapability
+    uint8_t mmCapabilityNum;
     uint8_t mmCapabilitySet1;
     uint8_t mmCapabilitySet2;
     uint8_t mmCapabilitySet3;
 
     // struct UESecurityCapability *ueSecurityCapability;
+    uint8_t ueSecurityCapabilityNum;
     uint8_t ueSecurityCapabilitySet1;
     uint8_t ueSecurityCapabilitySet2;
     uint8_t ueSecurityCapabilitySet3;
@@ -655,7 +660,7 @@ struct ParamSecureModeComplete{
     uint8_t extendedProtocolDiscriminator;
     uint8_t messageType;
 
-    uint16_t imeiSV;
+    uint64_t imeiSV;
 };
 
 
