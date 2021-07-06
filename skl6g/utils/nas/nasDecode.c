@@ -33,6 +33,15 @@ void messageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct 
 }
 
 
+void ieDecode(char** stream, struct DecodeStruct *decodeBuffer){
+    uint8_t ieType = **stream;
+
+    switch(ieType){
+        case 
+    }
+}
+
+
 bool IA_5g128aes_Check(char* data, uint32_t length){
     return true;
 }
