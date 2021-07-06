@@ -9,29 +9,14 @@ bool IA_5g128aes_Check(char* data, uint32_t length);
 void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct SecureNasMessage *secureNasMessage);
 
 // PlainMessageEncode
-void messageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct MessageRegistrationRequest *messageRegistrationRequeset);
-void messageAuthenticationRequestEncode(struct EncodeBuffer *encodeBuffer, struct MessageAuthenticationRequest *messageAuthenticationRequest);
-void messageSecurityCommandEncode(struct EncodeBuffer *encodeBuffer, struct MessageSecurityModeCommand *messageSecurityModeCommand);
-void messageRegistrationAcceptEncode(struct EncodeBuffer *encodeBuffer, struct MessageRegistrationAccept *messageRegistrationAccept);
+void messageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);
+void messageAuthenticationResponseDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);
 
 
-
-// IE Encode
-void ieFiveGSMobileIdentityEncode(char** stream, struct FiveGSMobileIdentity *fivegsMobileId);
-void ieFiveGMMCapabilityEncode(char** stream, struct FiveGMMCapability *fiveGMMCapability);
-void ieUESecurityCapabilityEncode(char** stream, struct UESecurityCapability *ueSecurityCapability);
-void ieNSSAIEncode(char** stream, struct NSSAI *requestedNSSAI);
-void ieFiveGSUpdateTypeEncode(char** stream, struct FiveGSUpdateType *fiveGSUpdateType);
-
-void ieABBAEncode(char** stream, struct ABBA *abba);
-void ieAuthenticationParameterRANDEncode(char** stream, struct AuthenticationParameterRAND *authenticationParameterRAND);
-void ieAuthenticationParameterAUTNEncode(char** stream, struct AuthenticationParameterAUTN *authenticationParameterAUTN);
-void ieEAPMessageEncode(char** stream, struct EAPMessage *eapMessage);
-void ieNasSecurityAlgorithmsEncode(char **stream, struct NasSecurityAlgorithms *nasSecurityAlgorithms);
-void ieIMEISVEncode(char **stream, struct IMEISVRequest *imeiSV);
-void ieAdditional5gSecurityInformationEncode(char **stream, struct Additional5gSecurityInformation *additional5gSecurityInformation);
-
-
-void ieFiveGSRegistrationResultEncode(char **stream, struct FiveGSRegistrationResult *fiveGSRegistrationResult);
-void ieFiveGSTrackingAreaIdentityListEncode(char **stream, struct FiveGSTrackingAreaIdentityList *fiveGSTrackingAreaIdentityList);
-void ieGPRSTimer2Encode(char **stream, struct GPRSTimer2 *gprsTimer);
+// IE Decode
+void ieDecode(char** stream, struct DecodeStruct *decodeBuffer);
+void ieFiveGSMobileIdentityDecode(char** stream, struct DecodeStruct *decodeBuffer);
+void ieFiveGMMCapabilityDecode(char** stream, struct DecodeStruct *decodeBuffer);
+void ieUESecurityCapabilityDecode(char** stream, struct DecodeStruct *decodeBuffer);
+void ieNSSAIDecode(char** stream, struct DecodeStruct *decodeBuffer);
+void ieFiveGSUpdateTypeDecode(char** stream, struct DecodeStruct *decodeBuffer);
