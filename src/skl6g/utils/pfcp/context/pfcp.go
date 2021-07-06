@@ -1,8 +1,7 @@
 package context
 
 import (
-"free5gc/lib/pfcp/pfcpType"
-"free5gc/lib/util_3gpp"
+
 )
 
 const (
@@ -14,7 +13,7 @@ const (
 
 type RuleState uint8
 
-// Packet Detection Rule. Table 7.5.2.2-1
+
 type PDR struct {
 	PDRID uint16
 
@@ -23,23 +22,21 @@ type PDR struct {
 	OuterHeaderRemoval *pfcpType.OuterHeaderRemoval
 
 	FAR *FAR
-	URR *URR
-	QER *QER
 
 	State RuleState
 }
 
-// Packet Detection. 7.5.2.2-2
+
 type PDI struct {
-	SourceInterface pfcpType.SourceInterface
-	LocalFTeid      *pfcpType.FTEID
-	NetworkInstance util_3gpp.Dnn
-	UEIPAddress     *pfcpType.UEIPAddress
-	SDFFilter       *pfcpType.SDFFilter
+	SourceInterface uint8
+	LocalFTeid      uint32
+	NetworkInstance string
+	UEIPAddress     string
+	SDFFilter       string
 	ApplicationID   string
 }
 
-// Forwarding Action Rule. 7.5.2.3-1
+
 type FAR struct {
 	FARID uint32
 
@@ -50,7 +47,7 @@ type FAR struct {
 	State RuleState
 }
 
-// Forwarding Parameters. 7.5.2.3-2
+
 type ForwardingParameters struct {
 	DestinationInterface pfcpType.DestinationInterface
 	NetworkInstance      util_3gpp.Dnn
@@ -58,7 +55,7 @@ type ForwardingParameters struct {
 	ForwardingPolicyID   string
 }
 
-// Buffering Action Rule 7.5.2.6-1
+
 type BAR struct {
 	BARID uint8
 
@@ -68,10 +65,16 @@ type BAR struct {
 	State RuleState
 }
 
-// QoS Enhancement Rule
+
+
+
+
+
+
+
 type QER struct {
 }
 
-// Usage Report Rule
+
 type URR struct {
 }

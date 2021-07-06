@@ -40,17 +40,6 @@ func HandlePfcpHeartbeatResponse(msg message.Message, addr *net.Addr){
 	upf.UPFStatus = context.HeartbeatSettingUp
 }
 
-func HandlePfcpPfdManagementRequest(msg message.Message, addr *net.Addr) []byte{
-	log.Printf("type the message: %s", msg.MessageTypeName())
-	return transport.SendPfcpPfdManagementResponse()
-}
-
-func HandlePfcpPfdManagementResponse(msg message.Message, addr *net.Addr) []byte{
-	log.Printf("PFCP PFD Management Response handling is not implemented")
-	tmp := []byte{1}
-	return tmp
-}
-
 //Association set up
 func HandlePfcpAssociationSetupRequest(msg message.Message, addr *net.Addr){
 	hbreq, ok := msg.(*message.AssociationSetupRequest) // get the parsed message data's heartbeat
@@ -91,28 +80,6 @@ func HandlePfcpAssociationSetupResponse(msg message.Message, addr *net.Addr) {
 	}
 	upf := context.RetrieveUPFNodeByNodeID(nodeId)
 	upf.UPFStatus = context.AssociatedSetUpSuccess
-}
-
-func HandlePfcpAssociationUpdateRequest(msg message.Message, addr *net.Addr) []byte{
-	log.Printf("type the message: %s", msg.MessageTypeName())
-	return transport.SendPfcpAssociationUpdateResponse()
-}
-
-func HandlePfcpAssociationUpdateResponse(msg message.Message, addr *net.Addr) []byte{
-	log.Printf("PFCP Association Update Response handling is not implemented")
-	tmp := []byte{1}
-	return tmp
-}
-
-func HandlePfcpAssociationReleaseRequest(msg message.Message, addr *net.Addr) []byte{
-	log.Printf("type the message: %s", msg.MessageTypeName())
-	return transport.SendPfcpAssociationReleaseResponse()
-}
-
-func HandlePfcpAssociationReleaseResponse(msg message.Message, addr *net.Addr) []byte{
-	log.Printf("PFCP Association Update Response handling is not implemented") // modify
-	tmp := []byte{1}
-	return tmp
 }
 
 //Session establishment
@@ -180,9 +147,45 @@ func HandlePfcpSessionModificationResponse(msg message.Message, addr *net.Addr) 
 	upf.UPFStatus = context.SessionModifiedSuccess
 }
 
-func HandlePfcpSessionDeletionResquest(msg message.Message, addr *net.Addr) []byte{
+
+
+//----------------------
+func HandlePfcpPfdManagementRequest(msg message.Message, addr *net.Addr) {
 	log.Printf("type the message: %s", msg.MessageTypeName())
-	return transport.SendPfcpSessionDeletionResponse()
+	transport.SendPfcpPfdManagementResponse("127.0.0.1")
+}
+
+func HandlePfcpPfdManagementResponse(msg message.Message, addr *net.Addr) []byte{
+	log.Printf("PFCP PFD Management Response handling is not implemented")
+	tmp := []byte{1}
+	return tmp
+}
+
+func HandlePfcpAssociationUpdateRequest(msg message.Message, addr *net.Addr) {
+	log.Printf("type the message: %s", msg.MessageTypeName())
+	transport.SendPfcpAssociationUpdateResponse("127.0.0.1")
+}
+
+func HandlePfcpAssociationUpdateResponse(msg message.Message, addr *net.Addr) []byte{
+	log.Printf("PFCP Association Update Response handling is not implemented")
+	tmp := []byte{1}
+	return tmp
+}
+
+func HandlePfcpAssociationReleaseRequest(msg message.Message, addr *net.Addr) {
+	log.Printf("type the message: %s", msg.MessageTypeName())
+	transport.SendPfcpAssociationReleaseResponse("127.0.0.1")
+}
+
+func HandlePfcpAssociationReleaseResponse(msg message.Message, addr *net.Addr) []byte{
+	log.Printf("PFCP Association Update Response handling is not implemented") // modify
+	tmp := []byte{1}
+	return tmp
+}
+
+func HandlePfcpSessionDeletionResquest(msg message.Message, addr *net.Addr) {
+	log.Printf("type the message: %s", msg.MessageTypeName())
+	transport.SendPfcpSessionDeletionResponse("127.0.0.1")
 }
 
 func HandlePfcpSessionDeletionResponse(msg message.Message, addr *net.Addr) []byte{
@@ -191,9 +194,9 @@ func HandlePfcpSessionDeletionResponse(msg message.Message, addr *net.Addr) []by
 	return tmp
 }
 
-func HandlePfcpSessionSetDeletionRequest(msg message.Message, addr *net.Addr) []byte{
+func HandlePfcpSessionSetDeletionRequest(msg message.Message, addr *net.Addr) {
 	log.Printf("type the message: %s", msg.MessageTypeName())
-	return transport.SendPfcpSessionSetDeletionResponse()
+	transport.SendPfcpSessionSetDeletionResponse("127.0.0.1")
 }
 
 func HandlePfcpSessionSetDeletionResponse(msg message.Message, addr *net.Addr) []byte{
@@ -202,9 +205,9 @@ func HandlePfcpSessionSetDeletionResponse(msg message.Message, addr *net.Addr) [
 	return tmp
 }
 
-func HandlePfcpSessionReportRequest(msg message.Message, addr *net.Addr) []byte{
+func HandlePfcpSessionReportRequest(msg message.Message, addr *net.Addr) {
 	log.Printf("type the message: %s", msg.MessageTypeName())
-	return transport.SendPfcpSessionReportResponse()
+	transport.SendPfcpSessionReportResponse("127.0.0.1")
 }
 
 func HandlePfcpSessionReportResponse(msg message.Message, addr *net.Addr) []byte{

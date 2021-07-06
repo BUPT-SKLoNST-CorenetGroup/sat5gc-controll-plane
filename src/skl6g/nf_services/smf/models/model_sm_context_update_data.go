@@ -9,7 +9,7 @@
 
 package models
 
-import amodels "../../amf/models"
+import amodels "source/src/skl6g/nf_services/amf/models"
 
 // SmContextUpdateData - Data within Update SM Context Request
 type SmContextUpdateData struct {

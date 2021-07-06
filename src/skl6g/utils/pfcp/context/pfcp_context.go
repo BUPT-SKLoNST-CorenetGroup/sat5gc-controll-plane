@@ -1,54 +1,39 @@
 package context
 
-import (
-"fmt"
-"free5gc/lib/pfcp/pfcpType"
-)
-
-type PFCPSessionResponseStatus int
-
-const (
-	SessionUpdateSuccess PFCPSessionResponseStatus = iota
-	SessionUpdateFailed
-	SessionReleaseSuccess
-	SessionReleaseFailed
-)
+import "github.com/wmnsk/go-pfcp/ie"
 
 type PFCPSessionContext struct {
 	PDRs       map[uint16]*PDR
-	NodeID     pfcpType.NodeID
+	NodeID     string
 	LocalSEID  uint64
 	RemoteSEID uint64
 }
 
-func (pfcpSessionContext *PFCPSessionContext) ToString() (str string) {
+var pfcpMap map[*PFCPSessionContext]string /*创建集合 */
+//var pdrMap map[uint16]*PDR
 
-	str += "\n"
-	for pdrID, pdr := range pfcpSessionContext.PDRs {
+func NewPfcpContext(NodeId string, SEID uint64) (pfcpcontext *PFCPSessionContext){
+	pfcpcontext = new(PFCPSessionContext)
+	pfcpcontext.NodeID = NodeId
+	pfcpcontext.LocalSEID = SEID
 
-		str += fmt.Sprintln("PDR ID: ", pdrID)
-		str += fmt.Sprintf("PDR: %v\n", pdr)
-	}
-
-	str += fmt.Sprintln("Node ID: ", pfcpSessionContext.NodeID.ResolveNodeIdToIp().String())
-	str += fmt.Sprintln("LocalSEID: ", pfcpSessionContext.LocalSEID)
-	str += fmt.Sprintln("RemoteSEID: ", pfcpSessionContext.RemoteSEID)
-	str += "\n"
-
-	return
+	pfcpMap = make(map[*PFCPSessionContext]string)
+	pfcpMap[pfcpcontext] = NodeId
+	return pfcpcontext
 }
 
-func (pfcpSessionResponseStatus PFCPSessionResponseStatus) String() string {
-	switch pfcpSessionResponseStatus {
-	case SessionUpdateSuccess:
-		return "SessionUpdateSuccess"
-	case SessionUpdateFailed:
-		return "SessionUpdateFailed"
-	case SessionReleaseSuccess:
-		return "SessionReleaseSuccess"
-	case SessionReleaseFailed:
-		return "SessionReleaseFailed"
-	default:
-		return "Unknown PFCP Session Response Status"
+func NewPdr(pdrid uint16) (pdr *PDR){
+	pdr = new(PDR)
+	pdr.PDRID = pdrid
+	pdr.Precedence = 1
+	pdr.PDI = PDI{
+		SourceInterface: ie.SrcInterfaceAccess,
+		LocalFTeid: 0x11111111,
+		NetworkInstance: "some.instance.example",
+		UEIPAddress: "127.0.0.1",
+		SDFFilter: "aaaaaaaa",
+		ApplicationID: "https://github.com/wmnsk/go-pfcp/",
 	}
+	return pdr
 }
+
