@@ -52,10 +52,17 @@ long getSuccessfulOutcomeProcedureCode(NGAP_PDU_t *pdu);
 // NG Setup Request
 ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu);
 
-unsigned char *getNGSetupRequest_GlobalGNBID_gnbId(NGAP_PDU_t *pdu);
+BIT_STRING_t *getNGSetupRequest_GlobalGNBID_gnbId(NGAP_PDU_t *pdu);
 
 SupportedTAList_t *getNGSetupRequest_SupportedTAList(NGAP_PDU_t *pdu);
 
+PLMNIdentity_t *getNGSetupRequest_GlobalGNBID_gnbIdtest(NGAP_PDU_t *pdu);
+
+RANNodeName_t *getNGSetupRequest_RANNodeName_ranNodeName(NGAP_PDU_t *pdu);
+
+PagingDRX_t *getNGSetupRequest_PagingDRX_pagingDRX(NGAP_PDU_t *pdu);
+
+// Initial UE Message 
 //zbw add
 RAN_UE_NGAP_ID_t *getInitialUEMessage_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu);
 
@@ -70,13 +77,6 @@ RRCEstablishmentCause_t *getInitialUEMessage_RRCEstablishmentCause(NGAP_PDU_t *p
 
 //zbw add
 UEContextRequest_t *getInitialUEMessage_UEContextRequest(NGAP_PDU_t *pdu);
-
-PLMNIdentity_t *getNGSetupRequest_GlobalGNBID_gnbIdtest(NGAP_PDU_t *pdu);
-
-RANNodeName_t *getNGSetupRequest_RANNodeName_ranNodeName(NGAP_PDU_t *pdu);
-
-PagingDRX_t *getNGSetupRequest_PagingDRX_pagingDRX(NGAP_PDU_t *pdu);
-
 
 // Uplink NAS Transport
 AMF_UE_NGAP_ID_t *getUplinkNASTransport_AMF_UE_NGAP_ID(NGAP_PDU_t *pdu);

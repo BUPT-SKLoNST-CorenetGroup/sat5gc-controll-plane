@@ -1,30 +1,28 @@
 package main
 
 import (
-	"./handler"
-	"./services"
 	"github.com/labstack/echo"
 	"go.uber.org/zap"
 	"os"
 )
 
-func main(){
+func main() {
 	//参数中写明port
 	amfPort := os.Args[1]
 	e := echo.New()
 
 	//注册自定义服务
-	handler.Init(e.Group(""),amfPort)
+	handler.Init(e.Group(""), amfPort)
 	//注册标准接口服务
 	communication.NewRouter(e.Group(""))
 	//启动http server, 并监听8080端口，冒号（:）前面为空的意思就是绑定网卡所有Ip地址，本机支持的所有ip地址都可以访问
 	amfIP := ""
-	AMFAddress := amfIP+":"+amfPort
+	AMFAddress := amfIP + ":" + amfPort
 	handler.Logger.Info("[AMF]Bind IP Address",
-						zap.String("ip",amfIP),
-						zap.String("port",amfPort),
-						)
+		zap.String("ip", amfIP),
+		zap.String("port", amfPort),
+	)
 	certFilePath := "./auth/cert.pem"
 	ketFilePath := "./auth/key.pem"
-	e.StartTLS(AMFAddress,certFilePath,ketFilePath)
+	e.StartTLS(AMFAddress, certFilePath, ketFilePath)
 }

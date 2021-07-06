@@ -12,8 +12,6 @@ package handler
 **           AMF--->RAN         **
 *********************************/
 import (
-	"../../../../config"
-	"../../models"
 	"bytes"
 	"encoding/json"
 	"fmt"
@@ -25,60 +23,60 @@ import (
 
 //SendUERegistrationAccept customized
 //功能:发送Registration Accept Message给UE
-func SendUERegistrationAccept(registrationRequest models.RegistrationRequest){
+func SendUERegistrationAccept(registrationRequest models.RegistrationRequest) {
 	var registrationAccept *models.RegistrationAccept
 	if registrationRequest.RegistrationType == models.UE_INIT_REG ||
 		registrationRequest.RegistrationType == models.UE_MOBI_REG ||
-		registrationRequest.RegistrationType == models.UE_PERI_REG{
+		registrationRequest.RegistrationType == models.UE_PERI_REG {
 		registrationAccept = generateRegistrationAcceptMessage()
 	}
-	registrationAcceptJson,err := json.Marshal(registrationAccept)
-	if err != nil{
-		Logger.Fatal("[AMF]Json Marshal Err",zap.Error(err))
+	registrationAcceptJson, err := json.Marshal(registrationAccept)
+	if err != nil {
+		Logger.Fatal("[AMF]Json Marshal Err", zap.Error(err))
 	}
 	reader := bytes.NewReader(registrationAcceptJson)
-	gnbServiceAddress := fmt.Sprintf("http://%s:%s/gnb/RegistrationAccept",config.Ip,config.GnbPort)
-	resp,err := http.Post(gnbServiceAddress,
+	gnbServiceAddress := fmt.Sprintf("http://%s:%s/gnb/RegistrationAccept", config.Ip, config.GnbPort)
+	resp, err := http.Post(gnbServiceAddress,
 		"application/json;charset=utf-8",
 		reader)
-	if err != nil || resp.StatusCode != http.StatusOK{
+	if err != nil || resp.StatusCode != http.StatusOK {
 		Logger.Error("[AMF]Send Registration Accept Failed")
 		return
 	}
 	defer resp.Body.Close()
-	body,err := ioutil.ReadAll(resp.Body)
-	if err != nil{
-		Logger.Fatal("[AMF]Io Util Read All Err",zap.Error(err))
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		Logger.Fatal("[AMF]Io Util Read All Err", zap.Error(err))
 		return
 	}
-	Logger.Info("[AMF]"+string(body))
+	Logger.Info("[AMF]" + string(body))
 }
 
 //customized
 //功能:生成Registration Accept Message
-func generateRegistrationAcceptMessage()*models.RegistrationAccept{
+func generateRegistrationAcceptMessage() *models.RegistrationAccept {
 	return &models.RegistrationAccept{
 		G5_GUTI: models.G5_GUTI{
 			PlmnId: AMF.PlmnId,
-			AmfId: AMF.AmfId,
-			Tmsi: generateRandomTMSI(),
+			AmfId:  AMF.AmfId,
+			Tmsi:   generateRandomTMSI(),
 		},
 		RegistrtionArea: []models.Tai{
 			{
 				PlmnId: AMF.PlmnId,
-				Tac:"4305",//参考TS29.571 Table 5.4.2-1
+				Tac:    "4305", //参考TS29.571 Table 5.4.2-1
 			},
 		},
-		G5_GUTINil: false,
+		G5_GUTINil:         false,
 		RegistrtionAreaNil: false,
 	}
 }
 
 //customized
 //功能:随机生成5G-TMSI
-func generateRandomTMSI()string{
+func generateRandomTMSI() string {
 	var tmsi string
-	for i:=0;i<8;i++{
+	for i := 0; i < 8; i++ {
 		tmsi += string(rand.Intn(10))
 	}
 	return tmsi

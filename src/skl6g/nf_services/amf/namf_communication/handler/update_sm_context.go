@@ -26,9 +26,6 @@ package handler
 **           SMF--->AMF         **
 *********************************/
 import (
-	"../../../../config"
-	smodels "../../../smf/models"
-	"../../models"
 	"bytes"
 	"encoding/json"
 	"fmt"
@@ -40,17 +37,19 @@ import (
 
 //HandleUpdateSMContext customized
 //Pdu Session Establishment 14、15、17
-func HandleUpdateSMContext(c echo.Context)error{
+func HandleUpdateSMContext(c echo.Context) error {
 	var n2PduSessionResponse models.N2PDUSessionResponse
 
 	/*------------------------------解包------------------------------*/
 	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
-		Logger.Fatal("[AMF]Io Util Read All Err",zap.Error(err));return err
+		Logger.Fatal("[AMF]Io Util Read All Err", zap.Error(err))
+		return err
 	}
 	err = json.Unmarshal(result, &n2PduSessionResponse)
 	if err != nil {
-		Logger.Fatal("[AMF]Json Unmarshal Err",zap.Error(err));return err
+		Logger.Fatal("[AMF]Json Unmarshal Err", zap.Error(err))
+		return err
 	}
 	Logger.Info("[AMF]Pdu Session Establishment Step 14:Accept N2 Pdu Session Response")
 
@@ -59,25 +58,26 @@ func HandleUpdateSMContext(c echo.Context)error{
 
 	/*------------------------------Pdu Session Establishment step15------------------------------*/
 	var smContextUpdateData = smodels.SmContextUpdateData{
-		RequestType: smodels.RequestType(smodels.INITIAL_REQUEST),
-		N2SmInformation:n2PduSessionResponse.N2SmInformation,
+		RequestType:     smodels.RequestType(smodels.INITIAL_REQUEST),
+		N2SmInformation: n2PduSessionResponse.N2SmInformation,
 	}
-	result,err = json.Marshal(smContextUpdateData)
-	if err != nil{
-		Logger.Fatal("[AMF]Json Marshal Err",zap.Error(err))
+	result, err = json.Marshal(smContextUpdateData)
+	if err != nil {
+		Logger.Fatal("[AMF]Json Marshal Err", zap.Error(err))
 	}
 	sender := bytes.NewReader(result)
 	smfId := AMF.ListOfSmfId[n2PduSessionResponse.PduSessionId]
-	smfAddress := fmt.Sprintf("http://%s:%s/sm-contexts/%s/modify",config.SmfIp,config.SmfPort,smfId)
-	resp,err := http.Post(smfAddress,
+	smfAddress := fmt.Sprintf("http://%s:%s/sm-contexts/%s/modify", config.SmfIp, config.SmfPort, smfId)
+	resp, err := http.Post(smfAddress,
 		"application/json;charset=utf-8",
 		sender)
-	if err != nil{
-		Logger.Error("[AMF]Send Pdu Session Update SM Context Request Failed",zap.Error(err));return err
+	if err != nil {
+		Logger.Error("[AMF]Send Pdu Session Update SM Context Request Failed", zap.Error(err))
+		return err
 	}
-	result,err = ioutil.ReadAll(resp.Body)
-	if err != nil{
-		Logger.Fatal("[AMF]Io Util Read All Err",zap.Error(err))
+	result, err = ioutil.ReadAll(resp.Body)
+	if err != nil {
+		Logger.Fatal("[AMF]Io Util Read All Err", zap.Error(err))
 	}
 	Logger.Info("[AMF]Pdu Session Establishment Step 15:Send Pdu Session Update SM Context Request")
 	/*------------------------------Pdu Session Establishment step17------------------------------*/

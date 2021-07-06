@@ -1,4 +1,5 @@
 package handler
+
 /***************************
 **           概要          **
 **      初始化AMF相关参数    **
@@ -12,8 +13,6 @@ package handler
 **  4.初始化logger								**
 *************************************************/
 import (
-	"../../../../config"
-	"../../models"
 	"github.com/labstack/echo"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
@@ -22,17 +21,17 @@ import (
 )
 
 var AMF models.AMFInfo
-var ChinaMobileMNC = []string{"00","02","04","07","08"}//中国移动的MNC
+var ChinaMobileMNC = []string{"00", "02", "04", "07", "08"} //中国移动的MNC
 var Logger *zap.Logger
-var filePath = "../log/"//Log文件路径
+var filePath = "../log/" //Log文件路径
 
 //Init customized
 //功能:初始化AMF相关数据结构和功能
-func Init(c *echo.Group,port string){
+func Init(c *echo.Group, port string) {
 	var fileName string
-	if port == config.NewAmf{
+	if port == config.NewAmf {
 		fileName = "new_amf.log"
-	}else {
+	} else {
 		fileName = "old_amf.log"
 	}
 	Logger = initLogger(fileName)
@@ -53,40 +52,40 @@ func getEncoder() zapcore.Encoder {
 
 //customized
 //功能:初始化logger
-func initLogger(fileName string) *zap.Logger{
+func initLogger(fileName string) *zap.Logger {
 	encoder := getEncoder()
-	file,_ := os.Create(filePath+fileName)
+	file, _ := os.Create(filePath + fileName)
 	writeSyncer := zapcore.AddSync(file)
-	core := zapcore.NewCore(encoder,writeSyncer,zapcore.DebugLevel)
-	logger := zap.New(core,zap.AddCaller())
+	core := zapcore.NewCore(encoder, writeSyncer, zapcore.DebugLevel)
+	logger := zap.New(core, zap.AddCaller())
 	//sugarLogger := logger.Sugar()
 	return logger
 }
 
 //customized
 //功能:初始化AMF
-func initAMF(){
-	AMF.ListOfG3PPUe = make(map[string] *models.UeContext)
-	AMF.ListOfNon3GPPUe = make(map[string] *models.UeContext)
+func initAMF() {
+	AMF.ListOfG3PPUe = make(map[string]*models.UeContext)
+	AMF.ListOfNon3GPPUe = make(map[string]*models.UeContext)
 	AMF.AmfId = models.AmfId{
-		AmfRegionId:"000",
-		AmfSetId: "00",
-		AmfPointer: "0",
+		AmfRegionId: "000",
+		AmfSetId:    "00",
+		AmfPointer:  "0",
 	}
 	AMF.PlmnId = generateRandomPlmnId()
-	AMF.ListOfUeContextTransferReqData = make(map[string] *models.UeContextTransferReqData)
+	AMF.ListOfUeContextTransferReqData = make(map[string]*models.UeContextTransferReqData)
 	AMF.ListOfPduSessionUE = make(map[int32]string)
-	AMF.ListOfPduSessionContext = make(map[int32] *models.PduSessionContext)
-	AMF.ListOfPduSessionSnssai = make(map[int32] *models.Snssai)
+	AMF.ListOfPduSessionContext = make(map[int32]*models.PduSessionContext)
+	AMF.ListOfPduSessionSnssai = make(map[int32]*models.Snssai)
 	AMF.ListOfSmfId = make(map[int32]string)
 	AMF.ListOfPduAccessType = make(map[int32]models.AccessType)
-	AMF.AllowedNssai = make([]models.Snssai,1)
+	AMF.AllowedNssai = make([]models.Snssai, 1)
 	Logger.Info("[AMF]Initialization")
 }
 
 //customized
 //功能:初始化一个UeContext
-func initUeContext(port string){
+func initUeContext(port string) {
 	//对应Old AMF的port,生成一个测试用的UEContext
 	supi := models.Supi{
 		PlmnId: models.PlmnId{
@@ -97,31 +96,31 @@ func initUeContext(port string){
 	}
 	g5GUTI := models.G5_GUTI{
 		PlmnId: models.PlmnId{
-			Mcc: "460",//中国
-			Mnc: "00",//中国移动
+			Mcc: "460", //中国
+			Mnc: "00",  //中国移动
 		},
 		AmfId: models.AmfId{
 			AmfRegionId: "00",
-			AmfSetId: "000",
-			AmfPointer: "0",
+			AmfSetId:    "000",
+			AmfPointer:  "0",
 		},
 		Tmsi: "00000000",
 	}
 	ueContext := models.UeContext{
-		Supi:TransferSupi(supi),
-		SupiUnauthInd:false,//supi已授权
-		Pei: config.Pei,
+		Supi:          TransferSupi(supi),
+		SupiUnauthInd: false, //supi已授权
+		Pei:           config.Pei,
 	}
-	if port == config.OldAmf{
+	if port == config.OldAmf {
 		AMF.ListOfG3PPUe[TransferG5_GUTI(g5GUTI)] = &ueContext
 	}
 }
 
 //customized
 //功能:随机生成一个中国移动的Plmn id
-func generateRandomPlmnId()models.PlmnId{
+func generateRandomPlmnId() models.PlmnId {
 	var plmnid models.PlmnId
-	plmnid.Mcc = "460"//代表中国
+	plmnid.Mcc = "460" //代表中国
 	plmnid.Mnc = ChinaMobileMNC[rand.Intn(len(ChinaMobileMNC))]
 	return plmnid
 }

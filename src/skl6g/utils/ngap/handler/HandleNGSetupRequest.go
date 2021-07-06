@@ -10,24 +10,11 @@ package handler
 */
 import "C"
 import (
-	"net"
+ 	"source/src/skl6g/nf_services/amf/models"
 )
 
-type AMFRan struct {
-	RanPresent int
-	RanId      int
-	Name       string
-	AnType     int
-	/* socket Connect*/
-	Conn net.Conn
-	/* Supported TA List */
-	SupportedTAList []string
 
-	/* RAN UE List */
-	RanUeList []*string // RanUeNgapId as key
-}
-
-func HandleNGSetupRequest(ran *AMFRan, msg *C.NGAP_PDU_t) {
+func HandleNGSetupRequest(ran *models.AMFRan, msg *C.NGAP_PDU_t) {
 	if ran == nil {
 		println("err: ran is nil")
 		return
@@ -71,19 +58,23 @@ func HandleNGSetupRequest(ran *AMFRan, msg *C.NGAP_PDU_t) {
 	}
 
 	//TO-DO: add all stuff to AMFRan
+	ran.RanNodeName = C.GoStringN((*C.char)(rANNodeName.buf),(C.int)(rANNodeName.size))
+	ran.RanID.GNbId.GNBValue = C.GoStringN((*C.char)(globalgGNBIDGnbid.buf), (C.int)(globalgGNBIDGnbid.size))
+	bitLength := (int32)(globalgGNBIDGnbid.size * 8) - (int32)(globalgGNBIDGnbid.bits_unused)
+	ran.RanID.GNbId.BitLength = bitLength
 
-	//TO-DO: 根据cause，判断是否发送对应的NGSetupFailure报文：38.412 8.7.1.4 Abnormal Conditions
+	//TO-DO: 根据cause(还没有)，判断是否发送对应的NGSetupFailure报文：38.412 8.7.1.4 Abnormal Conditions
 	if true {
 		sendNGSetupResponse(ran)
 	}
 }
 
 //TO-DO: 将supportTAList加入对应的rancontext中
-func addSupportTAList2Ran(ran *AMFRan, supportedTAList *C.SupportedTAList_t) bool {
+func addSupportTAList2Ran(ran *models.AMFRan, supportedTAList *C.SupportedTAList_t) bool {
 	return true
 }
 
 //TO-DO: 发送NGSetupResponse
-func sendNGSetupResponse(ran *AMFRan)  {
+func sendNGSetupResponse(ran *models.AMFRan)  {
 	return
 }

@@ -10,8 +10,8 @@ import "C"
 import (
 	"encoding/hex"
 	"net"
-	"ngap/handler"
 	"reflect"
+	"source/src/skl6g/utils/ngap/handler"
 	"unsafe"
 )
 

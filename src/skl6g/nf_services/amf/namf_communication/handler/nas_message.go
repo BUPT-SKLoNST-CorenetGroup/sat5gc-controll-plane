@@ -1,4 +1,5 @@
 package handler
+
 /****************************
 **           概要           **
 **       处理NasMessage     **
@@ -25,9 +26,6 @@ package handler
 **                 SMF--->AMF              **
 ********************************************/
 import (
-	"../../../../config"
-	smodels "../../../smf/models"
-	"../../models"
 	"bytes"
 	"encoding/json"
 	"fmt"
@@ -39,48 +37,46 @@ import (
 
 //HandleNasMessage customized
 //功能:处理NasMessage
-func HandleNasMessage(c echo.Context)error{
-	var NasMessage  models.NasMessage
+func HandleNasMessage(c echo.Context) error {
+	var NasMessage models.NasMessage
 	var smContextCreatedData smodels.SmContextCreatedData
 	ueContextId := c.Param("ueContextId")
 
-
 	/*------------------------------解包------------------------------*/
-	result,err := ioutil.ReadAll(c.Request().Body)
-	if err != nil{
-		c.String(http.StatusInternalServerError,"AMF Accept NasMessage Failed")
-		Logger.Fatal("[AMF]Io Util Read All Err",zap.Error(err))
+	result, err := ioutil.ReadAll(c.Request().Body)
+	if err != nil {
+		c.String(http.StatusInternalServerError, "AMF Accept NasMessage Failed")
+		Logger.Fatal("[AMF]Io Util Read All Err", zap.Error(err))
 	}
 
-
-	if err = json.Unmarshal(result,&NasMessage);err != nil{
-		c.String(http.StatusInternalServerError,"AMF Accept NasMessage Failed")
-		Logger.Fatal("[AMF]Json Unmarshal Err",zap.Error(err))
+	if err = json.Unmarshal(result, &NasMessage); err != nil {
+		c.String(http.StatusInternalServerError, "AMF Accept NasMessage Failed")
+		Logger.Fatal("[AMF]Json Unmarshal Err", zap.Error(err))
 	}
-	c.String(http.StatusInternalServerError,"AMF Accept NasMessage Succeed")
+	c.String(http.StatusInternalServerError, "AMF Accept NasMessage Succeed")
 	Logger.Info("[AMF]Pdu Session Establishment Step 1:Accept Pdu Session Establishment Request")
 	//fmt.Println("NasMessage:",NasMessage)
 	/*------------------------------Pdu Session Establishment Step 1------------------------------*/
-	ueContext := GetUEContext(ueContextId,NasMessage.AccessType)
-	if NasMessage.PduSessionType == models.Initial_Request{
+	ueContext := GetUEContext(ueContextId, NasMessage.AccessType)
+	if NasMessage.PduSessionType == models.Initial_Request {
 		//PDU Session ID未用于任何已存在的UE的Pdu Sessions中
-		for _,y := range ueContext.SessionContextList{
-			if y.PduSessionId == NasMessage.PduSessionId{
+		for _, y := range ueContext.SessionContextList {
+			if y.PduSessionId == NasMessage.PduSessionId {
 				problemDetails := models.ProblemDetails{
 					Cause: "PDU Session ID Existed",
 				}
-				problemDetailsJson,err := json.Marshal(problemDetails)
-				if err != nil{
-					fmt.Println("json marshal err",err)
+				problemDetailsJson, err := json.Marshal(problemDetails)
+				if err != nil {
+					fmt.Println("json marshal err", err)
 					return err
 				}
-				return c.JSON(http.StatusForbidden,problemDetailsJson)
+				return c.JSON(http.StatusForbidden, problemDetailsJson)
 			}
 		}
 	}
 	//如果NAS message不包含S-NSSAI，则AMF从现有的Allowed NSSAI中确定一个Serving PLMN 的S-NSSAI给该UE
-	if len(NasMessage.Snssai) == 0{
-		NasMessage.Snssai = append(NasMessage.Snssai,GetSnssai())
+	if len(NasMessage.Snssai) == 0 {
+		NasMessage.Snssai = append(NasMessage.Snssai, GetSnssai())
 	}
 	//Pdu session id与Snssai 对应关系添加到map中
 	AMF.ListOfPduSessionSnssai[NasMessage.PduSessionId] = &NasMessage.Snssai[0]
@@ -89,17 +85,17 @@ func HandleNasMessage(c echo.Context)error{
 	/*------------------------------Pdu Session Establishment Step 3------------------------------*/
 	smfAddress := SmfSelection()
 	smContextCreateData := smodels.SmContextCreateData{
-		G5GUTI:ueContextId,
-		Supi: ueContext.Supi,
-		Pei: ueContext.Pei,
-		PduSessionId:NasMessage.PduSessionId,
-		Dnn: NasMessage.Dnn,
-		SNssai:smodels.Snssai(NasMessage.Snssai[0]),
-		RequestType:smodels.RequestType(smodels.INITIAL_REQUEST),
+		G5GUTI:       ueContextId,
+		Supi:         ueContext.Supi,
+		Pei:          ueContext.Pei,
+		PduSessionId: NasMessage.PduSessionId,
+		Dnn:          NasMessage.Dnn,
+		SNssai:       smodels.Snssai(NasMessage.Snssai[0]),
+		RequestType:  smodels.RequestType(smodels.INITIAL_REQUEST),
 	}
-	smContextCreateDataJson,err := json.Marshal(smContextCreateData)
-	if err != nil{
-		Logger.Fatal("[AMF]Json Marshal Err",zap.Error(err))
+	smContextCreateDataJson, err := json.Marshal(smContextCreateData)
+	if err != nil {
+		Logger.Fatal("[AMF]Json Marshal Err", zap.Error(err))
 	}
 	reader := bytes.NewReader(smContextCreateDataJson)
 	resp, err := http.Post(smfAddress,
@@ -108,22 +104,22 @@ func HandleNasMessage(c echo.Context)error{
 	Logger.Info("[AMF]Pdu Session Establishment Step 3:Send Pdu Session Create SM Context Request")
 
 	/*------------------------------Pdu Session Establishment Step 5------------------------------*/
-	if err != nil{
+	if err != nil {
 		Logger.Error("[AMF]Accept Pdu Session Create SM Context Response Failed")
 		return err
 	}
 	defer resp.Body.Close()
-	body,err := ioutil.ReadAll(resp.Body)
-	if err != nil{
-		Logger.Fatal("[AMF]Io Util Read All Err",zap.Error(err))
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		Logger.Fatal("[AMF]Io Util Read All Err", zap.Error(err))
 	}
-	if err = json.Unmarshal(body,&smContextCreatedData);err != nil{
-		Logger.Fatal("[AMF]Json Unmarshal Err",zap.Error(err))
+	if err = json.Unmarshal(body, &smContextCreatedData); err != nil {
+		Logger.Fatal("[AMF]Json Unmarshal Err", zap.Error(err))
 	}
 
-	info := fmt.Sprintf("PduSessionId is %d,SmContextId is %s",smContextCreatedData.PduSessionId,
+	info := fmt.Sprintf("PduSessionId is %d,SmContextId is %s", smContextCreatedData.PduSessionId,
 		smContextCreatedData.SmContextId)
-	Logger.Info("[AMF]"+(string(body))+info)
+	Logger.Info("[AMF]" + (string(body)) + info)
 	//fmt.Println(string(body))
 	//保存pdu session对应的smf id
 	AMF.ListOfSmfId[smContextCreatedData.PduSessionId] = smContextCreatedData.SmContextId
@@ -134,6 +130,6 @@ func HandleNasMessage(c echo.Context)error{
 
 //SmfSelection customized
 //功能:SMF选择
-func SmfSelection()string{
-	return fmt.Sprintf("http://%s:%s/sm-contexts",config.SmfIp,config.SmfPort)
+func SmfSelection() string {
+	return fmt.Sprintf("http://%s:%s/sm-contexts", config.SmfIp, config.SmfPort)
 }

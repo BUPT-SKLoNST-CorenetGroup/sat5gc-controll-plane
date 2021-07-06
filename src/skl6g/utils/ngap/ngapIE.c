@@ -91,8 +91,8 @@ ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu) {
     return result;
 }
 
-unsigned char *getNGSetupRequest_GlobalGNBID_gnbId(NGAP_PDU_t *pdu) {
-    unsigned char * result;  //gnb id 应该是22-32个bit，咱们就暂时定为32吧
+BIT_STRING_t *getNGSetupRequest_GlobalGNBID_gnbId(NGAP_PDU_t *pdu) {
+    BIT_STRING_t * result;  //gnb id 应该是22-32个bit，咱们就暂时定为32吧
     if(pdu == NULL) {
         printf("ERROR: getGlobalGNBID_gnbId, pdu decode error");
         return NULL;
@@ -100,19 +100,15 @@ unsigned char *getNGSetupRequest_GlobalGNBID_gnbId(NGAP_PDU_t *pdu) {
     GlobalRANNodeID_t *globalRANNodeID = (GlobalRANNodeID_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_GlobalRANNodeID);
     if(globalRANNodeID == NULL) {
         printf("ERROR: getGlobalGNBID_gnbId");
-        return result;
+        return NULL;
     }
     GlobalGNB_ID_t * globalGNB_ID = globalRANNodeID->choice.globalGNB_ID;
     
     if(globalGNB_ID->gNB_ID.choice.gNB_ID.size < 3) {
         printf("ERROR: getGlobalGNBID_gnbId, gnb-id size error");
-        return result;
+        return NULL;
     }
-
-    //有一个bit unused就暂时不处理吧。
-    for(int i = 0; i < globalGNB_ID->gNB_ID.choice.gNB_ID.size; i++) {
-        result[i] = globalGNB_ID->gNB_ID.choice.gNB_ID.buf[i];
-    }
+    result = &globalGNB_ID->gNB_ID.choice.gNB_ID;
     return result;
 }
 

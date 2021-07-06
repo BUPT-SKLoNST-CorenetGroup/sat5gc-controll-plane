@@ -1,4 +1,5 @@
 package handler
+
 /********************************
 **             概要             **
 **  处理N2 Pdu Session Request  **
@@ -11,8 +12,6 @@ package handler
 **           AMF--->RAN         **
 *********************************/
 import (
-	"../../../../config"
-	"../../models"
 	"bytes"
 	"encoding/json"
 	"fmt"
@@ -23,28 +22,28 @@ import (
 
 //HandleN2PduSession customized
 //功能:处理N2PduSession
-func HandleN2PduSession(N1N2MessageTransferReqData models.N1N2MessageTransferReqData,ueContextId string){
+func HandleN2PduSession(N1N2MessageTransferReqData models.N1N2MessageTransferReqData, ueContextId string) {
 	Logger.Info("[AMF]Send N2 Message Transfer Request")
-	var N2PduSessionRequest = models.N2PduSessionRequest {
-		N2SmInformation: N1N2MessageTransferReqData.N2InfoContainer.SmInfo,
+	var N2PduSessionRequest = models.N2PduSessionRequest{
+		N2SmInformation:    N1N2MessageTransferReqData.N2InfoContainer.SmInfo,
 		N1MessageContainer: N1N2MessageTransferReqData.N1MessageContainer,
-		PduSessionId: N1N2MessageTransferReqData.PduSessionId,
+		PduSessionId:       N1N2MessageTransferReqData.PduSessionId,
 	}
-	N2PduSessionRequestJson,err := json.Marshal(N2PduSessionRequest)
-	if err != nil{
-		Logger.Fatal("[AMF]Json Marshal Err",zap.Error(err))
+	N2PduSessionRequestJson, err := json.Marshal(N2PduSessionRequest)
+	if err != nil {
+		Logger.Fatal("[AMF]Json Marshal Err", zap.Error(err))
 	}
-	gnbAddress := fmt.Sprintf("http://%s:%s/gnb/%s/N2PduSessionRequest",config.Ip,config.GnbPort,ueContextId)
+	gnbAddress := fmt.Sprintf("http://%s:%s/gnb/%s/N2PduSessionRequest", config.Ip, config.GnbPort, ueContextId)
 	reader := bytes.NewReader(N2PduSessionRequestJson)
-	resp,err := http.Post(gnbAddress,
+	resp, err := http.Post(gnbAddress,
 		"application/json;charset=utf-8",
 		reader)
-	if err != nil{
-		Logger.Fatal("[AMF]Send N2 Pdu Session Request Failed",zap.Error(err))
+	if err != nil {
+		Logger.Fatal("[AMF]Send N2 Pdu Session Request Failed", zap.Error(err))
 	}
-	result,err := ioutil.ReadAll(resp.Body)
-	if err != nil{
-		Logger.Fatal("[AMF]Io Util Read All Err",zap.Error(err))
+	result, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		Logger.Fatal("[AMF]Io Util Read All Err", zap.Error(err))
 	}
-	Logger.Info("[AMF]"+string(result))
+	Logger.Info("[AMF]" + string(result))
 }

@@ -7,15 +7,13 @@ import (
 	"strconv"
 	"time"
 	"unsafe"
-
-	"../../../../../../vendor/github.com/wmnsk/go-pfcp/ie"
-	"../../../../../../vendor/github.com/wmnsk/go-pfcp/message"
 )
+
 type Callback func(hbreq []byte)
 
 func SendPfcpHeartbeatRequest(callback Callback) {
 	//var seq uint32 = 1
-	hbreq, err := message.NewHeartbeatRequest(   // get heartbeat packet
+	hbreq, err := message.NewHeartbeatRequest( // get heartbeat packet
 		seq,
 		ie.NewRecoveryTimeStamp(time.Now()),
 		ie.NewSourceIPAddress(net.ParseIP("127.0.0.1"), net.ParseIP("2001::1"), 0),
@@ -33,7 +31,7 @@ func SendPfcpHeartbeatRequest(callback Callback) {
 	(Callback)(*pointer)(hbreq)
 }
 
-func SendPfcpHeartbeatResponse() []byte{
+func SendPfcpHeartbeatResponse() []byte {
 	//var seq uint32 = 1
 	hbres, err := message.NewHeartbeatResponse(seq, ie.NewRecoveryTimeStamp(time.Now())).Marshal()
 	if err != nil {
@@ -92,7 +90,7 @@ func SendPfcpAssociationSetupRequest(callback Callback) {
 	(Callback)(*pointer)(hbreq)
 }
 
-func SendPfcpAssociationSetupResponse() []byte{
+func SendPfcpAssociationSetupResponse() []byte {
 	//var seq uint32 = 1
 	hbres, err := message.NewAssociationSetupResponse(
 		seq,
@@ -185,7 +183,7 @@ func SendPfcpAssociationUpdateRequest(callback Callback) {
 	(Callback)(*pointer)(hbreq)
 }
 
-func SendPfcpAssociationUpdateResponse() []byte{
+func SendPfcpAssociationUpdateResponse() []byte {
 	//var seq uint32 = 1
 	hbres, err := message.NewAssociationUpdateResponse(seq,
 		ie.NewNodeID("", "", "go-pfcp.epc.3gppnetwork.org"),
@@ -217,7 +215,7 @@ func SendPfcpAssociationReleaseRequest(callback Callback) {
 	(Callback)(*pointer)(hbreq)
 }
 
-func SendPfcpAssociationReleaseResponse() []byte{
+func SendPfcpAssociationReleaseResponse() []byte {
 	var seq uint32 = 1
 	hbres, err := message.NewAssociationReleaseResponse(seq,
 		ie.NewNodeID("", "", "go-pfcp.epc.3gppnetwork.org"),
@@ -445,7 +443,7 @@ func SendPfcpSessionEstablishmentRequest(callback Callback) {
 	(Callback)(*pointer)(hbreq)
 }
 
-func SendPfcpSessionEstablishmentResponse()[]byte{
+func SendPfcpSessionEstablishmentResponse() []byte {
 	//var seq uint32 = 1
 	hbres, err := message.NewSessionEstablishmentResponse(
 		mp, fo, seid, seq, pri,
@@ -928,7 +926,7 @@ func SendPfcpSessionModificationRequest(callback Callback) {
 	(Callback)(*pointer)(hbreq)
 }
 
-func SendPfcpSessionModificationResponse()[]byte{
+func SendPfcpSessionModificationResponse() []byte {
 	//var seq uint32 = 1
 	hbres, err := message.NewSessionModificationResponse(
 		mp, fo, seid, seq, pri,
@@ -1035,7 +1033,7 @@ func SendPfcpSessionDeletionRequest(callback Callback) {
 	(Callback)(*pointer)(hbreq)
 }
 
-func SendPfcpSessionDeletionResponse() []byte{
+func SendPfcpSessionDeletionResponse() []byte {
 	//var seq uint32 = 1
 	hbres, err := message.NewSessionDeletionResponse(
 		mp, fo, seid, seq, pri,
@@ -1100,7 +1098,7 @@ func SendPfcpSessionSetDeletionRequest(callback Callback) {
 	(Callback)(*pointer)(hbreq)
 }
 
-func SendPfcpSessionSetDeletionResponse() []byte{
+func SendPfcpSessionSetDeletionResponse() []byte {
 	//var seq uint32 = 1
 	hbres, err := message.NewSessionSetDeletionResponse(
 		seq,
@@ -1211,7 +1209,7 @@ func SendPfcpSessionReportRequest(callback Callback) {
 	(Callback)(*pointer)(hbreq)
 }
 
-func SendPfcpSessionReportResponse() []byte{
+func SendPfcpSessionReportResponse() []byte {
 	//var seq uint32 = 1
 	hbres, err := message.NewSessionReportResponse(
 		mp, fo, seid, seq, pri,
@@ -1258,7 +1256,7 @@ func SendPfcpPfdManagementRequest(callback Callback) {
 	(Callback)(*pointer)(hbreq)
 }
 
-func SendPfcpPfdManagementResponse() []byte{
+func SendPfcpPfdManagementResponse() []byte {
 	//var seq uint32 = 1
 	hbres, err := message.NewPFDManagementResponse(
 		seq,

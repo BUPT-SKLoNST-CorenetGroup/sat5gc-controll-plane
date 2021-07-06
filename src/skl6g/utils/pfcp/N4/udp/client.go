@@ -4,11 +4,9 @@ import (
 	"log"
 	"net"
 	"time"
-
-	"../../../../../../vendor/github.com/wmnsk/go-pfcp/message"
 )
 
-func SendPFCP(hbreq []byte){
+func SendPFCP(hbreq []byte) {
 	//var (
 	//	server = flag.String("-s", "127.0.0.2:8805", "server's addr/port")
 	//)
@@ -28,7 +26,7 @@ func SendPFCP(hbreq []byte){
 	if _, err := conn.Write(hbreq); err != nil { // write down the data to client
 		log.Fatal(err)
 	}
-	msgtyp, err:= message.Parse(hbreq)
+	msgtyp, err := message.Parse(hbreq)
 	if err != nil {
 		log.Printf("ignored undecodable message: %x, error: %s", hbreq, err)
 	}

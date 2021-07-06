@@ -1,9 +1,6 @@
 package main
 
-import (
-	"../../N4/transport"
-	"../../N4/udp"
-)
+import ()
 
 func main() {
 	//addr, err := net.ResolveUDPAddr("udp", "127.0.0.2:8805")

@@ -1,11 +1,10 @@
 package udp
 
 import (
-	"../../../../../../vendor/github.com/wmnsk/go-pfcp/message"
-	"../dispatcher"
 	"log"
 	"net"
 )
+
 //type Callback func(message.Message, *net.UDPConn)
 
 func GetPFCP() {
