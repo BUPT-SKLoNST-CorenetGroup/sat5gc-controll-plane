@@ -601,7 +601,7 @@ struct DecodeStruct{
 
     struct ParamRegistrationRequest *paramRegistrationRequest;
     struct ParamAuthenticationResponse *paramAuthenticationResponse;
-
+    struct ParamSecureModeComplete *paramSecureModeComplete;
 };
 
 

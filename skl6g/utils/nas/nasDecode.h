@@ -11,7 +11,7 @@ void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct SecureNasMessage
 // PlainMessageEncode
 void messageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);
 void messageAuthenticationResponseDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);
-
+void messageSecurityModeCompleteEncode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);
 
 // IE Decode
 void ieDecode(char** stream, struct DecodeStruct *decodeBuffer);
