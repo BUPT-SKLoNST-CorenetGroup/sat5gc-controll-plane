@@ -66,34 +66,3 @@ func testBuildNGSetupRequet() {
     fmt.Printf("%x", C.GoBytes(unsafe.Pointer(buffer), 53))
     return 
 }
-
-//NGAP_PDU_t * test_go_buildNGSetupResponse() {
-//    const char* amfName = "AMF";
-//    ngap_PLMNIDENTITY plmnidentity1[1];
-//    plmnidentity1[0].MCC = "208";
-//    plmnidentity1[0].MCCLen = 3;
-//    plmnidentity1[0].MNCLen = 2;
-//    plmnidentity1[0].MNC = "93";
-//    int amfRegionID[1] = {202};
-//    int amfSetID[1] = {1016};
-//    int amfPointerID[1] = {0};
-//    long relativeAMFCapacity = 255;
-//
-//    ngap_PLMNIDENTITY plmnidentity2[1];
-//    plmnidentity2[0].MCC = "208";
-//    plmnidentity2[0].MCCLen = 3;
-//    plmnidentity2[0].MNCLen = 2;
-//    plmnidentity2[0].MNC = "93";
-//
-//    int plmnSupport_sliceSupportLen[1] = {2};
-//    ngap_NSSAI nssai1  = {.SST = "01", .SSTLen = 2, .SD = "010203", .SDLen = 6};
-//    ngap_NSSAI nssai2  = {.SST = "01", .SSTLen = 2, .SD = "112233", .SDLen = 6};
-//    ngap_NSSAI nssai[2] = {nssai1, nssai2};
-//
-//    NGAP_PDU_t * test;
-//    test = go_buildNGSetupResponse(amfName,
-//                                   plmnidentity1, amfRegionID, amfSetID,amfPointerID,1,
-//                                   relativeAMFCapacity,
-//                                   plmnidentity2, 1, plmnSupport_sliceSupportLen, nssai);
-//    return test;
-//}

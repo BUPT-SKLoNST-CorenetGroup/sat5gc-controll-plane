@@ -6,6 +6,7 @@ import (
 	"io"
 	"log"
 	"net"
+	"ngap/handler"
 	"sync"
 )
 
@@ -159,4 +160,28 @@ func Terminate() {
 	})
 
 	log.Printf("SCTP server closed")
+}
+
+func send2RAN(ran *handler.AMFRan, msg []byte) {
+	if ran == nil {
+		println("ran is nil")
+		return
+	}
+	if len(msg) == 0 {
+		println("msg is nil")
+		return
+	}
+
+	if length, err := ran.Conn.Write(msg); err != nil {
+		println("send to ran err: %+v", err)
+		return
+	} else {
+		println("send %d bytes", length)
+	}
+	return
+}
+
+//TO-DO: 将报文发送至UE，与send2RAN区别在于首先获取对应ue的ran信息，如果没有则报错
+func send2UE() {
+	return
 }

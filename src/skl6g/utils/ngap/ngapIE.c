@@ -65,7 +65,12 @@ long getSuccessfulOutcomeProcedureCode(NGAP_PDU_t *pdu) {
     return 1;
 }
 
+int getPduPresent(NGAP_PDU_t *pdu) {
+    return (int)pdu->present;
+}
+
 //zbw add
+//NGSetupRequest
 ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu) {
     ngap_PLMNIDENTITY* result = (ngap_PLMNIDENTITY*)calloc(1, sizeof(ngap_PLMNIDENTITY));
     result->MCC = 0;
@@ -203,11 +208,6 @@ UEContextRequest_t *getInitialUEMessage_UEContextRequest(NGAP_PDU_t *pdu){
         return NULL;
     }
     return UEContextRequest;
-}
-
-//TO-DO
-int getPduPresent(NGAP_PDU_t *pdu) {
-    return 0;
 }
 
 RANNodeName_t *getNGSetupRequest_RANNodeName_ranNodeName(NGAP_PDU_t *pdu){
