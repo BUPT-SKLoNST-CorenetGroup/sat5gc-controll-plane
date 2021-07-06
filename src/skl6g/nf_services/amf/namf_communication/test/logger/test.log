@@ -1,0 +1,1 @@
+{"level":"DEBUG","ts":"2021-06-29T15:06:11.471+0800","caller":"logger/main.go:33","msg":"123","error":"open ./waaw.txt: The system cannot find the file specified."}

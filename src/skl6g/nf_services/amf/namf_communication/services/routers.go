@@ -10,11 +10,9 @@
 package communication
 
 import (
-	"fmt"
-	"net/http"
-	"../../../../../../vendor/github.com/labstack/echo"
+	"../handler"
+	"github.com/labstack/echo"
 	"strings"
-
 )
 
 // A Route defines the parameters for an api endpoint
@@ -28,18 +26,13 @@ type Route struct {
 // Routes are a collection of defined api endpoints
 type Routes []Route
 
-//controller function of Index---for test
-func HandleIndex(c echo.Context)error{
-	return c.String(http.StatusOK,"hello,amf!")
-}
-
 func NewRouter(e *echo.Group){
 	ServicesRouterRegistration(e)
-	//TODO 注册成功，进行log记录
-	fmt.Println("AMF standard api router registration succeed")
+	handler.Logger.Info("[AMF]Services Routers Registration")
 }
 
-//服务注册
+//ServicesRouterRegistration customized
+//功能:echo的服务路由注册
 func ServicesRouterRegistration(e *echo.Group){
 	rpath := "/namf-comm/v1"
 	for _,r := range routes{

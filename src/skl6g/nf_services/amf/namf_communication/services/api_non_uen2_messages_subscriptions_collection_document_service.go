@@ -9,7 +9,7 @@
 
 package communication
 
-import "../../../../../../vendor/github.com/labstack/echo"
+import "github.com/labstack/echo"
 
 // NonUeN2InfoSubscribe - Namf_Communication Non UE N2 Info Subscribe service Operation
 //func (s *NonUEN2MessagesSubscriptionsCollectionDocumentApiService) NonUeN2InfoSubscribe(ctx context.Context, nonUeN2InfoSubscriptionCreateData NonUeN2InfoSubscriptionCreateData) (ImplResponse, error) {

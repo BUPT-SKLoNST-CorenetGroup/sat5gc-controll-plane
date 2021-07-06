@@ -10,7 +10,7 @@
 package communication
 
 import (
-	"../../../../../../vendor/github.com/labstack/echo"
+	"github.com/labstack/echo"
 )
 
 // NonUeN2InfoUnSubscribe - Namf_Communication Non UE N2 Info UnSubscribe service Operation

@@ -1,8 +1,8 @@
 package handler
 
 import (
-	"../../../../../vendor/github.com/labstack/echo"
 	"fmt"
+	"github.com/labstack/echo"
 )
 
 func NewRouter(c echo.Group){

@@ -1,13 +1,13 @@
 package handler
 
 import (
-	"../../../../../vendor/github.com/labstack/echo"
 	"../../../config"
 	"../../amf/models"
 	"bytes"
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
+	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
 )
@@ -27,7 +27,7 @@ func HandleN2PduSessionRequest(c echo.Context)error{
 		fmt.Println("json.Unmarshal err:", err)
 		return c.String(http.StatusInternalServerError,"Gnb accept N2PduSessionRequest failed")
 	}
-	c.String(http.StatusInternalServerError,"Gnb accept N2PduSessionRequest succeed")
+	c.String(http.StatusInternalServerError,"Gnb Accept N2 Pdu Session Request")
 	/*-----------------------------------主逻辑-----------------------------------*/
 	//TODO 无
 

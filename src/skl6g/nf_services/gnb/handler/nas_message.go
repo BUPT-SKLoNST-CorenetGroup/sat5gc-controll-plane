@@ -4,7 +4,7 @@ import (
 	"../../../config"
 	"crypto/tls"
 	"fmt"
-	"../../../../../vendor/github.com/labstack/echo"
+	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
 )
