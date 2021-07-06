@@ -2,8 +2,8 @@
 
 void messageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
     char *start = &(encodeBuffer->buffer[0]);
-    if(decodeBuffer->paramAuthenticationResponse == NULL){
-        decodeBuffer->paramAuthenticationResponse = calloc(1, sizeof(struct ParamRegistrationRequest));
+    if(decodeBuffer->paramRegistrationRequest == NULL){
+        decodeBuffer->paramRegistrationRequest = calloc(1, sizeof(struct ParamRegistrationRequest));
     }
 
     decodeBuffer->paramRegistrationRequest->extendedProtocolDiscriminator = *(encodeBuffer->loc);
@@ -31,6 +31,48 @@ void messageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct 
         ieDecode(&(encodeBuffer->loc), decodeBuffer);
     }
 }
+
+void messageAuthenticationResponseDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
+    char *start = &(encodeBuffer->buffer[0]);
+    if(decodeBuffer->paramAuthenticationResponse == NULL){
+        decodeBuffer->paramAuthenticationResponse = calloc(1, sizeof(struct ParamAuthenticationResponse));
+    }
+
+    decodeBuffer->paramAuthenticationResponse->extendedProtocolDiscriminator = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+
+    uint8_t len = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+
+    uint8_t securityType = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+
+    uint8_t messageType = *(encodeBuffer->loc);
+    if(messageType != AUTHENTICATION_RESPONSE){
+        fprintf(stderr, "Incompatible message type for AUTHENTICATION_RESPONSE - %.2lx\n", messageType);
+        return;
+    }
+    (encodeBuffer->loc)++;
+    decodeBuffer->paramAuthenticationResponse->messageType = messageType;
+
+
+    uint8_t ieId = *(encodeBuffer->loc);
+    if(ieId != (uint8_t)0x2D){
+        fprintf(stderr, "No ieId for AuthenticationResponseParameter\n");
+    }
+    (encodeBuffer->loc)++;
+
+    // don't care
+    uint8_t paramLen = *(encodeBuffer->loc);
+
+    memcpy(&(decodeBuffer->paramAuthenticationResponse->RES1), encodeBuffer->loc, sizeof(uint64_t));
+    (encodeBuffer->loc)+=8;
+
+    memcpy(&(decodeBuffer->paramAuthenticationResponse->RES2), encodeBuffer->loc, sizeof(uint64_t));
+    (encodeBuffer->loc)+=8;
+
+}
+
 
 
 void ieDecode(char** stream, struct DecodeStruct *decodeBuffer){
