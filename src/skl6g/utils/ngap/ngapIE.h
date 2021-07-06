@@ -43,10 +43,10 @@ ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu);
 
 unsigned char *getNGSetupRequest_GlobalGNBID_gnbId(NGAP_PDU_t *pdu);
 
-<<<<<<< HEAD
 SupportedTAList_t *getNGSetupRequest_SupportedTAList(NGAP_PDU_t *pdu);
-=======
-PLMNIdentity_t *getNGSetupRequest_GlobalGNBID_gnbIdtest(NGAP_PDU_t *pdu);
 
-int getPduPresent(NGAP_PDU_t *pdu);
->>>>>>> a7b801014642e31a1569eb0c15cee29d3f37612f
+//zbw add
+RAN_UE_NGAP_ID_t *getInitialUEMessage_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu);
+
+//zbw add
+NAS_PDU_t *getInitialUEMessage_NAS_PDU(NGAP_PDU_t *pdu);
