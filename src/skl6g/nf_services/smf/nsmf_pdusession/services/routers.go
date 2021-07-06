@@ -65,4 +65,13 @@ var routes = Routes{
 		"/sm-contexts/nsmf_comm/v1/smstatusnotify",
 		SMContextStatusNotify,
 	},
+	{
+		"PfcpEstablishment",
+		strings.ToUpper("POST"),
+		"/sm-contexts/pfcpEstablishment",
+		SendPfcpEstablishmentRequestPackage,
+	},
+	{
+
+	},
 }
