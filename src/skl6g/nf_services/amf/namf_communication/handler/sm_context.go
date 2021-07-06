@@ -1,7 +1,17 @@
 package handler
-/*
-*处理SmContextCreatedData
- */
+
+/********************************
+**             概要             **
+**        Pdu会话建立step 5      **
+*********************************/
+
+/********************************************
+**                  标准流程                 **
+**              Pdu会话建立step 5            **
+**  Pdu Session Create SM Context Response **
+**                 SMF--->AMF              **
+********************************************/
+
 import (
 	"../../../smf/models"
 	"encoding/json"
