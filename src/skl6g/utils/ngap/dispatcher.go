@@ -9,41 +9,47 @@ package main
 import "C"
 import (
 	//"encoding/hex"
+	"encoding/hex"
 	"net"
+	"ngap/handler"
+	"reflect"
+	"unsafe"
 )
 
 func Dispatch(conn net.Conn, msg []byte) {
+
 	//这里应该有操作通过获取amf的信息从而获取并添加ran的信息
+	//包括通过Conn，搜索到对应的RAN信息
 
 	if len(msg) == 0 {
 		//结束连接
 		return
 	}
 
-	//hexMsg, _ := hex.DecodeString(string(msg))
-	//data := (*reflect.SliceHeader)(unsafe.Pointer(&hexMsg)).Data
-	//pduPresent := C.getPduPresent((*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
+	hexMsg, _ := hex.DecodeString(string(msg))
+	data := (*reflect.SliceHeader)(unsafe.Pointer(&hexMsg)).Data
+	pduPresent := C.getPduPresent((*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
 
-	//switch pduPresent {
-	//case 0: // NGAP_PDU_Present_InitiatingMessage
-	//	procedureCode := C.getInitiatingMessageProcedureCode((*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
-	//	switch procedureCode {
-	//	case ProcedureCodeNGSetup:
-	//		handler.HandleNGSetupRequest(msg)
-	//	case ProcedureCodeInitialUEMessage:
-	//		handler.HandleInitialUEMessage(msg)
-	//	case ProcedureCodeUplinkNASTransport:
-	//		handler.HandleUplinkNASTransport(msg)
-	//	}
-	//case 1: //NGAP_PDU_Present_SuccessfulOutcome
-	//	procedureCode := C.getSuccessfulOutcomeProcedureCode((*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
-	//	switch procedureCode {
-	//	case ProcedureCodeInitialContextSetup:
-	//		handler.HandleInitialContextSetupResponse(msg)
-	//	case ProcedureCodePDUSessionResourceSetup:
-	//		handler.HandlePDUSessionResourceSetupResponse(msg)
-	//	}
-	//}
+	switch pduPresent {
+	case 0: // NGAP_PDU_Present_InitiatingMessage
+		procedureCode := C.getInitiatingMessageProcedureCode((*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
+		switch procedureCode {
+		case ProcedureCodeNGSetup:
+			handler.HandleNGSetupRequest(msg)
+		case ProcedureCodeInitialUEMessage:
+			handler.HandleInitialUEMessage(msg)
+		case ProcedureCodeUplinkNASTransport:
+			handler.HandleUplinkNASTransport(msg)
+		}
+	case 1: //NGAP_PDU_Present_SuccessfulOutcome
+		procedureCode := C.getSuccessfulOutcomeProcedureCode((*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
+		switch procedureCode {
+		case ProcedureCodeInitialContextSetup:
+			handler.HandleInitialContextSetupResponse(msg)
+		case ProcedureCodePDUSessionResourceSetup:
+			handler.HandlePDUSessionResourceSetupResponse(msg)
+		}
+	}
 
 }
 

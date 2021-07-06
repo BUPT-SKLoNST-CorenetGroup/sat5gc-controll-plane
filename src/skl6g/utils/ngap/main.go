@@ -17,8 +17,18 @@ import (
 func main() {
 	//msg := []byte("00150044000004001b00090002f8395000000001005240170a00554552414e53494d2d676e622d3230382d39332d310066001000000000010002f839000010080102030015400140")
 	//Dispatch(nil, msg)
-	var amfName string = "AMF"
-	var plmnidentity1 [1]C.struct_ngap_PLMNIDENTITY
+    testBuildNGSetupRequet()
+    
+	return
+}
+
+func testBuildPDUSessionResourceSetupRequest()  {
+    
+}
+
+func testBuildNGSetupRequet() {
+    var amfName string = "AMF"
+    var plmnidentity1 [1]C.struct_ngap_PLMNIDENTITY
     plmnidentity1[0].MCC = C.CString("208")
     plmnidentity1[0].MCCLen = 3
     plmnidentity1[0].MNCLen = 2
@@ -54,7 +64,7 @@ func main() {
     buffer := C.Encode(C.asn_DEF_NGAP_PDU, unsafe.Pointer(test))
 
     fmt.Printf("%x", C.GoBytes(unsafe.Pointer(buffer), 53))
-	return
+    return 
 }
 
 //NGAP_PDU_t * test_go_buildNGSetupResponse() {

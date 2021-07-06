@@ -17,11 +17,13 @@
 #include <SliceSupportItem.h>
 #include <DownlinkNASTransport.h>
 #include <AllowedNSSAI-Item.h>
+#include <PDUSessionResourceSetupRequest.h>
 #include <PDUSessionResourceSetupItemSUReq.h>
 #include <PDUSessionResourceSetupRequestTransfer.h>
 #include <GTP-TEID.h>
 #include <QosFlowSetupRequestItem.h>
 #include <QosFlowLevelQosParameters.h>
+#include <NonDynamic5QIDescriptor.h>
 #include <QosCharacteristics.h>
 #include <NonDynamic5QIDescriptor.h>
 #include <FiveQI.h>
@@ -120,7 +122,7 @@ NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranU
 //暂时只支持qosCharacteristic中的Dynamic5QI参数,
 int
 buildPDUSessionResourceSetupRequestTransfer(OCTET_STRING_t *result, const uint8_t *transportLayerAddress,
-                                            const char *gtpTEID, PDUSessionType_t pduSessionType,
+                                            const uint8_t *gtpTEID, PDUSessionType_t pduSessionType,
                                             QosFlowIdentifier_t *qosFlowIdentifier, FiveQI_t *fiveQI,
                                             PriorityLevelARP_t *priorityLevelArp,
                                             Pre_emptionCapability_t *preEmptionCapability,
@@ -129,12 +131,12 @@ buildPDUSessionResourceSetupRequestTransfer(OCTET_STRING_t *result, const uint8_
 
 NGAP_PDU_t *go_buildPDUSessionResourceSetupRequest(long amfUeNgapId, unsigned long ranUeNgapId, long *pduSessionId,
                                                    const char **pDUSessionNAS_PDU, int *nasLen, ngap_NSSAI *snssai,
-                                                   const uint8_t *transportLayerAddress[], const char *gtpTEID[],
-                                                   long pduSessionType[],
-                                                   long *qosFlowIdentifier[],
-                                                   long *fiveQI[],
-                                                   long *priorityLevelArp[],
-                                                   long *preEmptionCapability[],
-                                                   long *preEmptionVulnerability[],
-                                                   int qosFlowSetupRequestLen[],
+                                                   const uint8_t **transportLayerAddress, const uint8_t **gtpTEID,
+                                                   long *pduSessionType,
+                                                   long **qosFlowIdentifier,
+                                                   long **fiveQI,
+                                                   long **priorityLevelArp,
+                                                   long **preEmptionCapability,
+                                                   long **preEmptionVulnerability,
+                                                   int *qosFlowSetupRequestLen,
                                                    int PDUSessionResourceSetupRequestListSUReqLen);
