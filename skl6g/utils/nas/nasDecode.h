@@ -13,9 +13,10 @@ void messageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct 
 void messageAuthenticationResponseDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);
 void messageSecurityModeCompleteEncode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);
 void messageRegistrationCompleteDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);
+void messageULNasTransportDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);
 void messagePDUSessionEstablishmentDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);
 
-// IE Decode
+// IE Decode, a lot TODO
 void ieDecode(char** stream, struct DecodeStruct *decodeBuffer);
 void ieFiveGSMobileIdentityDecode(char** stream, struct DecodeStruct *decodeBuffer);
 void ieFiveGMMCapabilityDecode(char** stream, struct DecodeStruct *decodeBuffer);
