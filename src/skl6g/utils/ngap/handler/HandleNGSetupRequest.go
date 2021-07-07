@@ -3,10 +3,8 @@ package handler
 /*
 #cgo LDFLAGS: -lngap
 #include "../asn/NGAP-PDU.h"
-#include "ngapIE.h"
-#include "decode.h"
-#include "encode.h"
-#include "ngapMsg.h"
+#include "../ngapIE.h"
+#include "../ngapMsg.h"
 #include <stdlib.h>
 */
 import "C"
@@ -14,17 +12,16 @@ import (
 	"errors"
 	"fmt"
 	"source/src/skl6g/nf_services/amf/models"
- 	"source/src/skl6g/utils/ngap/service"
+	"source/src/skl6g/utils/ngap/service"
 	"unsafe"
 )
 
-
-func HandleNGSetupRequest(ran *models.AMFRan, msg *C.NGAP_PDU_t) {
+func HandleNGSetupRequest(ran *models.AMFRan, pdu unsafe.Pointer) {
 	if ran == nil {
 		println("err: ran is nil")
 		return
 	}
-
+	msg := (*C.NGAP_PDU_t)(pdu)
 	if msg == nil {
 		println("err: msg is nil")
 	}
@@ -35,7 +32,7 @@ func HandleNGSetupRequest(ran *models.AMFRan, msg *C.NGAP_PDU_t) {
 		return
 	}
 
-	globalgGNBIDGnbid := C.getNGgetNGSetupRequest_GlobalGNBID_gnbId(msg)
+	globalgGNBIDGnbid := C.getNGSetupRequest_GlobalGNBID_gnbId(msg)
 	if globalgGNBIDGnbid == nil {
 		println("err: globalGNB_ID_gnbID is nil")
 		return
@@ -64,9 +61,9 @@ func HandleNGSetupRequest(ran *models.AMFRan, msg *C.NGAP_PDU_t) {
 
 	//TO-DO: add all stuff to AMFRan, defaultPagingDRX暂时未添加
 	//TO-DO: add all stuff to AMFRan, defaultPagingDRX暂时未添加
-	ran.RanNodeName = C.GoStringN((*C.char)(rANNodeName.buf),(C.int)(rANNodeName.size))
+	ran.RanNodeName = C.GoStringN((*C.char)(unsafe.Pointer(rANNodeName.buf)),(C.int)(rANNodeName.size))
 
-	ran.RanID.GNbId.GNBValue = C.GoStringN((*C.char)(globalgGNBIDGnbid.buf), (C.int)(globalgGNBIDGnbid.size))
+	ran.RanID.GNbId.GNBValue = C.GoStringN((*C.char)(unsafe.Pointer(globalgGNBIDGnbid.buf)), (C.int)(globalgGNBIDGnbid.size))
 	bitLength := (int32)(globalgGNBIDGnbid.size * 8) - (int32)(globalgGNBIDGnbid.bits_unused)
 	ran.RanID.GNbId.BitLength = bitLength
 
@@ -133,7 +130,7 @@ func buildNGSetupResponse() ([]byte, error) {
 		return nil, errors.New("go_buildNGSetupResponse error")
 	}
 
-	var len *C.ulong
+	var len *C.long = new(C.long)
 
 	buffer := C.EncodeWithLen(C.asn_DEF_NGAP_PDU, unsafe.Pointer(pdu), len)
 	if buffer == nil {
@@ -141,7 +138,7 @@ func buildNGSetupResponse() ([]byte, error) {
 	}
 	fmt.Printf("%x", C.GoBytes(unsafe.Pointer(buffer), 53))
 
-	msg := C.GoBytes(unsafe.Pointer(buffer))
-	C.free(buffer)
+	msg := C.GoBytes(unsafe.Pointer(buffer), *(*C.int)(unsafe.Pointer(len)))
+	C.free(unsafe.Pointer(buffer))
 	return msg, nil
 }

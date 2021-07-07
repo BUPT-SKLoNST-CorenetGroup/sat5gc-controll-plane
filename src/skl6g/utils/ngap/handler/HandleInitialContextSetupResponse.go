@@ -3,20 +3,23 @@ package handler
 /*
 #cgo LDFLAGS: -lngap
 #include "../asn/NGAP-PDU.h"
-#include "ngapIE.h"
-#include "decode.h"
-#include "encode.h"
-#include "ngapMsg.h"
+#include "../ngapIE.h"
+#include "../decode.h"
+#include "../encode.h"
+#include "../ngapMsg.h"
 */
 import "C"
-
+import (
+	models "source/src/skl6g/nf_services/amf/models"
+	"unsafe"
+)
 //UERANSIM目前暂时只有amfuengapid和ranuengapid这两个参数，所以就只判断这两个参数
-func HandleInitialContextSetupResponse(ran *AMFRan, msg *C.NGAP_PDU_t) {
+func HandleInitialContextSetupResponse(ran *models.AMFRan, pdu unsafe.Pointer) {
 	if ran == nil {
 		println("err: ran is nil")
 		return
 	}
-
+	msg := (*C.NGAP_PDU_t)(pdu)
 	if msg == nil {
 		println("err: msg is nil")
 		return

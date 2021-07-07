@@ -6,3 +6,5 @@
 #include "./asn/NGAP-PDU.h"
 
 NGAP_PDU_t * decode(const asn_TYPE_descriptor_t *desc, const uint8_t* buffer, size_t size);
+
+void FreeNGAPPDU(asn_TYPE_descriptor_t desc, NGAP_PDU_t * pdu);

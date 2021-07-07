@@ -10,3 +10,8 @@ NGAP_PDU_t * decode(const asn_TYPE_descriptor_t *desc, const uint8_t* buffer, si
     
     return pdu;
 }
+
+void FreeNGAPPDU(asn_TYPE_descriptor_t desc, NGAP_PDU_t * pdu) {
+    ASN_STRUCT_FREE(desc, pdu);
+    return;
+}

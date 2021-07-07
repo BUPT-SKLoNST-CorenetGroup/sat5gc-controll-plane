@@ -38,7 +38,9 @@ func Run(addresses []string, port int, handler Handler) {
 	log.Printf("raw addr: %+v\n", addr.ToRawSockAddrBuf())
 
 	go ListenAndServe(addr, handler)
+	for true {
 
+	}
 }
 
 func ListenAndServe(addr *sctp.SCTPAddr, handler Handler) {

@@ -374,7 +374,7 @@ OCTET_STRING_t *getPDUSessionResourceSetupResponse_pDUSessionResourceSetupRespon
         printf("ERROR: getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer, pdu decode error");
         return NULL;
     }
-    PDUSessionResourceSetupListSURes_t *pduSessionResourceSetupListSuRes = (PDUSessionID_t *) getPDUSessionResourceSetupResponseProtocolIE(pdu->choice.successfulOutcome, ProtocolIE_ID_id_PDUSessionResourceSetupListSURes);
+    PDUSessionResourceSetupListSURes_t *pduSessionResourceSetupListSuRes = (PDUSessionResourceSetupListSURes_t *) getPDUSessionResourceSetupResponseProtocolIE(pdu->choice.successfulOutcome, ProtocolIE_ID_id_PDUSessionResourceSetupListSURes);
     if(pduSessionResourceSetupListSuRes == NULL){
         printf("ERROR: getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer pduSessionResourceSetupListSuRes error" );
         return NULL;
@@ -394,7 +394,7 @@ PDUSessionID_t *getPDUSessionResourceSetupResponse_PDUSessionID(NGAP_PDU_t *pdu)
         printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionID, pdu decode error");
         return NULL;
     }
-    PDUSessionResourceSetupListSURes_t *pduSessionResourceSetupListSuRes = (PDUSessionID_t *) getPDUSessionResourceSetupResponseProtocolIE(pdu->choice.successfulOutcome, ProtocolIE_ID_id_PDUSessionResourceSetupListSURes);
+    PDUSessionResourceSetupListSURes_t *pduSessionResourceSetupListSuRes = ( PDUSessionResourceSetupListSURes_t *) getPDUSessionResourceSetupResponseProtocolIE(pdu->choice.successfulOutcome, ProtocolIE_ID_id_PDUSessionResourceSetupListSURes);
     if(pduSessionResourceSetupListSuRes == NULL){
         printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionID pduSessionResourceSetupListSuRes error" );
         return NULL;

@@ -11,14 +11,18 @@ package main
 import "C"
 import (
     "fmt"
+    "source/src/skl6g/nf_services/amf/namf_communication/handler"
+    "source/src/skl6g/utils/ngap/service"
     "unsafe"
 )
 
 func main() {
 	//msg := []byte("00150044000004001b00090002f8395000000001005240170a00554552414e53494d2d676e622d3230382d39332d310066001000000000010002f839000010080102030015400140")
 	//Dispatch(nil, msg)
-    testBuildNGSetupRequet()
-    
+    //testBuildNGSetupRequet()
+    handler.Init("8082")
+    var NgapIPList =  []string {"127.0.0.1"}
+    service.Run(NgapIPList, 38412, Dispatch)
 	return
 }
 

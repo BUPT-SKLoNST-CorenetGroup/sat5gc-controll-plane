@@ -6,10 +6,10 @@
 #include <NGAP-PDU.h>
 #include <InitiatingMessage.h>
 #include <SuccessfulOutcome.h>
-#include "./asn/asn_application.h"
-#include "./asn/asn_codecs.h"
-#include "./asn/per_decoder.h"
-#include "./asn/NGAP-PDU.h"
+#include "asn/asn_application.h"
+#include "asn/asn_codecs.h"
+#include "asn/per_decoder.h"
+#include "asn/NGAP-PDU.h"
 #include "decode.h"
 #include "utils/utils.h"
 #include "asn/ProtocolIE-ID.h"

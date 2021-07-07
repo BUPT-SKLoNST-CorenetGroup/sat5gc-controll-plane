@@ -4,11 +4,13 @@ package main
 #cgo LDFLAGS: -lngap
 #include "decode.h"
 #include "ngapIE.h"
-#include "./asn/NGAP-PDU.h"
+#include "asn/NGAP-PDU.h"
+#include "asn/per_decoder.h"
+#include "asn/asn_codecs.h"
+#include "asn/asn_application.h"
 */
 import "C"
 import (
-	"encoding/hex"
 	"net"
 	"reflect"
 	"source/src/skl6g/nf_services/amf/models"
@@ -26,20 +28,21 @@ func Dispatch(conn net.Conn, msg []byte) {
 	ran, included := findAMFRanByConn(conn)
 	if !included {
 		//建立一个新的ran并加入AMFContext中
-		ran := models.AMFRan{}
+		ran := models.AMFRan{RanID: &models.GlobalRanNodeId{}, RANUe: make(map[int64]*models.AMFUe)}
 		ran.Conn = conn
-		AMFCommHandler.AMF.Ran[conn] = &ran
+		AMFCommHandler.AMFContext.Ran[conn] = &ran
 	}
-
+	ran = AMFCommHandler.AMFContext.Ran[conn]
 	if len(msg) == 0 {
 		//结束连接
 		return
 	}
 
 	//固定测试的时候需要hex.DecodeString，不知道实际的时候需不需要
-	hexMsg, _ := hex.DecodeString(string(msg))
-	data := (*reflect.SliceHeader)(unsafe.Pointer(&hexMsg)).Data
-	pdu := C.decode(&C.asn_DEF_NGAP_PDU, (*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
+	//hexMsg, _ := hex.DecodeString(string(msg))
+	data := (*reflect.SliceHeader)(unsafe.Pointer(&msg)).Data
+	pdu := C.decode(&C.asn_DEF_NGAP_PDU, (*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(msg)))
+
 	pduPresent := C.getPduPresent(pdu)
 
 	//pduPresent := C.getPduPresent((*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
@@ -49,27 +52,27 @@ func Dispatch(conn net.Conn, msg []byte) {
 		procedureCode := C.getInitiatingMessageProcedureCode(pdu)
 		switch procedureCode {
 		case ProcedureCodeNGSetup:
-			handler.HandleNGSetupRequest(ran, pdu)
+			handler.HandleNGSetupRequest(ran, (unsafe.Pointer(pdu)))
 		case ProcedureCodeInitialUEMessage:
-			handler.HandleInitialUEMessage(ran, msg)
+			handler.HandleInitialUEMessage(ran, (unsafe.Pointer(pdu)))
 		case ProcedureCodeUplinkNASTransport:
-			handler.HandleUplinkNASTransport(nil, pdu)
+			handler.HandleUplinkNASTransport(ran, (unsafe.Pointer(pdu)))
 		}
 	case 2: //NGAP_PDU_Present_SuccessfulOutcome
 		procedureCode := C.getSuccessfulOutcomeProcedureCode(pdu)
 		//procedureCode := C.getSuccessfulOutcomeProcedureCode((*C.uchar)(unsafe.Pointer(data)), (C.ulong)(len(hexMsg)))
 		switch procedureCode {
 		case ProcedureCodeInitialContextSetup:
-			handler.HandleInitialContextSetupResponse(ran, msg)
+			handler.HandleInitialContextSetupResponse(ran, (unsafe.Pointer(pdu)))
 		case ProcedureCodePDUSessionResourceSetup:
-			handler.HandlePDUSessionResourceSetupResponse(ran, msg)
+			handler.HandlePDUSessionResourceSetupResponse(ran, (unsafe.Pointer(pdu)))
 		}
 	}
-	C.ASN_STRUCT_FREE(C.asn_DEF_NGAP_PDU, pdu)
+	C.FreeNGAPPDU(C.asn_DEF_NGAP_PDU, pdu)
 }
 
 func findAMFRanByConn(conn net.Conn) (*models.AMFRan, bool) {
-	if result, included := AMFCommHandler.AMF.Ran[conn]; included  {
+	if result, included := AMFCommHandler.AMFContext.Ran[conn]; included  {
 		return result, true
 	}
 	return nil, false
