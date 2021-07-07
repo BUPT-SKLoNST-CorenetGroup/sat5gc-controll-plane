@@ -2,6 +2,7 @@ package handler
 
 import (
 	"math/rand"
+	"source/src/skl6g/nf_services/amf/models"
 )
 
 const (

@@ -11,6 +11,7 @@ package communication
 
 import (
 	"github.com/labstack/echo"
+	"source/src/skl6g/nf_services/amf/namf_communication/handler"
 	"strings"
 )
 

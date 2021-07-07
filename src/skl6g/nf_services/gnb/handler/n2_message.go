@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/ioutil"
 	"net/http"
+	"source/src/skl6g/nf_services/amf/models"
 )
 
 func TransferAnMessageToN2Message(AnMessage *models.AnMessage) models.N2Message {

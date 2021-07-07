@@ -33,13 +33,16 @@ import (
 	"go.uber.org/zap"
 	"io/ioutil"
 	"net/http"
+	"source/src/skl6g/config"
+	"source/src/skl6g/nf_services/amf/models"
+	smodels "source/src/skl6g/nf_services/smf/models"
 )
 
 //HandleUpdateSMContext customized
 //Pdu Session Establishment 14、15、17
 func HandleUpdateSMContext(c echo.Context) error {
 	var n2PduSessionResponse models.N2PDUSessionResponse
-
+	ueContextId := c.Param("ueContextId")
 	/*------------------------------解包------------------------------*/
 	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
@@ -66,7 +69,7 @@ func HandleUpdateSMContext(c echo.Context) error {
 		Logger.Fatal("[AMF]Json Marshal Err", zap.Error(err))
 	}
 	sender := bytes.NewReader(result)
-	smfId := AMF.ListOfSmfId[n2PduSessionResponse.PduSessionId]
+	smfId := AMFContext.Ue[ueContextId].SmContextList[n2PduSessionResponse.PduSessionId].SmfID
 	smfAddress := fmt.Sprintf("http://%s:%s/sm-contexts/%s/modify", config.SmfIp, config.SmfPort, smfId)
 	resp, err := http.Post(smfAddress,
 		"application/json;charset=utf-8",

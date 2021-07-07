@@ -13,7 +13,7 @@ type AMFRan struct {
 	//unused
 	SupportedTAList []SupportedTAI
 
-	RANUe []*AMFUe //RAN UE NGAP ID作为索引
+	RANUe map[int64]*AMFUe //RAN UE NGAP ID作为索引
 }
 
 type SupportedTAI struct {

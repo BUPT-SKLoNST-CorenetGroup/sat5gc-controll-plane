@@ -9,7 +9,7 @@ package handler
 **           			功能				        **
 **  1.初始化AMF数据结构和一些全局变量				    **
 **  2.注册路由									**
-**  3.如果是Old AMF,则初始化一个用于测试的UEContext   **
+**  3.如果是Old AMFContext,则初始化一个用于测试的UEContext   **
 **  4.初始化logger								**
 *************************************************/
 import (
@@ -17,15 +17,17 @@ import (
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"math/rand"
+	"net"
 	"os"
 	"source/src/skl6g/config"
 	"source/src/skl6g/nf_services/amf/models"
 )
 
-var AMF models.AMFContext
+var AMFContext models.AMFContext
+var ChinaMCC = "460"//中国的MNC
 var ChinaMobileMNC = []string{"00", "02", "04", "07", "08"} //中国移动的MNC
 var Logger *zap.Logger
-var filePath = "../log/" //Log文件路径
+var FilePath = "../log/" //Log文件路径
 
 //Init customized
 //功能:初始化AMF相关数据结构和功能
@@ -56,7 +58,7 @@ func getEncoder() zapcore.Encoder {
 //功能:初始化logger
 func initLogger(fileName string) *zap.Logger {
 	encoder := getEncoder()
-	file, _ := os.Create(filePath + fileName)
+	file, _ := os.Create(FilePath + fileName)
 	writeSyncer := zapcore.AddSync(file)
 	core := zapcore.NewCore(encoder, writeSyncer, zapcore.DebugLevel)
 	logger := zap.New(core, zap.AddCaller())
@@ -67,54 +69,120 @@ func initLogger(fileName string) *zap.Logger {
 //customized
 //功能:初始化AMF
 func initAMF() {
-	AMF.ListOfG3PPUe = make(map[string]*models.UeContext)
-	AMF.ListOfNon3GPPUe = make(map[string]*models.UeContext)
-	AMF.AmfId = models.AmfId{
+	AMFContext.Ue = make(map[string]*models.AMFUe)
+	AMFContext.Ran = make(map[net.Conn]*models.AMFRan)
+
+	AMFContext.Name = "BuptAmf"
+	initPlmnSupportList()
+	initServedGUAMIList()
+	AMFContext.RelativeCapacity = 0xff
+
+	AMFContext.AmfId = models.AmfId{
 		AmfRegionId: "000",
 		AmfSetId:    "00",
 		AmfPointer:  "0",
 	}
-	AMF.PlmnId = generateRandomPlmnId()
-	AMF.ListOfUeContextTransferReqData = make(map[string]*models.UeContextTransferReqData)
-	AMF.ListOfPduSessionUE = make(map[int32]string)
-	AMF.ListOfPduSessionContext = make(map[int32]*models.PduSessionContext)
-	AMF.ListOfPduSessionSnssai = make(map[int32]*models.Snssai)
-	AMF.ListOfSmfId = make(map[int32]string)
-	AMF.ListOfPduAccessType = make(map[int32]models.AccessType)
-	AMF.AllowedNssai = make([]models.Snssai, 1)
-	Logger.Info("[AMF]Initialization")
+	AMFContext.PlmnId = generateRandomPlmnId()
+	AMFContext.AllowedNssai = make([]models.Snssai, 1)
+
+	Logger.Info("[AMFContext]Initialization")
+}
+
+//customized
+//功能:初始化AMFContext的PlmnSupportList
+func initPlmnSupportList(){
+	AMFContext.PlmnSupportList = make([]models.PlmnSupportItem, 0, models.MaxNumOfPLMNs)
+	//参考free5gc
+	snssai := []models.Snssai{
+		{
+			Sst: 01,
+			Sd: "010203",
+		},
+		{
+			Sst: 01,
+			Sd: "112233",
+		},
+	}
+	for i:=0;i<len(ChinaMobileMNC);i++{
+		plmnSupportItem := models.PlmnSupportItem{
+			PlmnId:models.PlmnId{
+				Mcc: ChinaMobileMNC[i],
+				Mnc: ChinaMCC,
+			},
+			SNssaiList: snssai,
+		}
+		AMFContext.PlmnSupportList = append(AMFContext.PlmnSupportList,plmnSupportItem)
+	}
+}
+
+//customized
+//功能:初始化ServedGUAMIList
+func initServedGUAMIList(){
+	AMFContext.ServedGUAMIList = make([]models.Guami, 0, models.MaxNumOfServedGuamiList)
+	for i:=0;i<len(ChinaMobileMNC);i++{
+		guami := models.Guami{
+			PlmnId:models.PlmnIdNid{
+				Mcc: ChinaMobileMNC[i],
+				Mnc: ChinaMCC,
+			},
+			AmfId: TransferAMFId(AMFContext.AmfId),
+		}
+		AMFContext.ServedGUAMIList = append(AMFContext.ServedGUAMIList,guami)
+	}
 }
 
 //customized
 //功能:初始化一个UeContext
 func initUeContext(port string) {
+	//plmn Id
+	plmnId := models.PlmnId{
+		Mcc: "460", //中国
+		Mnc: "00",  //中国移动
+	}
 	//对应Old AMF的port,生成一个测试用的UEContext
 	supi := models.Supi{
-		PlmnId: models.PlmnId{
-			Mcc: "460",
-			Mnc: "00",
-		},
+		PlmnId: plmnId,
 		Msin: "1357924680",
 	}
 	g5GUTI := models.G5_GUTI{
-		PlmnId: models.PlmnId{
-			Mcc: "460", //中国
-			Mnc: "00",  //中国移动
-		},
+		PlmnId: plmnId,
 		AmfId: models.AmfId{
-			AmfRegionId: "00",
-			AmfSetId:    "000",
-			AmfPointer:  "0",
+			AmfRegionId: AMFContext.AmfId.AmfRegionId,
+			AmfSetId: AMFContext.AmfId.AmfSetId,
+			AmfPointer: AMFContext.AmfId.AmfPointer,
 		},
 		Tmsi: "00000000",
 	}
-	ueContext := models.UeContext{
+	tmsi := models.G5_S_Tmsi{
+		AmfSetId: AMFContext.AmfId.AmfSetId,
+		AmfPointer: AMFContext.AmfId.AmfPointer,
+		Tmsi: "00000000",
+	}
+	ueContext := models.AMFUe{
+		PlmnId:generateRandomPlmnId(),
 		Supi:          TransferSupi(supi),
-		SupiUnauthInd: false, //supi已授权
+		Suci:          "",
+		UnauthenticatedSupi:false,
+		Gpsi: "",
 		Pei:           config.Pei,
+		Tmsi :tmsi,
+		Guti:g5GUTI,
+
+		RanUeNgapId:1,//参考free5gc
+		AmfUeNgapId:1,//参考free5gc
+
+		Location:models.UserLocation{},
+
+		ServingAmfChanged:false,
+		UeContextTransferReqData:nil,
+
+		AccessType:map[models.AccessType]bool{models.G3PP_ACCESS:true,models.NON_3_GPP_ACCESS:false},
+		SmContextList:make(map[int32]*models.SmContext),
+		AMFRan:nil,
+		SeafData:models.SeafData{},
 	}
 	if port == config.OldAmf {
-		AMF.ListOfG3PPUe[TransferG5_GUTI(g5GUTI)] = &ueContext
+		AMFContext.Ue[TransferG5_GUTI(g5GUTI)] = &ueContext
 	}
 }
 
@@ -125,8 +193,4 @@ func generateRandomPlmnId() models.PlmnId {
 	plmnid.Mcc = "460" //代表中国
 	plmnid.Mnc = ChinaMobileMNC[rand.Intn(len(ChinaMobileMNC))]
 	return plmnid
-}
-
-func AMFSelf() *models.AMFContext {
-	return &AMF
 }

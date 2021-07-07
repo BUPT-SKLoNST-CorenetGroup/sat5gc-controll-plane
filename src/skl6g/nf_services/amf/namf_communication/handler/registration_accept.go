@@ -19,6 +19,8 @@ import (
 	"io/ioutil"
 	"math/rand"
 	"net/http"
+	"source/src/skl6g/config"
+	"source/src/skl6g/nf_services/amf/models"
 )
 
 //SendUERegistrationAccept customized
@@ -57,13 +59,13 @@ func SendUERegistrationAccept(registrationRequest models.RegistrationRequest) {
 func generateRegistrationAcceptMessage() *models.RegistrationAccept {
 	return &models.RegistrationAccept{
 		G5_GUTI: models.G5_GUTI{
-			PlmnId: AMF.PlmnId,
-			AmfId:  AMF.AmfId,
+			PlmnId: AMFContext.PlmnId,
+			AmfId:  AMFContext.AmfId,
 			Tmsi:   generateRandomTMSI(),
 		},
 		RegistrtionArea: []models.Tai{
 			{
-				PlmnId: AMF.PlmnId,
+				PlmnId: AMFContext.PlmnId,
 				Tac:    "4305", //参考TS29.571 Table 5.4.2-1
 			},
 		},

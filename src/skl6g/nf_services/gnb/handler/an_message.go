@@ -6,6 +6,7 @@ import (
 	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
+	"source/src/skl6g/nf_services/amf/models"
 )
 
 //对应TS23.502 4.2.2.2.2 step2,3

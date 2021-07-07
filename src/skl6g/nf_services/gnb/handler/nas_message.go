@@ -6,6 +6,7 @@ import (
 	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
+	"source/src/skl6g/config"
 )
 
 //gnb不做任何处理，直接转发收到的UE的NasMessage
