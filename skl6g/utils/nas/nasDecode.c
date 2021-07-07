@@ -163,6 +163,67 @@ void messageSecurityModeCompleteEncode(struct EncodeBuffer *encodeBuffer, struct
 }
 
 
+void messageRegistrationCompleteDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
+
+    char *start = &(encodeBuffer->buffer[0]);
+    if(decodeBuffer->paramRegistrationComplete== NULL){
+        decodeBuffer->paramRegistrationComplete = calloc(1, sizeof(struct ParamRegistrationComplete));
+    }
+
+    decodeBuffer->paramRegistrationComplete->extendedProtocolDiscriminator = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+
+    uint8_t securityType = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+
+    uint8_t messageType = *(encodeBuffer->loc);
+    if(messageType != REGISTRATION_COMPLETE){
+        fprintf(stderr, "Incompatible message type for REGISTRATION_COMPLETE - %.2lx\n", messageType);
+        return;
+    }
+}
+
+
+void messageULNasTransportDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
+
+    char *start = &(encodeBuffer->buffer[0]);
+    if(decodeBuffer->paramULNasTransport== NULL){
+        decodeBuffer->paramULNasTransport = calloc(1, sizeof(struct ParamULNasTransport));
+    }
+
+    decodeBuffer->paramULNasTransport->extendedProtocolDiscriminator = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+
+    uint8_t securityType = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+
+    uint8_t messageType = *(encodeBuffer->loc);
+    if(messageType != REGISTRATION_COMPLETE){
+        fprintf(stderr, "Incompatible message type for REGISTRATION_COMPLETE - %.2lx\n", messageType);
+        return;
+    }
+    else{
+        (encodeBuffer->loc)++;
+    }
+    decodeBuffer->messageType = messageType;
+    decodeBuffer->paramULNasTransport->messageType = messageType;
+
+    decodeBuffer->paramULNasTransport->containerType = *(encodeBuffer->loc);
+    if(decodeBuffer->paramULNasTransport->containerType){
+
+    }
+
+    messagePDUSessionEstablishmentDecode(encodeBuffer, decodeBuffer);
+
+    
+}
+
+
+void messagePDUSessionEstablishmentDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
+    
+
+}
+
 
 void ieDecode(char** stream, struct DecodeStruct *decodeBuffer){
     uint8_t ieType = **stream;
