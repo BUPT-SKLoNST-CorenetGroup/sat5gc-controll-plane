@@ -1,26 +1,25 @@
 package handler
 
 import (
-	"../../../../../vendor/github.com/labstack/echo"
-	"../../amf/models"
 	"encoding/json"
 	"fmt"
+	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
+	"../../models"
 )
 //对应TS23.502 4.2.2.2.2 step2,3
 func HandleAnMessage(c echo.Context)error{
 	AnMessage,err := TransferAnMessage(c)
-	ueContextId := c.Param("ueContextId")
 	if err != nil{
 		return c.String(http.StatusInternalServerError,"Gnb accept AnMessage failed")
 	}
-	err = c.String(http.StatusOK,"Gnb accept AnMessage succeed")
+	err = c.String(http.StatusOK,"Gnb accept AnMessage succeeded")
 	//
 	AmfAddress:= AMFSelection()
 	fmt.Printf("Selected AMF address is %s\n",AmfAddress)
 	N2Message := TransferAnMessageToN2Message(AnMessage)
-	SendN2Message(N2Message,AmfAddress,ueContextId)
+	SendN2Message(N2Message,AmfAddress)
 	return err
 }
 //把AnMessage Json转化为models.AnMessage结构体

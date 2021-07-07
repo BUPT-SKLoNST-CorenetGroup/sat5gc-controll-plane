@@ -12,7 +12,7 @@ package communication
 import (
 	"fmt"
 	"net/http"
-	"../../../../../../vendor/github.com/labstack/echo"
+	"github.com/labstack/echo"
 	"strings"
 
 )
@@ -36,7 +36,7 @@ func HandleIndex(c echo.Context)error{
 func NewRouter(e *echo.Group){
 	ServicesRouterRegistration(e)
 	//TODO 注册成功，进行log记录
-	fmt.Println("AMF standard api router registration succeed")
+	fmt.Println("注册成功")
 }
 
 //服务注册

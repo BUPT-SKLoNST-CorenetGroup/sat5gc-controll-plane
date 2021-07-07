@@ -15,6 +15,6 @@ func NonN2Relocation( ueContextTransferReqData *models.UeContextTransferReqData)
 }
 //TS29518 5.2.2.2.1.1 2a 根据ueContextId得到对应的UEContext
 //ueContextId可能为5G-GUTI或SUPI
-//func GetUEContext(ueContextId string)(models.UeContext,error){
-//	return models.UeContext{},nil
-//}
+func GetUEContext(ueContextId string)(models.UeContext,error){
+	return models.UeContext{},nil
+}

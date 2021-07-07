@@ -3,22 +3,13 @@ package main
 import (
 	"../../../nf_services/smf/nsmf_pdusession/services"
 	"github.com/labstack/echo"
-<<<<<<< HEAD:skl6g/nf_services/smf/nsmf_pdusession/nsmf_pdusession.go
-	"github.com/labstack/echo/middleware"
-	"net/http"
-	"os"
-	"source"
-	"skl6g/logs"
-	"skl6g/nf_services/smf/nsmf_pdusession/services"
-	"strconv"
-=======
->>>>>>> 3453758e654a29a69afc344bff0caad743aefd56:src/skl6g/nf_services/smf/nsmf_pdusession/nsmf_pdusession.go
 )
 
 func main(){
 
 	e := echo.New()
 	e.POST("/sm-contexts", services.PostSmContexts)
+	//e.POST("sm-contexts", services.SendPfcpEstablishmentRequestPackage)
 	services.Init()
 
 	services.ServicesRouterRegistration(e.Group(""))

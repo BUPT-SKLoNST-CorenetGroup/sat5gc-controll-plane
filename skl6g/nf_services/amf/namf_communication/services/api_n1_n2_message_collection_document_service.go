@@ -10,30 +10,38 @@
 package communication
 
 import (
-	"../../../../../../vendor/github.com/labstack/echo"
 	"../../models"
 	"../handler"
 	"encoding/json"
 	"fmt"
+	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
 )
 
+//changed by zyy
+//type struct db{
+//	 supi
+//	 pdusessionId
+//}
+
+//[]db
+
 // N1N2MessageTransfer - Namf_Communication N1N2 Message Transfer (UE Specific) service Operation
 //func (s *N1N2MessageCollectionDocumentApiService) N1N2MessageTransfer(ctx context.Context, ueContextId string, n1N2MessageTransferReqData N1N2MessageTransferReqData) (ImplResponse, error) {
 func N1N2MessageTransfer(c echo.Context) error{
-	fmt.Println("Enter N1N2MessageTransfer")
 	var N1N2MessageTransferReqData models.N1N2MessageTransferReqData
 	var N1N2MessageTransferRspData models.N1N2MessageTransferRspData
 	var ProblemDetails models.ProblemDetails
 	var N1N2MessageTransferError models.N1N2MessageTransferError
 	ueContextId := c.Param("ueContextId")
-	pduSessionId := N1N2MessageTransferReqData.PduSessionId
 
-	ueContext3gpp := handler.GetUEContext(ueContextId,models.G3PP_ACCESS);
-	ueContextNon3gpp := handler.GetUEContext(ueContextId,models.G3PP_ACCESS);
-	//若UEContext不存在，返回CONTEXT_NOT_FOUND
-	if ueContext3gpp == nil && ueContextNon3gpp == nil{
+	//changed by zyy
+	//models.G3PP_ACCESS
+
+	//根据ueContextId找到对应的UEContext
+	ueContext,err := handler.GetUEContext(ueContextId)
+	if err != nil{
 		ProblemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
 		ProblemDetailsJson,err := json.Marshal(ProblemDetails)
 		if err != nil{
@@ -43,7 +51,8 @@ func N1N2MessageTransfer(c echo.Context) error{
 	}
 
 	// 从request中取body
-	result, err := ioutil.ReadAll(c.Request().Body)
+	var result []byte
+	result, err = ioutil.ReadAll(c.Request().Body)
 	if err != nil {
 		fmt.Println("ioutil.ReadAll err:", err)
 		return err
@@ -54,44 +63,38 @@ func N1N2MessageTransfer(c echo.Context) error{
 		fmt.Println("json.Unmarshal err:", err)
 		return err
 	}
-	fmt.Println("Receive SmContextUpdateData:",string(result))
 	var returncode = 200
-	/*-----------------------------------测试----------------------------------*/
-	//N1N2MessageTransferRspData.Cause = models.N1_N2_TRANSFER_INITIATED
-	//fmt.Println("111 return N1N2MessageTransferRspData")
-	//return c.JSON(returncode,N1N2MessageTransferRspData)
 	/*-----------------------------------错误处理----------------------------------*/
-
-	if ueContext3gpp != nil &&
-		handler.AlreadyExistOngoingHigherORSamePriorityPagingProcedure(){
+	if GetUEAccessType(ueContext) == "3GPP" &&
+		AlreadyExistOngoingHigherORSamePriorityPagingProcedure(){
 		returncode = http.StatusConflict
 		ProblemDetails.Cause = "HIGHER_PRIORITY_REQUEST_ONGOING"
-	}else if handler.ExistOngoingRegistrationProcedure(){
+	}else if ExistOngoingRegistrationProcedure(){
 		returncode = http.StatusConflict
 		ProblemDetails.Cause = "TEMPORARY_REJECT_REGISTRATION_ONGOING"
-	}else if handler.TransferN2PDUSessionResourceModifyRequestTo5GAN() == true ||
-		handler.TransferN2PDUSessionResourceReleaseCommandTo5GAN() == true &&
-			handler.GetUEState(*ueContext3gpp,handler.GetCurrentPDUSessionAccessType()) == "CM-IDLE"{
+	}else if TransferN2PDUSessionResourceModifyRequestTo5GAN() == true ||
+		TransferN2PDUSessionResourceReleaseCommandTo5GAN() == true &&
+		GetUEState(ueContext,GetCurrentPDUSessionAccessType()) == "CM-IDLE"{
 		returncode = http.StatusConflict
 		ProblemDetails.Cause = "UE_IN_CM_IDLE_STATE"
-	}else if handler.ExistOngoingN2HandoverProcedure() ||
-		handler.ExistOngoingXnHandoverProcedure() &&
-			handler.AMFRejectsTheRequestDueToTheOngoingHandover(){
+	}else if ExistOngoingN2HandoverProcedure() ||
+		ExistOngoingXnHandoverProcedure() &&
+		AMFRejectsTheRequestDueToTheOngoingHandover(){
 		returncode = http.StatusConflict
 		ProblemDetails.Cause = "TEMPORARY_REJECT_HANDOVER_ONGOING"
-	}else if handler.GetRatType() == models.NBIOT &&
-		handler.GetUEActivePDUSessionsSum() == 2{
+	}else if GetRatType() == models.NBIOT &&
+			GetUEActivePDUSessionsSum() == 2{
 		returncode = http.StatusConflict
 		ProblemDetails.Cause = "MAX_ACTIVE_SESSIONS_EXCEEDED"
-	}else if handler.UEIsInNonAllowedArea() &&
-		handler.ServiceRequestIsNotForRegulatoryPrioritizedService(){
+	}else if UEIsInNonAllowedArea() &&
+			ServiceRequestIsNotForRegulatoryPrioritizedService(){
 		returncode = http.StatusForbidden
 		ProblemDetails.Cause = "UE_IN_NON_ALLOWED_AREA"
-	}else if handler.NFSendN1LPPMessageToUe() &&
-		handler.UESupportLPPInN1Mode() == false{
+	}else if NFSendN1LPPMessageToUe() &&
+			UESupportLPPInN1Mode() == false{
 		returncode = http.StatusForbidden
 		ProblemDetails.Cause = "UE_WITHOUT_N1_LPP_SUPPORT"
-	}else if handler.UEIsUnReachable() == true{
+	}else if UEIsReachable() == false{
 		returncode = http.StatusGatewayTimeout
 		ProblemDetails.Cause = "UE_NOT_REACHABLE"
 	}
@@ -106,85 +109,151 @@ func N1N2MessageTransfer(c echo.Context) error{
 		return c.JSON(returncode,N1N2MessageTransferErrorJson)
 	}
 
-	/*-----------------------------------主逻辑-----------------------------------*/
+	/*-----------------------------------业务逻辑-----------------------------------*/
 
 	//TS 29.518 5.2.2.3.1.2 2xx Response Cases case A
-	if  handler.GetUEState(*ueContext3gpp,"3GPP") == "CM-IDLE" &&
-		ueContext3gpp != nil{
+	if  GetUEState(ueContext,"3GPP") == "CM-IDLE" &&
+		GetUEAccessType(ueContext) == "3GPP"{
 		if N1N2MessageTransferReqData.SkipInd == true{
 			N1N2MessageTransferRspData.Cause = models.N1_MSG_NOT_TRANSFERRED
 			returncode = http.StatusOK
-		}else if handler.InvokedAsynchronousTypeCommunication(){
+		}else if InvokedAsynchronousTypeCommunication(){
 			//TODO-1.update the UE context
-			handler.UpdateUEContext()
+			UpdateUEContext()
 			//TODO-2.store N1 and/or N2 information
-			handler.StoreN1N2Information()
+			StoreN1N2Information()
 			//TODO-3.when the UE becomes reachable initiate communication with the UE and/or 5G-AN
-			if handler.UEIsUnReachable() == false {
-				handler.InitCommunicationWithUE5GAN()
+			if UEIsReachable() {
+				InitCommunicationWithUE5GAN()
 			}
 			/*TODO-4.AMF shall provide the URI of the resource in the AMF in the "Location" header of the response
 			  TODO-which contains information regarding the stored N1/N2 message*/
-			handler.AMFProvideURIInLocation()
+			AMFProvideURIInLocation()
 
 			N1N2MessageTransferRspData.Cause = models.WAITING_FOR_ASYNCHRONOUS_TRANSFER
 			returncode = http.StatusAccepted
-		}else if handler.PagingIssuedUEInCMIDLEReachableFor3GPPAccess(){//if paging is issued when the UE is in CM-IDLE and reachable for 3GPP access
+		}else if PagingIssuedUEInCMIDLEReachableFor3GPPAccess(){//if paging is issued when the UE is in CM-IDLE and reachable for 3GPP access
 			N1N2MessageTransferRspData.Cause = models.ATTEMPTING_TO_REACH_UE
 			returncode = http.StatusAccepted
 		}
-	}else if handler.GetUEState(*ueContextNon3gpp,"Non_3GPP") == "CM-IDLE" &&
-		handler.GetUEState(*ueContext3gpp,"3GPP") == "CM-CONNECTED" &&
-		ueContextNon3gpp != nil{//TS 29.518 5.2.2.3.1.2 2xx Response Cases case B
-		if handler.OnlyN1NASSMmessageWithoutAssociatedN2SMInformation(N1N2MessageTransferReqData) &&
-			handler.AMF.ListOfPduAccessType[pduSessionId] == models.G3PP_ACCESS &&
-			handler.GetUEState(*ueContext3gpp,"3GPP") == "CM-CONNECTED"{
+	}else if GetUEState(ueContext,"Non_3GPP") == "CM-IDLE" &&
+			 GetUEState(ueContext,"3GPP") == "CM-CONNECTED" &&
+			 GetUEAccessType(ueContext) == "Non_3GPP"{//TS 29.518 5.2.2.3.1.2 2xx Response Cases case B
+		if OnlyN1NASSMmessageWithoutAssociatedN2SMInformation() &&
+			GetCurrentPDUSessionAccessType() == "Non_3GPP" &&
+			GetUEState(ueContext,"3GPP") == "CM-CONNECTED"{
 			N1N2MessageTransferRspData.Cause = models.N1_N2_TRANSFER_INITIATED
 			returncode = http.StatusOK
-			handler.InitN1NASSMmessageVia3GPPAccess()//通过3GPP接入初始化N1 NAS SM message transfer
-		}else if handler.GetUEState(*ueContext3gpp,"3GPP") == "CM-CONNECTED" &&
-				handler.ExecuteNASNotificationProcedure(){
+			InitN1NASSMmessageVia3GPPAccess()//通过3GPP接入初始化N1 NAS SM message
+		}else if ExecuteNASNotificationProcedure(){
 			N1N2MessageTransferRspData.Cause = models.ATTEMPTING_TO_REACH_UE
 			returncode = http.StatusOK
 		}
-	}else if handler.GetUEState(*ueContextNon3gpp,"Non_3GPP") == "CM-IDLE" &&
-		handler.GetUEState(*ueContext3gpp,"3GPP") == "CM-IDLE" &&
-			ueContextNon3gpp != nil{
+	}else if GetUEState(ueContext,"Non_3GPP") == "CM-IDLE" &&
+			 GetUEState(ueContext,"3GPP") == "CM-IDLE" &&
+			 GetUEAccessType(ueContext) == "Non_3GPP"{
 			//TODO-1. All the bullets specified in Case A are applicable.
 
 			//TODO-2. 存储3GPP接入相关的N1/N2信息，且当UE回复服务请求时，应该使用存储的N1/N2消息初始化与UE/5G-AN的通信
-		handler.StoreN1N2InformationRelatedTo3GPPAccess()
+			StoreN1N2InformationRelatedTo3GPPAccess()
 			//TODO-3. 如果没有收到N2信息且AMF初始化UE传呼，存储与非3GPP接入N1 NAS SM信息，之后当UE回复服
-			//TODO    务请求，AMF应该使用存储的N1信息通过3GPP接入初始化与UE的通信
-		handler.StoreN1NASSMInformationRelatedToNon_3GPPaccess()
+			//务请求，AMF应该使用存储的N1信息通过3GPP接入初始化与UE的通信
+			StoreN1NASSMInformationRelatedToNon_3GPPaccess()
 			/*TODO-4. 当UE用List Of Allowed PDU Sessions作为回复且N2信息的非3GPP的PDU会话包含在列表中，通知唤
-			  TODO-   起服务操作的SMF，PDU会话的接入类型可以由非3GPP接入变为3GPP接入或者5*/
-			if handler.UEResponseLOAPS() == true && handler.Non_3GPPPDUSessionOfN2InformationIsInTheList() == true{
-				handler.InformSMFWhichInvokedTheServiceOperation()
-			}else if handler.PagingHasFailed() == true || handler.NASNotificationHasFailed() == true||
-				(handler.UEResponseLOAPS() == true && handler.Non_3GPPPDUSessionOfN2InformationIsInTheList() == false){
+			  TODO-   起服务操作的SMF，PDU会话的接入类型可以由非3GPP接入变为3GPP接入或者*/
+			if UEResponseLOAPS() == true && Non_3GPPPDUSessionOfN2InformationIsInTheList() == true{
+				InformSMFWhichInvokedTheServiceOperation()
+			}else if PagingHasFailed() == true || NASNotificationHasFailed() == true||
+				(UEResponseLOAPS() == true && Non_3GPPPDUSessionOfN2InformationIsInTheList() == false){
 				/*TODO-5. 当AMF确定了传呼或者NAS Notification已经失败，或者当UE回复List Of Allowed PDU Sessions
 				  TODO-   且N2信息的非3GPP的PDU会话不在列表中，如果提供了Notification URI，则通知唤起服务的NF*/
-				if handler.GetNotificationURI() == true {
-					handler.InformNFWhichInvokedTheServiceOperation()
+				if GetNotificationURI() == true {
+					InformNFWhichInvokedTheServiceOperation()
 				}
 			}
+
+
 	}
-	//保存Pdu会话对应的smfId
-	handler.AMF.ListOfSmfId[N1N2MessageTransferReqData.PduSessionId] = N1N2MessageTransferReqData.SmfId
-	fmt.Println("111 return N1N2MessageTransferRspData")
-	c.JSON(returncode,N1N2MessageTransferRspData)
-	//step12——处理N2 Pdu Session Request/Response
-	handler.HandleN2PduSession(N1N2MessageTransferReqData,ueContextId)
-	return nil
+
+	//返回消息
+	N1N2MessageTransferRspDataJson,err := json.Marshal(N1N2MessageTransferRspData)
+	if err != nil{
+		fmt.Println("json.Marshal error",err)
+		return err
+	}
+	return c.JSON(returncode,N1N2MessageTransferRspDataJson)
 }
 
+//TS 29.518 5.2.2.3.1.2 更新UE上下文
+func UpdateUEContext(){}
+//TS 29.518 5.2.2.3.1.2 存储N1N2信息
+func StoreN1N2Information(){}
+//TS 29.518 5.2.2.3.1.2 UE是否可达
+func UEIsReachable()bool{return false}
+//TS 29.518 5.2.2.3.1.2 AMF初始化和UE/RAN的通信
+func InitCommunicationWithUE5GAN(){}
+//TS 29.518 5.2.2.3.1.2 AMF在回复的Location头部中提供资源的URI，包含有存储的N1N2信息
+func AMFProvideURIInLocation(){}
+//TS 29.518 5.2.2.3.1.2 判断UE的状态
+func GetUEState(ueContext models.UeContext,AccessType string)string{return "CM-IDLE"}
+//TS 29.518 5.2.2.3.1.2 判断UE的接入类型
+func GetUEAccessType(ueContext models.UeContext)models.AccessType{return "3GPP"}
+//TS 29.518 5.2.2.3.1.2 判断异步类型通信是否被唤起且未寻呼UE
+func InvokedAsynchronousTypeCommunication()bool{return false}
+//TS 29.518 5.2.2.3.1.2 当UE处于CM-IDLE状态且可达3GPP接入，发起寻呼
+func PagingIssuedUEInCMIDLEReachableFor3GPPAccess()bool{return false}
+//TS 29.518 5.2.2.3.1.2 调用者（如SMF）请求只发送没有任何相关N2 SM信息的N1 NAS SM 信息
+func OnlyN1NASSMmessageWithoutAssociatedN2SMInformation()bool{return false}
+//TS 29.518 5.2.2.3.1.2 判断当前pdu会话的接入类型
+func GetCurrentPDUSessionAccessType()string{return "3GPP"}
+//TS 29.518 5.2.2.3.1.2 通过3GPP接入初始化N1 NAS SM message
+func InitN1NASSMmessageVia3GPPAccess(){}
+//TS 29.518 5.2.2.3.1.2 执行了NAS Notification 程序
+func ExecuteNASNotificationProcedure()bool{return false}
+//TS 29.518 5.2.2.3.1.2 存储3GPP接入相关的N1/N2信息
+func StoreN1N2InformationRelatedTo3GPPAccess(){}
+//TS 29.518 5.2.2.3.1.2 存储与非3GPP接入N1 NAS SM信息
+func StoreN1NASSMInformationRelatedToNon_3GPPaccess(){}
+//TS 29.518 5.2.2.3.1.2 UE用List Of Allowed PDU Sessions作为回复
+func UEResponseLOAPS()bool{return false}
+//TS 29.518 5.2.2.3.1.2 N2信息的非3GPP的PDU会话是否在列表中
+func Non_3GPPPDUSessionOfN2InformationIsInTheList()bool{return false}
+//TS 29.518 5.2.2.3.1.2 通知唤起服务操作的SMF，PDU会话的接入类型可以由非3GPP接入变为3GPP接入
+func InformSMFWhichInvokedTheServiceOperation(){}
+//TS 29.518 5.2.2.3.1.2 传呼已经失败
+func PagingHasFailed()bool{return false}
+//TS 29.518 5.2.2.3.1.2 NAS Notification已经失败
+func NASNotificationHasFailed()bool{return false}
+//TS 29.518 5.2.2.3.1.2 得到NF提供的Notification URI
+func GetNotificationURI()bool{return false}
+//TS 29.518 5.2.2.3.1.2 通知唤起服务的NF
+func InformNFWhichInvokedTheServiceOperation(){}
 
-
-
-
-
-
-
+/*4xx错误处理部分*/
+//已经存在进行中的更高或同等优先级的传呼程序
+func AlreadyExistOngoingHigherORSamePriorityPagingProcedure()bool{return false}
+//已经有正在进行的注册程序
+func ExistOngoingRegistrationProcedure()bool{return false}
+//请求要转移N2 PDU Session Resource Modify Request to a 5G-AN
+func TransferN2PDUSessionResourceModifyRequestTo5GAN()bool{return false}
+//请求要转移N2 PDU Session Resource Release Command to a 5G-AN
+func TransferN2PDUSessionResourceReleaseCommandTo5GAN()bool{return false}
+//有一个进行中的Xn handover
+func ExistOngoingXnHandoverProcedure()bool{return false}
+//有一个进行中的N2 handover
+func ExistOngoingN2HandoverProcedure()bool{return false}
+//由于存在进行中的handover，AMF拒绝这个request
+func AMFRejectsTheRequestDueToTheOngoingHandover()bool{return false}
+//得到rat类型
+func GetRatType()models.RatType{return models.NBIOT}
+//UE已经有2个带有活动的用户面资源的PDU会话
+func GetUEActivePDUSessionsSum()int{return 1}
+//UE处于Non-Allowed Area
+func UEIsInNonAllowedArea()bool{return false}
+//服务请求不适用于监管优先服务
+func ServiceRequestIsNotForRegulatoryPrioritizedService()bool{return true}
+//调用者NF请求发送N1 LPP消息给UE
+func NFSendN1LPPMessageToUe()bool{return false}
+//UE声明在注册阶段不支持N1模式的LPP
+func UESupportLPPInN1Mode()bool{return false}
 //
-

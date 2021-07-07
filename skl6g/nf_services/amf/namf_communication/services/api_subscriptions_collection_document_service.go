@@ -9,7 +9,7 @@
 
 package communication
 
-import "../../../../../../vendor/github.com/labstack/echo"
+import "github.com/labstack/echo"
 
 // AMFStatusChangeSubscribe - Namf_Communication AMF Status Change Subscribe service Operation
 //func (s *SubscriptionsCollectionDocumentApiService) AMFStatusChangeSubscribe(ctx context.Context, subscriptionData SubscriptionData) (ImplResponse, error) {

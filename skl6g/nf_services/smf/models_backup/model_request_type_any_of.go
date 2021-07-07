@@ -12,9 +12,3 @@ package models
 type RequestTypeAnyOf string
 
 // List of RequestTypeAnyOf
-const (
-	INITIAL_REQUEST                RequestTypeAnyOf = "INITIAL_REQUEST"
-	EXISTING_PDU_SESSION           RequestTypeAnyOf = "EXISTING_PDU_SESSION"
-	INITIAL_EMERGENCY_REQUEST      RequestTypeAnyOf = "INITIAL_EMERGENCY_REQUEST"
-	EXISTING_EMERGENCY_PDU_SESSION RequestTypeAnyOf = "EXISTING_EMERGENCY_PDU_SESSION"
-)

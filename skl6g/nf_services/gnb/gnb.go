@@ -1,17 +1,15 @@
-package main
+package gnb
 
 import (
-	"../../../../vendor/github.com/labstack/echo"
-	"../../config"
+	"github.com/labstack/echo"
 	"./handler"
-	"fmt"
+	"../config"
 )
 
 
 func main(){
-	e := echo.New()
-	handler.NewRouter(*e.Group(""))//注册路由
+	c := echo.New()
+	handler.NewRouter(*c.Group(""))//注册路由
 	GnbAddress := config.Ip+":"+config.GnbPort
-	fmt.Printf("Gnb server address:%s\n",GnbAddress)
-	e.Start(GnbAddress)
+	c.Start(GnbAddress)
 }
