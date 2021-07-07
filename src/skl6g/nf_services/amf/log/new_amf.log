@@ -1,12 +1,11 @@
-{"level":"INFO","ts":"2021-06-29T16:52:47.148+0800","caller":"handler/init.go:79","msg":"[AMF]Initialization"}
-{"level":"INFO","ts":"2021-06-29T16:52:47.159+0800","caller":"handler/routers.go:14","msg":"[AMF]Customized Function Routers Registration"}
-{"level":"INFO","ts":"2021-06-29T16:52:47.159+0800","caller":"services/routers.go:31","msg":"[AMF]Services Routers Registration"}
-{"level":"INFO","ts":"2021-06-29T16:52:47.159+0800","caller":"namf_communication/namf_communication.go:23","msg":"[AMF]Bind IP Address","ip":"","port":"8082"}
-{"level":"INFO","ts":"2021-06-29T16:55:16.691+0800","caller":"handler/n2_message.go:43","msg":"[AMF]UE Registration step 3:Accept N2Message"}
-{"level":"INFO","ts":"2021-06-29T16:55:16.698+0800","caller":"handler/n2_message.go:67","msg":"[AMF]UE Registration step 4:Request UEContextTransfer Service"}
-{"level":"INFO","ts":"2021-06-29T16:55:16.699+0800","caller":"handler/n2_message.go:96","msg":"[AMF]UE Registration step 5:Receive UEContextTransfer Service Response"}
-{"level":"INFO","ts":"2021-06-29T16:55:16.700+0800","caller":"handler/n2_message.go:120","msg":"[AMF]UE Registration step 5-1:Request RegistrationStatusUpdate Service"}
-{"level":"INFO","ts":"2021-06-29T16:55:16.700+0800","caller":"handler/n2_message.go:146","msg":"[AMF]UE Registration step 5-2:Receive RegStatusUpdate Response"}
-{"level":"INFO","ts":"2021-06-29T16:55:16.700+0800","caller":"handler/n2_message.go:153","msg":"[AMF]UE Registration Steps 6——20 Skip"}
-{"level":"INFO","ts":"2021-06-29T17:14:37.322+0800","caller":"handler/n2_message.go:43","msg":"[AMF]UE Registration step 3:Accept N2Message"}
-{"level":"INFO","ts":"2021-06-29T17:14:37.322+0800","caller":"handler/n2_message.go:153","msg":"[AMF]UE Registration Steps 6——20 Skip"}
+{"level":"INFO","ts":"2021-07-07T15:25:50.212+0800","caller":"handler/init.go:88","msg":"[AMFContext]Initialization"}
+{"level":"INFO","ts":"2021-07-07T15:25:50.225+0800","caller":"handler/routers.go:14","msg":"[AMF]Customized Function Routers Registration"}
+{"level":"INFO","ts":"2021-07-07T15:25:50.225+0800","caller":"services/routers.go:31","msg":"[AMF]Services Routers Registration"}
+{"level":"INFO","ts":"2021-07-07T15:25:50.225+0800","caller":"namf_communication/namf_communication.go:23","msg":"[AMF]Bind IP Address","ip":"","port":"8082"}
+{"level":"INFO","ts":"2021-07-07T15:26:49.077+0800","caller":"handler/n2_message.go:44","msg":"[AMF]UE Registration step 3:Accept N2Message"}
+{"level":"INFO","ts":"2021-07-07T15:26:49.082+0800","caller":"handler/n2_message.go:68","msg":"[AMF]UE Registration step 4:Request UEContextTransfer Service"}
+{"level":"INFO","ts":"2021-07-07T15:26:49.084+0800","caller":"handler/n2_message.go:98","msg":"[AMF]UE Registration step 5:Receive UEContextTransfer Service Response"}
+{"level":"INFO","ts":"2021-07-07T15:26:49.084+0800","caller":"handler/n2_message.go:122","msg":"[AMF]UE Registration step 5-1:Request RegistrationStatusUpdate Service"}
+{"level":"INFO","ts":"2021-07-07T15:26:49.084+0800","caller":"handler/n2_message.go:149","msg":"[AMF]UE Registration step 5-2:Receive RegStatusUpdate Response"}
+{"level":"INFO","ts":"2021-07-07T15:26:49.084+0800","caller":"handler/n2_message.go:156","msg":"[AMF]UE Registration Steps 6——20 Skip"}
+{"level":"INFO","ts":"2021-07-07T15:26:49.087+0800","caller":"handler/registration_accept.go:54","msg":"[AMF]Gnb accept registration accept succeed"}

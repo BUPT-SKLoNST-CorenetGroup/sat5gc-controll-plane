@@ -3,6 +3,8 @@ package handler
 import (
 	"encoding/json"
 	"fmt"
+	"source/src/skl6g/config"
+	"source/src/skl6g/nf_services/amf/models"
 )
 
 //生成An message json

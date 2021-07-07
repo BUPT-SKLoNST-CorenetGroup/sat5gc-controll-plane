@@ -1,5 +1,7 @@
 package handler
 
+import "source/src/skl6g/nf_services/amf/models"
+
 //来源:TS29518 5.2.2.2.1.1 2a
 //功能:完整性检测
 //NAS层——不予执行

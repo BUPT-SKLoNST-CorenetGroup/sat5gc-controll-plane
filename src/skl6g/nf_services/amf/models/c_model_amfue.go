@@ -4,8 +4,8 @@ package models
 type AMFUe struct {
 	/* Ue Identity*/
 	PlmnId              PlmnId
-	Suci                Suci
-	Supi                Supi
+	Suci                string
+	Supi                string
 	UnauthenticatedSupi bool
 	Gpsi                string
 	Pei                 string
@@ -19,10 +19,12 @@ type AMFUe struct {
 
 	ServingAmfChanged bool
 
-	RegistrationRequest *UeContextTransferReqData
+	UeContextTransferReqData *UeContextTransferReqData
 	AccessType          map[AccessType]bool
 	/* Pdu Sesseion */
 	SmContextList map[int32]*SmContext
 
 	AMFRan *AMFRan
+
+	SeafData SeafData
 }

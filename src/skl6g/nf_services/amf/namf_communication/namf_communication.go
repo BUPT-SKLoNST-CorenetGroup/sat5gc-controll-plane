@@ -4,6 +4,8 @@ import (
 	"github.com/labstack/echo"
 	"go.uber.org/zap"
 	"os"
+	"source/src/skl6g/nf_services/amf/namf_communication/handler"
+	communication "source/src/skl6g/nf_services/amf/namf_communication/services"
 )
 
 func main() {

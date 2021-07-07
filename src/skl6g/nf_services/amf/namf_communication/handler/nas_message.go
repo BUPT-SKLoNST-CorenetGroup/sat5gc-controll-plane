@@ -33,6 +33,9 @@ import (
 	"go.uber.org/zap"
 	"io/ioutil"
 	"net/http"
+	"source/src/skl6g/config"
+	"source/src/skl6g/nf_services/amf/models"
+	smodels "source/src/skl6g/nf_services/smf/models"
 )
 
 //HandleNasMessage customized
@@ -57,11 +60,11 @@ func HandleNasMessage(c echo.Context) error {
 	Logger.Info("[AMF]Pdu Session Establishment Step 1:Accept Pdu Session Establishment Request")
 	//fmt.Println("NasMessage:",NasMessage)
 	/*------------------------------Pdu Session Establishment Step 1------------------------------*/
-	ueContext := GetUEContext(ueContextId, NasMessage.AccessType)
+	amfUe := GetAMFUe(ueContextId, NasMessage.AccessType)
 	if NasMessage.PduSessionType == models.Initial_Request {
 		//PDU Session ID未用于任何已存在的UE的Pdu Sessions中
-		for _, y := range ueContext.SessionContextList {
-			if y.PduSessionId == NasMessage.PduSessionId {
+		for _, y := range amfUe.SmContextList {
+			if y.PduSessionContext.PduSessionId == NasMessage.PduSessionId {
 				problemDetails := models.ProblemDetails{
 					Cause: "PDU Session ID Existed",
 				}
@@ -79,15 +82,15 @@ func HandleNasMessage(c echo.Context) error {
 		NasMessage.Snssai = append(NasMessage.Snssai, GetSnssai())
 	}
 	//Pdu session id与Snssai 对应关系添加到map中
-	AMF.ListOfPduSessionSnssai[NasMessage.PduSessionId] = &NasMessage.Snssai[0]
+	AMFContext.Ue[ueContextId].SmContextList[NasMessage.PduSessionId].PduSessionContext.SNssai = NasMessage.Snssai[0]
 	//Pdu session id关联Pdu session access type
-	AMF.ListOfPduAccessType[NasMessage.PduSessionId] = NasMessage.AccessType
+	AMFContext.Ue[ueContextId].SmContextList[NasMessage.PduSessionId].PduSessionContext.AccessType = NasMessage.AccessType
 	/*------------------------------Pdu Session Establishment Step 3------------------------------*/
 	smfAddress := SmfSelection()
 	smContextCreateData := smodels.SmContextCreateData{
 		G5GUTI:       ueContextId,
-		Supi:         ueContext.Supi,
-		Pei:          ueContext.Pei,
+		Supi:         amfUe.Supi,
+		Pei:          amfUe.Pei,
 		PduSessionId: NasMessage.PduSessionId,
 		Dnn:          NasMessage.Dnn,
 		SNssai:       smodels.Snssai(NasMessage.Snssai[0]),
@@ -122,7 +125,7 @@ func HandleNasMessage(c echo.Context) error {
 	Logger.Info("[AMF]" + (string(body)) + info)
 	//fmt.Println(string(body))
 	//保存pdu session对应的smf id
-	AMF.ListOfSmfId[smContextCreatedData.PduSessionId] = smContextCreatedData.SmContextId
+	AMFContext.Ue[ueContextId].SmContextList[NasMessage.PduSessionId].SmfID = smContextCreatedData.SmContextId
 	//fmt.Printf("PduSessionId is %d,SmContextId is %s\ntest succeed\n",smContextCreatedData.PduSessionId,
 	//	smContextCreatedData.SmContextId)
 	return nil

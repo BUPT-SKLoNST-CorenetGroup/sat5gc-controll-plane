@@ -1,5 +1,7 @@
 package handler
 
+import "source/src/skl6g/nf_services/amf/models"
+
 /*
 *用于ue_context的函数
  */

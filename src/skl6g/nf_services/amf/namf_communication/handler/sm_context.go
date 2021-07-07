@@ -18,13 +18,16 @@ import (
 	"go.uber.org/zap"
 	"io/ioutil"
 	"net/http"
+	"source/src/skl6g/config"
+	"source/src/skl6g/nf_services/amf/models"
+	smodels "source/src/skl6g/nf_services/smf/models"
 )
 
 //HandleSmContextCreatedData customized
 //功能:处理SmContextCreatedData
 func HandleSmContextCreatedData(c echo.Context) error {
-	var smContextCreatedData models.SmContextCreatedData
-	smContextId := c.Param("smContextId")
+	var smContextCreatedData smodels.SmContextCreatedData
+	ueContextId := c.Param("ueContextId")
 	/*------------------------------解包------------------------------*/
 	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
@@ -40,6 +43,12 @@ func HandleSmContextCreatedData(c echo.Context) error {
 	//fmt.Println("smContextCreatedData:",string(result))
 
 	//保存pdu session到smContextId的映射
-	AMF.ListOfSmfId[smContextCreatedData.PduSessionId] = smContextId
+	smContext := models.SmContext{
+		SmfID: smContextCreatedData.SmContextId,
+		SmfUri: config.SmfIp+":"+config.SmfPort,
+		UserLocation: models.UserLocation{},
+		PduSessionContext: &models.PduSessionContext{},
+	}
+	AMFContext.Ue[ueContextId].SmContextList[smContextCreatedData.PduSessionId] = &smContext
 	return nil
 }

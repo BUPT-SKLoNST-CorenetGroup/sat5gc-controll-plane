@@ -1,6 +1,8 @@
 package handler
 
-import ()
+import (
+	"source/src/skl6g/nf_services/amf/models"
+)
 
 //TS 29.518 5.2.2.3.1.2 更新UE上下文
 func UpdateUEContext() {}
@@ -18,7 +20,7 @@ func InitCommunicationWithUE5GAN() {}
 func AMFProvideURIInLocation() {}
 
 //TS 29.518 5.2.2.3.1.2 判断UE的状态
-func GetUEState(ueContext models.UeContext, AccessType string) string { return "CM-IDLE" }
+func GetUEState(amfUe *models.AMFUe, AccessType string) string { return "CM-IDLE" }
 
 //TS 29.518 5.2.2.3.1.2 判断异步类型通信是否被唤起且未寻呼UE
 func InvokedAsynchronousTypeCommunication() bool { return false }

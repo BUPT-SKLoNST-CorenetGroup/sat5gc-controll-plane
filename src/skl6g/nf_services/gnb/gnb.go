@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"github.com/labstack/echo"
+	"source/src/skl6g/config"
+	"source/src/skl6g/nf_services/gnb/handler"
 )
 
 func main() {

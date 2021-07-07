@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"fmt"
+	"source/src/skl6g/nf_services/amf/models"
 )
 
 //生成NasMessage的json格式

@@ -15,6 +15,8 @@ import (
 	"go.uber.org/zap"
 	"io/ioutil"
 	"net/http"
+	"source/src/skl6g/nf_services/amf/models"
+	"source/src/skl6g/nf_services/amf/namf_communication/handler"
 )
 
 // CancelRelocateUEContext - Namf_Communication CancelRelocateUEContext service Operation
@@ -49,9 +51,9 @@ func RegistrationStatusUpdate(c echo.Context) error {
 	handler.Logger.Info("[AMF]UE Registration Step 5-1:Accept RegistrationStatusUpdate Service Request,UeContextId is " + ueContextId)
 
 	/*------------------------------主逻辑------------------------------*/
-	ueContextTransferReqData := handler.AMF.ListOfUeContextTransferReqData[ueContextId]
+	ueContextTransferReqData := handler.AMFContext.Ue[ueContextId].UeContextTransferReqData
 	accessType := ueContextTransferReqData.AccessType
-	ueContext := handler.GetUEContext(ueContextId, accessType)
+	ueContext := handler.GetAMFUe(ueContextId, accessType)
 	if ueContext == nil {
 		problemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
 		return c.JSON(http.StatusNotFound, problemDetails)
@@ -68,8 +70,8 @@ func RegistrationStatusUpdate(c echo.Context) error {
 		if ueContextTransferReqData.AccessType == models.NON_3_GPP_ACCESS {
 			if ueContextTransferReqData.Reason == models.INIT_REG ||
 				(handler.SendCompleteUEContext(ueContextTransferReqData) &&
-					handler.GetUEContext(ueContextId, models.G3PP_ACCESS) != nil &&
-					handler.GetUEContext(ueContextId, models.NON_3_GPP_ACCESS) != nil &&
+					handler.GetAMFUe(ueContextId, models.G3PP_ACCESS) != nil &&
+					handler.GetAMFUe(ueContextId, models.NON_3_GPP_ACCESS) != nil &&
 					handler.N2Relocation(ueContextTransferReqData.PlmnId) == false) {
 				//保持仅含有non-3GPP接入相关的MM和PDU的UEContext（隐含释放3GPP接入的UEContext）
 				handler.ReleaseUEContextResource(ueContextId, models.G3PP_ACCESS)
@@ -110,8 +112,9 @@ func RelocateUEContext(c echo.Context) error { return nil }
 func UEContextTransfer(c echo.Context) error {
 	var ueContextTransferReqData models.UeContextTransferReqData
 	var ueContextTransferRspData models.UeContextTransferRspData
+	var amfUe *models.AMFUe
 	var ueContext *models.UeContext
-	var ueContextId string = c.Param("ueContextId")
+	var ueContextId = c.Param("ueContextId")
 	/*------------------------------解包------------------------------*/
 	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
@@ -125,16 +128,17 @@ func UEContextTransfer(c echo.Context) error {
 	handler.Logger.Info("[AMF]UE Registration Step 4:Accept UEContextTransfer Service Request,UeContextId is " + ueContextId)
 
 	/*------------------------------主逻辑------------------------------*/
-	//保存请求的ue的UeContextTransferReqData
-	handler.AMF.ListOfUeContextTransferReqData[ueContextId] = &ueContextTransferReqData
+
 
 	//根据ueContextId找到对应的UEContext
-	ueContext3GPP := handler.GetUEContext(ueContextId, models.G3PP_ACCESS)
-	ueContextNon3GPP := handler.GetUEContext(ueContextId, models.NON_3_GPP_ACCESS)
-	if ueContext3GPP == nil && ueContextNon3GPP == nil {
+	amfUe = handler.AMFContext.Ue[ueContextId]
+	if handler.AMFContext.Ue[ueContextId] == nil {
 		problemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
 		return c.JSON(http.StatusNotFound, problemDetails)
 	}
+
+	//保存请求的ue的UeContextTransferReqData
+	amfUe.UeContextTransferReqData = &ueContextTransferReqData
 
 	//INIT_REG和MOBI_REG需要检查完整性，MOBI_REG_UE_VALIDATED则不用
 	//完整性检测——NAS-MM层
@@ -151,46 +155,42 @@ func UEContextTransfer(c echo.Context) error {
 		//1.如果UE在（源）AMF中以不同的访问类型注册
 		//2.并且源AMF根据（目标）AMF的PLMN ID确定不能将N2接口重定位到（目标）AMF
 		//  则UE Context只含有supi
-		if handler.GetUEContext(ueContextId, ueContextTransferReqData.AccessType) == nil &&
+		if handler.GetAMFUe(ueContextId, ueContextTransferReqData.AccessType) == nil &&
 			handler.N2Relocation(ueContextTransferReqData.PlmnId) == false {
-			if ueContext3GPP != nil {
-				ueContext = &models.UeContext{Supi: ueContext3GPP.Supi}
-			} else if ueContextNon3GPP != nil {
-				ueContext = &models.UeContext{Supi: ueContextNon3GPP.Supi}
-			}
+				ueContext = &models.UeContext{Supi: amfUe.Supi}
 		} else { //否则，UE Context只把PDU Session Contexts置为空
-			ueContext = handler.GetUEContext(ueContextId, ueContextTransferReqData.AccessType)
-			if ueContext == nil {
+			if handler.GetAMFUe(ueContextId, ueContextTransferReqData.AccessType) == nil {
 				problemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
 				return c.JSON(http.StatusNotFound, problemDetails)
 			}
-			ueContext.SessionContextList = []models.PduSessionContext{}
+			ueContext = handler.TransferAMFUe2UEContext(amfUe)
+			ueContext.SessionContextList =[]models.PduSessionContext{}
 		}
 	} else if ueContextTransferReqData.Reason == models.MOBI_REG {
 		//1.如果在（源）AMF中为3GPP和非3GPP接入都注册了UE
 		//2.并且源AMF根据（目标）AMF的PLMN ID确定不能将N2接口重定位到非3GPP接入的（目标）AMF
 		//则发送包含有available MM和PDU Session Contexts的以3GPP接入的requested ueContext
-		if handler.GetUEContext(ueContextId, models.G3PP_ACCESS) != nil &&
-			handler.GetUEContext(ueContextId, models.NON_3_GPP_ACCESS) != nil &&
+		if handler.GetAMFUe(ueContextId, models.G3PP_ACCESS) != nil &&
+			handler.GetAMFUe(ueContextId, models.NON_3_GPP_ACCESS) != nil &&
 			ueContextTransferReqData.AccessType == models.NON_3_GPP_ACCESS &&
 			handler.N2Relocation(ueContextTransferReqData.PlmnId) == false {
-			ueContext = ueContext3GPP
+			ueContext = handler.TransferAMFUe2UEContext(handler.GetAMFUe(ueContextId, models.G3PP_ACCESS))
 		} else { //否则发送包含有available MM和PDU Session Contexts的complete ueContext，这里认为是请求的类型
 			if ueContextTransferReqData.AccessType == models.G3PP_ACCESS {
-				ueContext = ueContext3GPP
+				ueContext = handler.TransferAMFUe2UEContext(handler.GetAMFUe(ueContextId, models.G3PP_ACCESS))
 			} else if ueContextTransferReqData.AccessType == models.NON_3_GPP_ACCESS {
-				ueContext = ueContextNon3GPP
+				ueContext = handler.TransferAMFUe2UEContext(handler.GetAMFUe(ueContextId, models.NON_3_GPP_ACCESS))
 			}
 		}
 	} else if ueContextTransferReqData.Reason == models.MOBI_REG_UE_VALIDATED {
 		//返回值为200，UE Context包含PDU Session Contexts，不包含SeafData
-		ueContext = handler.GetUEContext(ueContextId, ueContextTransferReqData.AccessType)
-		if ueContext == nil {
+		if handler.GetAMFUe(ueContextId, ueContextTransferReqData.AccessType) == nil {
 			problemDetails := models.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
 			return c.JSON(http.StatusNotFound, problemDetails)
 		}
+		ueContext = handler.TransferAMFUe2UEContext(handler.GetAMFUe(ueContextId, ueContextTransferReqData.AccessType))
 		ueContext.SeafData = models.SeafData{}
-		ueContext.SessionContextList = handler.GetPduSessionList(ueContextId)
+		ueContext.SessionContextList = handler.GetPduSessionList(amfUe)
 	}
 	ueContextTransferRspData = models.UeContextTransferRspData{UeContext: *ueContext}
 	handler.Logger.Info("[AMF]UE Registration Step 5:Return UEContextTransfer Service Handled Result")

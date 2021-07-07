@@ -20,6 +20,9 @@ import (
 	"go.uber.org/zap"
 	"io/ioutil"
 	"net/http"
+	"source/src/skl6g/config"
+	cfginstance "source/src/skl6g/config/cfginstance"
+	"source/src/skl6g/nf_services/amf/models"
 )
 
 //HandleN2Message customized
@@ -44,7 +47,7 @@ func HandleN2Message(c echo.Context) error {
 	/*------------------------------主逻辑------------------------------*/
 	G5_GUTI := TransferG5_GUTI(N2Message.RegistrationRequest.G5_GUTI)
 	if N2Message.RegistrationRequest.UseG5_GUTI == true &&
-		GetUEContext(G5_GUTI, N2Message.RegistrationRequest.AccessType) == nil {
+		GetAMFUe(G5_GUTI, N2Message.RegistrationRequest.AccessType) == nil {
 		//1.请求Old AMF的UeContextTransfer服务
 		//根据N2Message生成UEContextTransferReqData
 		UEContextTransferReqData := generateUEContextTransferReqData(N2Message)

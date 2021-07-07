@@ -2,6 +2,7 @@ package handler
 
 import (
 	"fmt"
+	"source/src/skl6g/config"
 )
 
 func AMFSelection() string {
