@@ -215,7 +215,9 @@ void messageULNasTransportDecode(struct EncodeBuffer *encodeBuffer, struct Decod
 
     messagePDUSessionEstablishmentDecode(encodeBuffer, decodeBuffer);
 
-    
+    while(encodeBuffer->loc - start < encodeBuffer->len){
+        ieDecode(&(encodeBuffer->loc), decodeBuffer);
+    }
 }
 
 
@@ -243,6 +245,28 @@ void ieDecode(char** stream, struct DecodeStruct *decodeBuffer){
         
         case (uint8_t)0x53:
             ieFiveGSUpdateTypeDecode(stream, decodeBuffer);break;
+
+        case (uint8_t)0x28:
+            break;
+        
+        case (uint8_t)0x55:
+            break;
+
+        case (uint8_t)0x7B:
+            break;
+        
+        // Half octet ieId
+        default:{
+            uint8_t halfOctetIeId = ieType & (uint8_t)0xF0;
+
+            switch(halfOctetIeId){
+                case 0x90:
+                    break;
+
+                case 0xA0:
+                    break;
+            }
+        }
     }
 }
 
