@@ -247,24 +247,36 @@ void ieDecode(char** stream, struct DecodeStruct *decodeBuffer){
             ieFiveGSUpdateTypeDecode(stream, decodeBuffer);break;
 
         case (uint8_t)0x28:
-            break;
-        
-        case (uint8_t)0x55:
-            break;
+            ieFiveGSMCapabilityDecode(stream, decodeBuffer);break;
 
         case (uint8_t)0x7B:
-            break;
+            ieExtendedProtocolConfigurationOptionDecode(stream, decodeBuffer);break;
         
+        case (uint8_t)0x12:
+            iePDUSessionIdentity2Decode(stream, decodeBuffer);break;
+        
+        case (uint8_t)0x22:
+            ieNSSAIDecode(stream, decodeBuffer);break;
+
+        case (uint8_t)0x25:
+            ieDNNDecode(stream, decodeBuffer);break;
+
         // Half octet ieId
         default:{
             uint8_t halfOctetIeId = ieType & (uint8_t)0xF0;
 
             switch(halfOctetIeId){
                 case 0x90:
-                    break;
+                    iePDUSessionTypeDecode(stream, decodeBuffer);break;
 
                 case 0xA0:
-                    break;
+                    ieSSCModeDecode(stream, decodeBuffer);break;
+
+                case 0x80:
+                    ieRequestType(stream, decodeBuffer);break;
+                
+                default:
+                    fprintf(stderr, "ieId error - %.2lx\n", ieType);
             }
         }
     }
@@ -369,9 +381,10 @@ void ieUESecurityCapabilityDecode(char** stream, struct DecodeStruct *decodeBuff
     }
 }
 
-// 0x2F
+// 0x2F && 0x22
 void ieNSSAIDecode(char** stream, struct DecodeStruct *decodeBuffer){
-    if(**stream != (uint8_t)0x2F){
+    uint8_t ieType = **stream;
+    if(**stream != (uint8_t)0x2F || **stream != (uint8_t)0x22){
         fprintf(stderr, "No ieId for NSSAI\n");
     }
     else{
@@ -381,28 +394,56 @@ void ieNSSAIDecode(char** stream, struct DecodeStruct *decodeBuffer){
     uint8_t len = **stream;
     (*stream)++;
 
-    if(len == (uint8_t)1){
-        decodeBuffer->paramRegistrationRequest->SST = **stream;
-        (*stream)++;
+    if(ieType == 0x2F){
+        if(len == (uint8_t)4){
+            decodeBuffer->paramRegistrationRequest->SST = **stream;
+            (*stream)++;
 
-        uint32_t sd = **stream;
-        (*stream)++;
+            uint32_t sd = **stream;
+            (*stream)++;
 
-        sd = sd << 8 + **stream;
-        (*stream)++;
+            sd = sd << 8 + **stream;
+            (*stream)++;
 
-        sd = sd << 8 + **stream;
-        (*stream)++;
+            sd = sd << 8 + **stream;
+            (*stream)++;
 
-        sd = sd << 8 + **stream;
-        (*stream)++;
+            sd = sd << 8 + **stream;
+            (*stream)++;
 
-        decodeBuffer->paramRegistrationRequest->SD = sd;
+            decodeBuffer->paramRegistrationRequest->SD = sd;
+        }
+        else{
+            fprintf(stderr, "multiple NSSAI, TODO\n");
+            while(len--){
+                (*stream)+=5;
+            }
+        }
     }
     else{
-        fprintf(stderr, "multiple NSSAI, TODO\n");
-        while(len--){
-            (*stream)+=5;
+        if(len == (uint8_t)4){
+            decodeBuffer->paramULNasTransport->sst = **stream;
+            (*stream)++;
+
+            uint32_t sd = **stream;
+            (*stream)++;
+
+            sd = sd << 8 + **stream;
+            (*stream)++;
+
+            sd = sd << 8 + **stream;
+            (*stream)++;
+
+            sd = sd << 8 + **stream;
+            (*stream)++;
+
+            decodeBuffer->paramULNasTransport->sd = sd;
+        }
+        else{
+            fprintf(stderr, "multiple NSSAI, TODO\n");
+            while(len--){
+                (*stream)+=5;
+            }
         }
     }
 }
@@ -422,6 +463,152 @@ void ieFiveGSUpdateTypeDecode(char** stream, struct DecodeStruct *decodeBuffer){
     decodeBuffer->paramRegistrationRequest->typeSet = **stream;
     (*stream)++;
 }
+
+// // Half octet ieId
+// uint8_t halfOctetIeId = ieType & (uint8_t)0xF0;
+
+// switch(halfOctetIeId){
+//     case 0xA0:
+//         ieSSCModeDecode(stream, decodeBuffer);break;
+
+//     case 0x80:
+//         ieRequestType(stream, decodeBuffer);break;
+    
+//     default:
+//         fprintf(stderr, "ieId error - %.2lx\n", ieType);
+// }
+
+// 0x28
+void ieFiveGSMCapabilityDecode(char **stream, struct DecodeStruct *decodeBuffer){
+    if(**stream != (uint8_t)0x28){
+        fprintf(stderr, "No ieId for FiveGSMCapability\n");
+    }
+    else{
+        (*stream)++;
+    }
+
+    uint8_t len = **stream;
+    (*stream)++;
+
+    decodeBuffer->paramPDUSessionEstablishmentRequst->fiveGSMCapability = **stream;
+    (*stream)++;
+}
+
+// 0x7B
+void ieExtendedProtocolConfigurationOptionDecode(char **stream, struct DecodeStruct *decodeBuffer){
+    if(**stream != (uint8_t)0x7B){
+        fprintf(stderr, "No ieId for ExtendedProtocolConfigurationOption\n");
+    }
+    else{
+        (*stream)++;
+    }
+
+    uint16_t len = **stream;
+    (*stream)++;
+    len = len << 8 + **stream;
+    (*stream)++;
+
+    if(len != (uint16_t)7){
+        fprintf(stderr, "ExtendedProtocolConfigurationOption length error\n");
+    }
+
+    // don't care
+    (*stream)++;
+
+    uint16_t protocolContainerId1 = **stream;
+    (*stream)++;
+    protocolContainerId1 = protocolContainerId1 << 8 + **stream;
+    (*stream)++;
+
+    if(protocolContainerId1 == 0x000a){
+        decodeBuffer->paramPDUSessionEstablishmentRequst->ipAllocationViaNasLen = **stream;
+        (*stream)++;
+    }
+    else{
+        fprintf(stderr, "protocolContainerId error - %.4lx\n", protocolContainerId1);
+    }
+
+    uint16_t protocolContainerId2 = **stream;
+    (*stream)++;
+    protocolContainerId2 = protocolContainerId2 << 8 + **stream;
+    (*stream)++;
+
+    if(protocolContainerId1 == 0x000d){
+        decodeBuffer->paramPDUSessionEstablishmentRequst->dnsServerLen = **stream;
+        (*stream)++;
+    }
+    else{
+        fprintf(stderr, "protocolContainerId error - %.4lx\n", protocolContainerId2);
+    }
+}
+
+// 0x12
+void iePDUSessionIdentity2Decode(char **stream, struct DecodeStruct *decodeBuffer){
+    if(**stream != (uint8_t)0x12){
+        fprintf(stderr, "No ieId for EPDUSessionIdentity2\n");
+    }
+    else{
+        (*stream)++;
+    }
+
+    decodeBuffer->paramULNasTransport->pduSessionId = **stream;
+    (*stream)++;
+}
+
+// 0x25
+void ieDNNDecode(char **stream, struct DecodeStruct *decodeBuffer){
+    if(**stream != (uint8_t)0x25){
+        fprintf(stderr, "No ieId for DNN\n");
+    }
+    else{
+        (*stream)++;
+    }
+
+    uint8_t len = **stream;
+    decodeBuffer->paramULNasTransport->dnnLen = **stream;
+    (*stream)++;
+
+    decodeBuffer->paramULNasTransport->dnn = calloc(len, sizeof(uint8_t));
+    memcpy(decodeBuffer->paramULNasTransport->dnn, *stream, len);
+    (*stream)+=len;
+}
+
+// 0x9~
+void iePDUSessionTypeDecode(char **stream, struct DecodeStruct *decodeBuffer){
+    uint8_t ieId = (**stream) & (uint8_t)0xF0;
+
+    if(ieId != 0x90){
+        fprintf(stderr, "ieId error for PDUSessionType\n");
+    }
+
+    decodeBuffer->paramPDUSessionEstablishmentRequst->pduSessionType = **(stream) &(uint8_t)0x07;
+    (*stream)++;
+}
+
+// 0xA~
+void ieSSCModeDecode(char **stream, struct DecodeStruct *decodeBuffer){
+    uint8_t ieId = (**stream) & (uint8_t)0xF0;
+
+    if(ieId != 0xa0){
+        fprintf(stderr, "ieId error for SSCMode\n");
+    }
+
+    decodeBuffer->paramPDUSessionEstablishmentRequst->sscMode = **(stream) &(uint8_t)0x07;
+    (*stream)++;
+}
+
+// 0x8~
+void ieRequestTypeDecode(char **stream, struct DecodeStruct *decodeBuffer){
+    uint8_t ieId = (**stream) & (uint8_t)0xF0;
+
+    if(ieId != 0x80){
+        fprintf(stderr, "ieId error for RequestType\n");
+    }
+
+    decodeBuffer->paramULNasTransport->requestType = **(stream) &(uint8_t)0x07;
+    (*stream)++;
+}
+
 
 
 bool IA_5g128aes_Check(char* data, uint32_t length){

@@ -23,3 +23,14 @@ void ieFiveGMMCapabilityDecode(char** stream, struct DecodeStruct *decodeBuffer)
 void ieUESecurityCapabilityDecode(char** stream, struct DecodeStruct *decodeBuffer);
 void ieNSSAIDecode(char** stream, struct DecodeStruct *decodeBuffer);
 void ieFiveGSUpdateTypeDecode(char** stream, struct DecodeStruct *decodeBuffer);
+void ieFiveGSMCapabilityDecode(char **stream, struct DecodeStruct *decodeBuffer);
+
+void ieFiveGSMCapabilityDecode(char **stream, struct DecodeStruct *decodeBuffer);
+void iePDUSessionIdentity2Decode(char **stream, struct DecodeStruct *decodeBuffer);
+void ieExtendedProtocolConfigurationOptionDecode(char **stream, struct DecodeStruct *decodeBuffer);
+void ieDNNDecode(char **stream, struct DecodeStruct *decodeBuffer);
+void ieDNNDecode(char **stream, struct DecodeStruct *decodeBuffer);
+void iePDUSessionTypeDecode(char **stream, struct DecodeStruct *decodeBuffer);
+void ieSSCModeDecode(char **stream, struct DecodeStruct *decodeBuffer);
+void ieRequestTypeDecode(char **stream, struct DecodeStruct *decodeBuffer);
+ 
