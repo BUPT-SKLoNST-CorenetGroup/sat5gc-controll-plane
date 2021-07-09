@@ -6,7 +6,7 @@
 bool IA_5g128aes_Check(char* data, uint32_t length);
 
 // nasMessageDecode
-void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct SecureNasMessage *secureNasMessage);
+void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodebuffer);
 
 // PlainMessageEncode
 void messageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);

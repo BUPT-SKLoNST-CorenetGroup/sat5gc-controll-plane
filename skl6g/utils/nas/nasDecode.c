@@ -1,5 +1,46 @@
 #include"nasDecode.h"
 
+void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodebuffer){
+    
+    if(decodebuffer == NULL){
+        decodebuffer = calloc(1, sizeof(struct DecodeStruct));
+    }
+
+    decodebuffer->extendedProtocolDiscriminator = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+
+    decodebuffer->securityHeader = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+
+    if(decodebuffer->securityHeader == NOT_PROTECTED){
+        decodebuffer->messageType = *(encodeBuffer->loc);
+        (encodeBuffer->loc)--;
+    }
+    //  目前没有cypher验证，只有完整性验证
+    else{
+        if(!IA_5g128aes_Check(encodeBuffer->loc, encodeBuffer->len)){
+            fprintf(stderr, "Integrity Check Blocked!\n");
+        }
+        (encodeBuffer->loc)+=4;
+
+        decodebuffer-> seqNum = *(encodeBuffer->loc);
+        (encodeBuffer->loc)++;
+    }
+
+    if(decodebuffer->messageType != 0x00){
+        decodebuffer->messageType = *((encodeBuffer->loc) + 2);
+    }
+
+    switch(decodebuffer->messageType){
+        case REGISTRATION_REQUEST:break;
+        case AUTHENTICATION_RESPONSE:break;
+        case SECURITY_MODE_COMPLETE:break;
+        case REGISTRATION_COMPLETE:break;
+        default: fprintf(stderr, "MessageType Error!\n");break;
+    }
+
+}
+
 void messageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
     char *start = &(encodeBuffer->buffer[0]);
     if(decodeBuffer->paramRegistrationRequest == NULL){
@@ -223,7 +264,32 @@ void messageULNasTransportDecode(struct EncodeBuffer *encodeBuffer, struct Decod
 
 void messagePDUSessionEstablishmentDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
     
+    uint8_t len = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
 
+    char *start = encodeBuffer->loc;
+    if(decodeBuffer->paramPDUSessionEstablishmentRequst == NULL){
+        decodeBuffer->paramPDUSessionEstablishmentRequst = calloc(1, sizeof(struct ParamPDUSessionEstablishmentRequst));
+    }
+
+    decodeBuffer->paramPDUSessionEstablishmentRequst->extendedProtocolDiscriminator = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+
+    decodeBuffer->paramPDUSessionEstablishmentRequst->pduSessionId = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+
+    decodeBuffer->paramPDUSessionEstablishmentRequst->pti = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+
+    decodeBuffer->paramPDUSessionEstablishmentRequst->integrityProtectionMaximumDataRateforUplink = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+
+    decodeBuffer->paramPDUSessionEstablishmentRequst->integrityProtectionMaximumDataRateforDownlink = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+
+    while((encodeBuffer->loc) - start < len){
+        ieDecode(&(encodeBuffer->loc), decodeBuffer);
+    }
 }
 
 
