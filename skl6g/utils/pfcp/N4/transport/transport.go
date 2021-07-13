@@ -6,6 +6,7 @@ import (
 	"log"
 	"net"
 	"source/skl6g/utils/pfcp/N4/udp"
+	"source/skl6g/utils/pfcp/context"
 	"time"
 )
 //type Callback func(hbreq []byte, addr net.Addr)
@@ -97,44 +98,43 @@ func SendPfcpAssociationSetupResponse(ipaddr string){
 	udp.SendPfcp(hbres, addr)
 }
 
-//-------------------------------------------------------
+//-------------------------------------------------------, ctx *context.PFCPSessionContext
 
-func SendPfcpSessionEstablishmentRequest(ipaddr string) {
+func SendPfcpSessionEstablishmentRequest(ipaddr string, ctx *context.PFCPSessionContext) {
+	var mp uint8 = 1
+	var seid uint64 = 0
+	var seq uint32 = 2
 	hbreq, err := message.NewSessionEstablishmentRequest(
 		mp, fo, seid, seq, pri,
-		ie.NewNodeID(cpaddr, "", "go-pfcp.epc.3gppnetwork.org"),
-		ie.NewFSEID(0x1111111122222222, net.ParseIP("127.0.0.1"), nil),
+		ie.NewNodeID(ctx.NodeID, "", "go-pfcp.epc.3gppnetwork.org"),
+		ie.NewFSEID(ctx.LocalSEID, net.ParseIP("127.0.0.1"), nil),
 		ie.NewRecoveryTimeStamp(time.Now()),
 		ie.NewCreatePDR(
-			ie.NewPDRID(0xffff),
-			ie.NewPrecedence(0x11111111),
+			ie.NewPDRID(ctx.CPDRs.PDRID),   //0xffff
+			ie.NewPrecedence(ctx.CPDRs.Precedence),
 			ie.NewPDI(
-				ie.NewSourceInterface(ie.SrcInterfaceAccess),
-				ie.NewFTEID(0x01, 0x11111111, net.ParseIP("127.0.0.1"), nil, 0),
-				ie.NewNetworkInstance("some.instance.example"),
-				ie.NewUEIPAddress(0x02, "127.0.0.1", "", 0, 0),
-				ie.NewApplicationID("https://github.com/wmnsk/go-pfcp/"),
+				ie.NewSourceInterface(ctx.CPDRs.PDI.SourceInterface),
+				ie.NewFTEID(0x01, ctx.CPDRs.PDI.LocalFTeid, net.ParseIP("127.0.0.2"), nil, 0),
+				ie.NewNetworkInstance(ctx.CPDRs.PDI.NetworkInstance),
+				ie.NewUEIPAddress(0x02, ctx.CPDRs.PDI.UEIPAddress, "", 0, 0),
+				ie.NewApplicationID(ctx.CPDRs.PDI.ApplicationID),
 				ie.NewEthernetPacketFilter(
-					ie.NewSDFFilter("aaaaaaaa", "bb", "cccc", "ddd", 0xffffffff),
+					ie.NewSDFFilter("aaaaaaaa", "bb", "cccc", "ddd", ctx.CPDRs.PDI.SDFFilter),
 				),
 			),
-			ie.NewOuterHeaderRemoval(0x01, 0x02),
-			ie.NewFARID(0xffffffff),
+			ie.NewOuterHeaderRemoval(ctx.CPDRs.OuterHeaderRemoval.Desc, ctx.CPDRs.OuterHeaderRemoval.Ext),
+			ie.NewFARID(ctx.CPDRs.FAR.FARID),
 		),
 		ie.NewCreateFAR(
-			ie.NewFARID(0xffffffff),
-			ie.NewApplyAction(0x04),
+			ie.NewFARID(ctx.CPDRs.FAR.FARID),
+			ie.NewApplyAction(ctx.CPDRs.FAR.ApplyAction),
 			ie.NewForwardingParameters(
-				ie.NewDestinationInterface(ie.DstInterfaceAccess),
-				ie.NewNetworkInstance("some.instance.example"),
-				ie.NewOuterHeaderCreation(0x0100, 0x11223344, "127.0.0.1", "", 0, 0, 0),
-				ie.NewForwardingPolicy("go-pfcp"),
+				ie.NewDestinationInterface(ctx.CPDRs.FAR.ForwardingParameters.DestinationInterface),
+				ie.NewNetworkInstance(ctx.CPDRs.FAR.ForwardingParameters.NetworkInstance),
+				ie.NewOuterHeaderCreation(0x0100, 0x11223344, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation, "", 0, 0, 0),
+				ie.NewForwardingPolicy(ctx.CPDRs.FAR.ForwardingParameters.ForwardingPolicyID),
 			),
 			ie.NewBARID(0xff),
-		),
-		ie.NewCreateBAR(
-			ie.NewBARID(0xff),
-			ie.NewDownlinkDataNotificationDelay(100*time.Millisecond),
 		),
 		ie.NewPDNType(ie.PDNTypeIPv4)).Marshal()
 
@@ -150,19 +150,22 @@ func SendPfcpSessionEstablishmentRequest(ipaddr string) {
 	udp.SendPfcp(hbreq, addr)
 }
 
-func SendPfcpSessionEstablishmentResponse(ipaddr string){
-	//var seq uint32 = 1
+func SendPfcpSessionEstablishmentResponse(ipaddr string, ctx *context.PFCPSessionContext){
+	var mp uint8 = 1
+	var seid uint64 = 1
+	var seq uint32 = 2
+	var pri uint8 = 12
+	log.Printf("NodeId: %s", ctx.NodeID)
 	hbres, err := message.NewSessionEstablishmentResponse(
 		mp, fo, seid, seq, pri,
 		ie.NewNodeID(upaddr, "", "go-pfcp.epc.3gppnetwork.org"),
 		ie.NewCause(ie.CauseRequestAccepted),
 		ie.NewOffendingIE(ie.Cause),
-		ie.NewFSEID(0x1111111122222222, net.ParseIP("127.0.0.1"), nil),
+		ie.NewFSEID(ctx.LocalSEID, net.ParseIP("127.0.0.2"), nil),
 		ie.NewCreatedPDR(
-			ie.NewPDRID(0xffff),
-			ie.NewFTEID(0x01, 0x11111111, net.ParseIP("127.0.0.1"), nil, 0),
-			ie.NewFTEID(0x01, 0x11111111, net.ParseIP("127.0.0.1"), nil, 0),
-			ie.NewUEIPAddress(0x02, "127.0.0.1", "", 0, 0),
+			ie.NewPDRID(ctx.CPDRs.PDRID),
+			ie.NewFTEID(0x01, ctx.CPDRs.PDI.LocalFTeid, net.ParseIP("127.0.0.2"), nil, 0),
+			ie.NewUEIPAddress(0x02, ctx.CPDRs.PDI.UEIPAddress, "", 0, 0),
 		)).Marshal()
 	if err != nil {
 		log.Fatal(err)
@@ -176,197 +179,62 @@ func SendPfcpSessionEstablishmentResponse(ipaddr string){
 	udp.SendPfcp(hbres, addr)
 }
 
-func SendPfcpSessionModificationRequest(ipaddr string) {
-	//var seq uint32 = 1
+func SendPfcpSessionModificationRequest(ipaddr string, ctx *context.PFCPSessionContext) {
+	var seq uint32 = 3
+	var seid uint64 = 1
+	var pri uint8 = 12
 	hbreq, err := message.NewSessionModificationRequest(
 		mp, fo, seid, seq, pri,
-		ie.NewFSEID(0x1111111122222222, net.ParseIP("127.0.0.1"), nil),
-		//ie.NewRemovePDR(
-		//	ie.NewPDRID(0xffff),
-		//),
-		//ie.NewRemoveFAR(
-		//	ie.NewFARID(0xffffffff),
-		//),
-		//ie.NewRemoveURR(
-		//	ie.NewURRID(0xffffffff),
-		//),
-		//ie.NewRemoveQER(
-		//	ie.NewQERID(0xffffffff),
-		//),
-		//ie.NewRemoveBAR(
-		//	ie.NewBARID(0xff),
-		//),
+		ie.NewFSEID(ctx.LocalSEID, net.ParseIP("127.0.0.1"), nil),
 		ie.NewCreatePDR(
-			ie.NewPDRID(0xffff),
-			ie.NewPrecedence(0x11111111),
+			ie.NewPDRID(ctx.CPDRs.PDRID),
+			ie.NewPrecedence(ctx.CPDRs.Precedence),
 			ie.NewPDI(
-				ie.NewSourceInterface(ie.SrcInterfaceAccess),
-				ie.NewFTEID(0x01, 0x11111111, net.ParseIP("127.0.0.1"), nil, 0),
-				ie.NewNetworkInstance("some.instance.example"),
-				ie.NewUEIPAddress(0x02, "127.0.0.1", "", 0, 0),
-				ie.NewSDFFilter("aaaaaaaa", "bb", "cccc", "ddd", 0xffffffff),
-				ie.NewApplicationID("https://github.com/wmnsk/go-pfcp/"),
+				ie.NewSourceInterface(ctx.CPDRs.PDI.SourceInterface),
+				ie.NewFTEID(0x01, ctx.CPDRs.PDI.LocalFTeid, net.ParseIP("127.0.0.1"), nil, 0),
+				ie.NewNetworkInstance(ctx.CPDRs.PDI.NetworkInstance),
+				ie.NewUEIPAddress(0x02, ctx.CPDRs.PDI.UEIPAddress, "", 0, 0),
+				ie.NewSDFFilter("aaaaaaaa", "bb", "cccc", "ddd", ctx.CPDRs.PDI.SDFFilter),
+				ie.NewApplicationID(ctx.CPDRs.PDI.ApplicationID),
 			),
-			ie.NewOuterHeaderRemoval(0x01, 0x02),
-			ie.NewFARID(0xffffffff),
-			//ie.NewURRID(0xffffffff),
-			//ie.NewQERID(0xffffffff),
+			ie.NewOuterHeaderRemoval(ctx.CPDRs.OuterHeaderRemoval.Desc, ctx.CPDRs.OuterHeaderRemoval.Ext),
+			ie.NewFARID(ctx.CPDRs.FAR.FARID),
 		),
 		ie.NewCreateFAR(
-			ie.NewFARID(0xffffffff),
-			ie.NewApplyAction(0x04),
+			ie.NewFARID(ctx.CPDRs.FAR.FARID),
+			ie.NewApplyAction(ctx.CPDRs.FAR.ApplyAction),
 			ie.NewForwardingParameters(
-				ie.NewDestinationInterface(ie.DstInterfaceAccess),
-				ie.NewNetworkInstance("some.instance.example"),
-				ie.NewOuterHeaderCreation(0x0100, 0x11223344, "127.0.0.1", "", 0, 0, 0),
-				ie.NewForwardingPolicy("go-pfcp"),
+				ie.NewDestinationInterface(ctx.CPDRs.FAR.ForwardingParameters.DestinationInterface),
+				ie.NewNetworkInstance(ctx.CPDRs.FAR.ForwardingParameters.NetworkInstance),
+				ie.NewOuterHeaderCreation(0x0100, 0x11223344, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation, "", 0, 0, 0),
+				ie.NewForwardingPolicy(ctx.CPDRs.FAR.ForwardingParameters.ForwardingPolicyID),
 			),
 			ie.NewBARID(0xff),
-		),
-		//ie.NewCreateURR(
-		//	ie.NewURRID(0xffffffff),
-		//	ie.NewMeasurementMethod(1, 1, 1),
-		//	ie.NewReportingTriggers(0x1122),
-		//	ie.NewMeasurementPeriod(10*time.Second),
-		//	ie.NewVolumeThreshold(0x07, 0x3333333333333333, 0x1111111111111111, 0x2222222222222222),
-		//	ie.NewVolumeQuota(0x07, 0xffffffffffffffff, 0xffffffffffffffff, 0xffffffffffffffff),
-		//	ie.NewEventThreshold(0xffffffff),
-		//	ie.NewEventQuota(0xffffffff),
-		//	ie.NewTimeThreshold(0x11111111),
-		//	ie.NewTimeQuota(10*time.Second),
-		//	ie.NewQuotaHoldingTime(10*time.Second),
-		//	ie.NewDroppedDLTrafficThreshold(true, true, 0xffffffffffffffff, 0xffffffffffffffff),
-		//	ie.NewQuotaValidityTime(time.Date(2019, time.January, 1, 0, 0, 0, 0, time.UTC)),
-		//	ie.NewMonitoringTime(time.Date(2019, time.January, 1, 0, 0, 0, 0, time.UTC)),
-		//	ie.NewSubsequentVolumeThreshold(0x07, 0x3333333333333333, 0x1111111111111111, 0x2222222222222222),
-		//	ie.NewSubsequentTimeThreshold(0x11111111),
-		//	ie.NewSubsequentVolumeQuota(0x07, 0x3333333333333333, 0x1111111111111111, 0x2222222222222222),
-		//	ie.NewSubsequentTimeQuota(10*time.Second),
-		//	ie.NewSubsequentEventThreshold(0xffffffff),
-		//	ie.NewSubsequentEventQuota(0xffffffff),
-		//	ie.NewInactivityDetectionTime(0x11111111),
-		//	ie.NewLinkedURRID(0xffffffff),
-		//	ie.NewMeasurementInformation(0x1f),
-		//	ie.NewTimeQuotaMechanism(ie.BTITCTP, 10*time.Second),
-		//	ie.NewAggregatedURRs(
-		//		ie.NewAggregatedURRID(0xffffffff),
-		//		ie.NewMultiplier(0xffffffffffffffff, 0x11223344),
-		//	),
-		//	ie.NewFARID(0xffffffff),
-		//	ie.NewEthernetInactivityTimer(10*time.Second),
-		//	ie.NewAdditionalMonitoringTime(
-		//		ie.NewMonitoringTime(time.Date(2019, time.January, 1, 0, 0, 0, 0, time.UTC)),
-		//		ie.NewSubsequentVolumeThreshold(0x01, 0x1111111111111111, 0, 0),
-		//		ie.NewSubsequentTimeThreshold(0x11111111),
-		//		ie.NewSubsequentVolumeQuota(0x01, 0x1111111111111111, 0, 0),
-		//		ie.NewSubsequentTimeQuota(10*time.Second),
-		//		ie.NewEventThreshold(0xffffffff),
-		//		ie.NewEventQuota(0xffffffff),
-		//	),
-		//	ie.NewNumberOfReports(0x1111),
-		//),
-		//ie.NewCreateQER(
-		//	ie.NewQERID(0xffffffff),
-		//	ie.NewQERCorrelationID(0x11111111),
-		//	ie.NewGateStatus(ie.GateStatusOpen, ie.GateStatusOpen),
-		//	ie.NewMBR(0x1111111111, 0x2222222222),
-		//	ie.NewGBR(0x1111111111, 0x2222222222),
-		//	ie.NewPacketRate(0x03, ie.TimeUnitMinute, 0x1122, ie.TimeUnitMinute, 0x3344),
-		//	ie.NewPacketRateStatus(0x07, 0x1111, 0x2222, 0x3333, 0x4444, time.Date(2019, time.January, 1, 0, 0, 0, 0, time.UTC)),
-		//	ie.NewDLFlowLevelMarking(0x03, 0x1122, 0x3344),
-		//	ie.NewQFI(0x01),
-		//	ie.NewRQI(0x01),
-		//	ie.NewPagingPolicyIndicator(1),
-		//	ie.NewAveragingWindow(0xffffffff),
-		//	ie.NewQERControlIndications(1, 1, 1),
-		//),
-		ie.NewCreateBAR(
-			ie.NewBARID(0xff),
-			ie.NewDownlinkDataNotificationDelay(100*time.Millisecond),
 		),
 		ie.NewUpdatePDR(
-			ie.NewPDRID(0xffff),
-			ie.NewOuterHeaderRemoval(0x01, 0x02),
-			ie.NewPrecedence(0x11111111),
+			ie.NewPDRID(ctx.UPDRs.PDRID),
+			ie.NewOuterHeaderRemoval(ctx.UPDRs.OuterHeaderRemoval.Desc, ctx.UPDRs.OuterHeaderRemoval.Ext),
+			ie.NewPrecedence(ctx.UPDRs.Precedence),
 			ie.NewPDI(
-				ie.NewSourceInterface(ie.SrcInterfaceAccess),
-				ie.NewFTEID(0x01, 0x11111111, net.ParseIP("127.0.0.1"), nil, 0),
-				ie.NewNetworkInstance("some.instance.example"),
-				ie.NewUEIPAddress(0x02, "127.0.0.1", "", 0, 0),
-				ie.NewSDFFilter("aaaaaaaa", "bb", "cccc", "ddd", 0xffffffff),
-				ie.NewApplicationID("https://github.com/wmnsk/go-pfcp/"),
+				ie.NewSourceInterface(ctx.UPDRs.PDI.SourceInterface),
+				ie.NewFTEID(0x01, ctx.UPDRs.PDI.LocalFTeid, net.ParseIP("127.0.0.1"), nil, 0),
+				ie.NewNetworkInstance(ctx.UPDRs.PDI.NetworkInstance),
+				ie.NewUEIPAddress(0x02, ctx.UPDRs.PDI.UEIPAddress, "", 0, 0),
+				ie.NewSDFFilter("aaaaaaaa", "bb", "cccc", "ddd", ctx.UPDRs.PDI.SDFFilter),
+				ie.NewApplicationID(ctx.UPDRs.PDI.ApplicationID),
 			),
-			ie.NewFARID(0xffffffff),
-			//ie.NewURRID(0xffffffff),
-			//ie.NewQERID(0xffffffff),
+			ie.NewFARID(ctx.UPDRs.FAR.FARID),
 		),
 		ie.NewUpdateFAR(
-			ie.NewFARID(0xffffffff),
-			ie.NewApplyAction(0x04),
+			ie.NewFARID(ctx.UPDRs.FAR.FARID),
+			ie.NewApplyAction(ctx.UPDRs.FAR.ApplyAction),
 			ie.NewUpdateForwardingParameters(
-				ie.NewDestinationInterface(ie.DstInterfaceAccess),
-				ie.NewNetworkInstance("some.instance.example"),
-				ie.NewOuterHeaderCreation(0x0100, 0x11223344, "127.0.0.1", "", 0, 0, 0),
+				ie.NewDestinationInterface(ctx.UPDRs.FAR.ForwardingParameters.DestinationInterface),
+				ie.NewNetworkInstance(ctx.UPDRs.FAR.ForwardingParameters.NetworkInstance),
+				ie.NewOuterHeaderCreation(0x0100, 0x01, ctx.UPDRs.FAR.ForwardingParameters.OuterHeaderCreation, "", 0, 0, 0),
 			),
 			ie.NewBARID(0xff),
 		),
-		//ie.NewUpdateURR(
-		//	ie.NewURRID(0xffffffff),
-		//	ie.NewMeasurementMethod(1, 1, 1),
-		//	ie.NewReportingTriggers(0x1122),
-		//	ie.NewMeasurementPeriod(10*time.Second),
-		//	ie.NewVolumeThreshold(0x07, 0x3333333333333333, 0x1111111111111111, 0x2222222222222222),
-		//	ie.NewVolumeQuota(0x07, 0xffffffffffffffff, 0xffffffffffffffff, 0xffffffffffffffff),
-		//	ie.NewEventThreshold(0xffffffff),
-		//	ie.NewEventQuota(0xffffffff),
-		//	ie.NewTimeThreshold(0x11111111),
-		//	ie.NewTimeQuota(10*time.Second),
-		//	ie.NewQuotaHoldingTime(10*time.Second),
-		//	ie.NewDroppedDLTrafficThreshold(true, true, 0xffffffffffffffff, 0xffffffffffffffff),
-		//	ie.NewQuotaValidityTime(time.Date(2019, time.January, 1, 0, 0, 0, 0, time.UTC)),
-		//	ie.NewMonitoringTime(time.Date(2019, time.January, 1, 0, 0, 0, 0, time.UTC)),
-		//	ie.NewSubsequentVolumeThreshold(0x07, 0x3333333333333333, 0x1111111111111111, 0x2222222222222222),
-		//	ie.NewSubsequentTimeThreshold(0x11111111),
-		//	ie.NewSubsequentVolumeQuota(0x07, 0x3333333333333333, 0x1111111111111111, 0x2222222222222222),
-		//	ie.NewSubsequentTimeQuota(10*time.Second),
-		//	ie.NewSubsequentEventThreshold(0xffffffff),
-		//	ie.NewSubsequentEventQuota(0xffffffff),
-		//	ie.NewInactivityDetectionTime(0x11111111),
-		//	ie.NewLinkedURRID(0xffffffff),
-		//	ie.NewMeasurementInformation(0x1f),
-		//	ie.NewTimeQuotaMechanism(ie.BTITCTP, 10*time.Second),
-		//	ie.NewAggregatedURRs(
-		//		ie.NewAggregatedURRID(0xffffffff),
-		//		ie.NewMultiplier(0xffffffffffffffff, 0x11223344),
-		//	),
-		//	ie.NewFARID(0xffffffff),
-		//	ie.NewEthernetInactivityTimer(10*time.Second),
-		//	ie.NewAdditionalMonitoringTime(
-		//		ie.NewMonitoringTime(time.Date(2019, time.January, 1, 0, 0, 0, 0, time.UTC)),
-		//		ie.NewSubsequentVolumeThreshold(0x01, 0x1111111111111111, 0, 0),
-		//		ie.NewSubsequentTimeThreshold(0x11111111),
-		//		ie.NewSubsequentVolumeQuota(0x01, 0x1111111111111111, 0, 0),
-		//		ie.NewSubsequentTimeQuota(10*time.Second),
-		//		ie.NewEventThreshold(0xffffffff),
-		//		ie.NewEventQuota(0xffffffff),
-		//	),
-		//	ie.NewNumberOfReports(0x1111),
-		//),
-		//ie.NewUpdateQER(
-		//	ie.NewQERID(0xffffffff),
-		//	ie.NewQERCorrelationID(0x11111111),
-		//	ie.NewGateStatus(ie.GateStatusOpen, ie.GateStatusOpen),
-		//	ie.NewMBR(0x1111111111, 0x2222222222),
-		//	ie.NewGBR(0x1111111111, 0x2222222222),
-		//	ie.NewPacketRate(0x03, ie.TimeUnitMinute, 0x1122, ie.TimeUnitMinute, 0x3344),
-		//	ie.NewPacketRateStatus(0x07, 0x1111, 0x2222, 0x3333, 0x4444, time.Date(2019, time.January, 1, 0, 0, 0, 0, time.UTC)),
-		//	ie.NewDLFlowLevelMarking(0x03, 0x1122, 0x3344),
-		//	ie.NewQFI(0x01),
-		//	ie.NewRQI(0x01),
-		//	ie.NewPagingPolicyIndicator(1),
-		//	ie.NewAveragingWindow(0xffffffff),
-		//	ie.NewQERControlIndications(1, 1, 1),
-		//),
 		ie.NewNodeID(cpaddr, "", "go-pfcp.epc.3gppnetwork.org")).Marshal()
 	if err != nil {
 		log.Fatal(err)
@@ -380,17 +248,17 @@ func SendPfcpSessionModificationRequest(ipaddr string) {
 	udp.SendPfcp(hbreq, addr)
 }
 
-func SendPfcpSessionModificationResponse(ipaddr string) {
-	//var seq uint32 = 1
+func SendPfcpSessionModificationResponse(ipaddr string, ctx *context.PFCPSessionContext) {
+	var seq uint32 = 3
+	var seid uint64 = 1
 	hbres, err := message.NewSessionModificationResponse(
 		mp, fo, seid, seq, pri,
 		ie.NewCause(ie.CauseRequestAccepted),
 		ie.NewOffendingIE(ie.Cause),
 		ie.NewCreatedPDR(
-			ie.NewPDRID(0xffff),
-			ie.NewFTEID(0x01, 0x11111111, net.ParseIP("127.0.0.1"), nil, 0),
-			ie.NewFTEID(0x01, 0x11111111, net.ParseIP("127.0.0.1"), nil, 0),
-			ie.NewUEIPAddress(0x02, "127.0.0.1", "", 0, 0),
+			ie.NewPDRID(ctx.CPDRs.PDRID),
+			ie.NewFTEID(0x01, ctx.CPDRs.PDI.LocalFTeid, net.ParseIP("127.0.0.2"), nil, 0),
+			ie.NewUEIPAddress(0x02, ctx.CPDRs.PDI.UEIPAddress, "", 0, 0),
 		)).Marshal()
 
 	if err != nil {

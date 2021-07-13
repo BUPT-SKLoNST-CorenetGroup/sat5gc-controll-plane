@@ -24,7 +24,7 @@ func main() {
 	if upf.UPFStatus == context.AssociatedSetUpSuccess {
 		go func() {
 			ticker := time.NewTicker(time.Second * 5)
-
+			
 			for {
 				<-ticker.C
 				transport.SendPfcpHeartbeatRequest(nodeId)
@@ -37,10 +37,18 @@ func main() {
 	}
 	time.Sleep(time.Second * 10)
 	if upf.UPFStatus == context.HeartbeatSettingUp {
-		transport.SendPfcpSessionEstablishmentRequest(nodeId)
+		cpNodeId := "127.0.0.1"
+		upNodeId := "127.0.0.2"
+		var CpSeid uint64 = 0
+		sm_context := context.NewSMContext(CpSeid)
+		pfcpcontext := context.NewPfcpContext(cpNodeId, sm_context.LocalSEID)
+		log.Printf("pfcpcontext.NodeId = %s", pfcpcontext.NodeID)
+		transport.SendPfcpSessionEstablishmentRequest(upNodeId, pfcpcontext)
+		//transport.SendPfcpSessionEstablishmentRequest(nodeId)
 		time.Sleep(time.Second * 3)
 		if upf.UPFStatus == context.SessionEstablishSuccess {
-			transport.SendPfcpSessionModificationRequest(nodeId)
+			pfcpcontext.CPDRs.PDI.UEIPAddress = "60.60.0.1"
+			transport.SendPfcpSessionModificationRequest(nodeId, pfcpcontext)
 			//time.Sleep(time.Second * 3)
 			//if upf.UPFStatus == context.SessionModifiedSuccess {
 			//	log.Printf("SessionModified successful!" )

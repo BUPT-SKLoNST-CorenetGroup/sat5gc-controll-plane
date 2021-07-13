@@ -97,12 +97,29 @@ func HandlePfcpSessionEstablishmentRequest(msg message.Message, addr *net.Addr) 
 		log.Printf("got: %s with TS: %s", ty, ts)
 	}
 
-	nodeId, err := hbreq.NodeID.NodeID()
+	//deal with the request message
+	CpNodeId, err := hbreq.NodeID.NodeID()
 	if err != nil {
 		log.Printf("type the err: %s",  err)
 	}
 
-	transport.SendPfcpSessionEstablishmentResponse(nodeId)
+	SmfSeid := hbreq.SEID()
+	//SmfSmContext := context.GetSMContextBySEID(SmfSeid)
+
+	UpNodeIp := "172.0.0.2"
+	var UpfSeid uint64 = 1
+	sm_context := context.NewSMContext(UpfSeid)
+	pfcpcontext := context.NewPfcpContext(UpNodeIp, sm_context.LocalSEID)
+
+	pfcpcontext.NodeID = UpNodeIp
+	pfcpcontext.LocalSEID = UpfSeid
+	pfcpcontext.RemoteSEID = SmfSeid
+
+	pfcpcontext.CPDRs.PDRID = 0x05
+	pfcpcontext.CPDRs.PDI.LocalFTeid = 0x01
+	pfcpcontext.CPDRs.PDI.UEIPAddress = "127.0.0.2"
+
+	transport.SendPfcpSessionEstablishmentResponse(CpNodeId, pfcpcontext)
 }
 
 func HandlePfcpSessionEstablishmentResponse(msg message.Message, addr *net.Addr) {
@@ -117,6 +134,7 @@ func HandlePfcpSessionEstablishmentResponse(msg message.Message, addr *net.Addr)
 	if err != nil {
 		log.Printf("type the err: %s",  err)
 	}
+
 	upf := context.RetrieveUPFNodeByNodeID(nodeId)
 	upf.UPFStatus = context.SessionEstablishSuccess
 }
@@ -135,7 +153,17 @@ func HandlePfcpSessionModificationRequest(msg message.Message, addr *net.Addr) {
 		log.Printf("type the err: %s",  err)
 	}
 
-	transport.SendPfcpSessionModificationResponse(nodeId)
+	SmfSeid := hbreq.SEID()
+	SmfSmContext := context.GetSMContextBySEID(SmfSeid)
+
+	UpNodeIp := "172.0.0.2"
+	var UpfSeid uint64 = 1
+	sm_context := context.NewSMContext(UpfSeid)
+	pfcpcontext := context.NewPfcpContext(UpNodeIp, sm_context.LocalSEID)
+
+	context.BuildGtpsession(SmfSmContext, pfcpcontext)
+
+	transport.SendPfcpSessionModificationResponse(nodeId, pfcpcontext)
 }
 
 func HandlePfcpSessionModificationResponse(msg message.Message, addr *net.Addr) {

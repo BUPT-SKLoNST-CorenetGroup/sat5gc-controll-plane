@@ -10,7 +10,7 @@ var (
 
 	mp   uint8  = 0                  // Flags
 	fo   uint8  = 0                  // Flags
-	seid uint64 = 0x1122334455667788 // SEID
+	seid uint64 = 1 // SEID
 	seq  uint32 = 0x112233           // Sequence Number
 	pri  uint8  = 0                  // Message Priority
 	upaddr string = "127.0.0.2"

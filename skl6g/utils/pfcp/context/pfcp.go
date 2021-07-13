@@ -1,64 +1,53 @@
 package context
 
-const (
-	RULE_INITIAL RuleState = 0
-	RULE_CREATE  RuleState = 1
-	RULE_UPDATE  RuleState = 2
-	RULE_REMOVE  RuleState = 3
-)
-
-type RuleState uint8
-
+import "time"
 
 type PDR struct {
 	PDRID uint16
 
 	Precedence         uint32
-	PDI                PDI
-	//OuterHeaderRemoval *pfcpType.OuterHeaderRemoval
+	PDI                *PDI
+	OuterHeaderRemoval *OuterHeaderRemoval
 
 	FAR *FAR
-
-	State RuleState
 }
 
+type OuterHeaderRemoval struct {   //golang 结构体里的字段首字母大写才是“可导出”字段
+	Desc uint8
+	Ext uint8
+}
 
 type PDI struct {
 	SourceInterface uint8
 	LocalFTeid      uint32
 	NetworkInstance string
 	UEIPAddress     string
-	SDFFilter       string
+	SDFFilter       uint32
 	ApplicationID   string
 }
-
 
 type FAR struct {
 	FARID uint32
 
-	//ApplyAction          pfcpType.ApplyAction
+	ApplyAction          uint8
 	ForwardingParameters *ForwardingParameters
 
 	BAR   *BAR
-	State RuleState
+	//State RuleState
 }
-
 
 type ForwardingParameters struct {
-	//DestinationInterface pfcpType.DestinationInterface
-	//NetworkInstance      util_3gpp.Dnn
-	//OuterHeaderCreation  *pfcpType.OuterHeaderCreation
+	DestinationInterface uint8
+	NetworkInstance      string
+	OuterHeaderCreation  string
 	ForwardingPolicyID   string
 }
-
 
 type BAR struct {
 	BARID uint8
 
-	//DownlinkDataNotificationDelay  pfcpType.DownlinkDataNotificationDelay
+	DownlinkDataNotificationDelay  time.Duration
 	//SuggestedBufferingPacketsCount pfcpType.SuggestedBufferingPacketsCount
-
-	State RuleState
 }
 
 type QER struct {

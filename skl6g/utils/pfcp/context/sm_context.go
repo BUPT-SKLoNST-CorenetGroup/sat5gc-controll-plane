@@ -1,6 +1,7 @@
 package context
 
 import (
+	"log"
 	"sync"
 )
 
@@ -20,7 +21,7 @@ type SMContext struct {
 }
 
 
-func GetSMContextBySEID(SEID uint64) (smContext *SMContext) {
+func GetSMContextBySEID (SEID uint64) (smContext *SMContext) {
 	if value, ok := seidSMContextMap.Load(SEID); ok {
 		smContext = value.(*SMContext)
 	}
@@ -34,4 +35,9 @@ func NewSMContext (SEID uint64) (sm_context *SMContext){
 	seidSMContextMap.Store(SEID, sm_context)
 
 	return sm_context
+}
+
+
+func BuildGtpsession(smfcontext *SMContext, upfcontext *PFCPSessionContext){
+	log.Printf("gtp build successful!")
 }
