@@ -597,11 +597,17 @@ struct EncodeBuffer
 
 
 struct DecodeStruct{
+    uint8_t extendedProtocolDiscriminator;
+    uint8_t securityHeader;
+    uint8_t seqNum;
     uint8_t messageType;
 
     struct ParamRegistrationRequest *paramRegistrationRequest;
     struct ParamAuthenticationResponse *paramAuthenticationResponse;
     struct ParamSecureModeComplete *paramSecureModeComplete;
+    struct ParamRegistrationComplete *paramRegistrationComplete;
+    struct ParamULNasTransport *paramULNasTransport;
+    struct ParamPDUSessionEstablishmentRequst *paramPDUSessionEstablishmentRequst;
 };
 
 
@@ -672,7 +678,39 @@ struct ParamRegistrationComplete{
 
 
 struct ParamULNasTransport{
+    uint8_t extendedProtocolDiscriminator;
+    uint8_t messageType;
 
+    uint8_t containerType;
+
+    uint8_t pduSessionId;
+    uint8_t requestType;
+
+    // S-NSSAI
+    uint8_t sst;
+    uint32_t sd;
+
+    // DNN
+    uint8_t dnnLen;
+    char* dnn;
+};
+
+struct ParamPDUSessionEstablishmentRequst{
+    uint8_t extendedProtocolDiscriminator;
+    uint8_t pduSessionId;
+    uint8_t pti;
+    uint8_t messageType;
+
+    uint8_t integrityProtectionMaximumDataRateforUplink;
+    uint8_t integrityProtectionMaximumDataRateforDownlink;
+
+    uint8_t pduSessionType;
+    uint8_t sscMode;
+    uint8_t fiveGSMCapability;
+
+    uint8_t extendedProtocolConfiguration;
+    uint16_t ipAllocationViaNasLen;
+    uint16_t dnsServerLen;
 };
 
 
