@@ -38,6 +38,7 @@ func Run(addresses []string, port int, handler Handler) {
 	log.Printf("raw addr: %+v\n", addr.ToRawSockAddrBuf())
 
 	go ListenAndServe(addr, handler)
+	//这样写肯定是不行的
 	for true {
 
 	}

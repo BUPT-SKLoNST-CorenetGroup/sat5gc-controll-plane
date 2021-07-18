@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"source/src/skl6g/nf_services/amf/models"
+	AMFCommHandler "source/src/skl6g/nf_services/amf/namf_communication/handler"
 	"source/src/skl6g/utils/ngap/service"
 	"unsafe"
 )
@@ -93,12 +94,12 @@ func sendNGSetupResponse(ran *models.AMFRan)  {
 //暂时是写死的
 func buildNGSetupResponse() ([]byte, error) {
 	//暂时是写死的，之后再改成从AMFcontext中获取
-	var amfName string = "AMF"
+	var amfName string = AMFCommHandler.AMFContext.Name // "AMF"
 	var plmnidentity1 [1]C.struct_ngap_PLMNIDENTITY
-	plmnidentity1[0].MCC = C.CString("208")
+	plmnidentity1[0].MCC = C.CString(AMFCommHandler.AMFContext.ServedGUAMIList[0].PlmnId.Mcc)
 	plmnidentity1[0].MCCLen = 3
 	plmnidentity1[0].MNCLen = 2
-	plmnidentity1[0].MNC = C.CString("93")
+	plmnidentity1[0].MNC = C.CString(AMFCommHandler.AMFContext.ServedGUAMIList[0].PlmnId.Mcc)
 	var amfRegionID = [1]C.int{202}
 	var amfSetID = [1]C.int{1016}
 	var amfPointerID = [1]C.int{0}
