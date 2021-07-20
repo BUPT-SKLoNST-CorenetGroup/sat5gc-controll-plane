@@ -1,4 +1,4 @@
-package main
+package ngap
 import "C"
 
 const ProcedureCodeAMFConfigurationUpdate C.long = 0

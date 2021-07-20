@@ -13,6 +13,7 @@ package handler
 **  4.初始化logger								**
 *************************************************/
 import (
+	"github.com/labstack/echo"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"math/rand"
@@ -30,7 +31,7 @@ var FilePath = "../log/" //Log文件路径
 
 //Init customized
 //功能:初始化AMF相关数据结构和功能
-func Init(port string) {
+func Init(e *echo.Group,port string) {
 	var fileName string
 	if port == config.NewAmf {
 		fileName = "new_amf.log"
@@ -39,7 +40,7 @@ func Init(port string) {
 	}
 	Logger = initLogger(fileName)
 	initAMF()
-	//NewRouter(c)
+	NewRouter(e)
 	initUeContext(port)
 }
 
@@ -77,8 +78,8 @@ func initAMF() {
 	AMFContext.RelativeCapacity = 0xff
 
 	AMFContext.AmfId = models.AmfId{
-		AmfRegionId: "000",
-		AmfSetId:    "00",
+		AmfRegionId: "202",
+		AmfSetId:    "1016",
 		AmfPointer:  "0",
 	}
 	AMFContext.PlmnId = generateRandomPlmnId()
@@ -102,11 +103,19 @@ func initPlmnSupportList() {
 			Sd:  "112233",
 		},
 	}
+	plmnSupportItem := models.PlmnSupportItem{
+		PlmnId: models.PlmnId{
+			Mcc: "208",
+			Mnc: "93",
+		},
+		SNssaiList: snssai,
+	}
+	AMFContext.PlmnSupportList = append(AMFContext.PlmnSupportList, plmnSupportItem)
 	for i := 0; i < len(ChinaMobileMNC); i++ {
 		plmnSupportItem := models.PlmnSupportItem{
 			PlmnId: models.PlmnId{
-				Mcc: ChinaMobileMNC[i],
-				Mnc: ChinaMCC,
+				Mcc: ChinaMCC,
+				Mnc: ChinaMobileMNC[i],
 			},
 			SNssaiList: snssai,
 		}
@@ -118,11 +127,19 @@ func initPlmnSupportList() {
 //功能:初始化ServedGUAMIList
 func initServedGUAMIList() {
 	AMFContext.ServedGUAMIList = make([]models.Guami, 0, models.MaxNumOfServedGuamiList)
+	guami := models.Guami{
+		PlmnId: models.PlmnIdNid{
+			Mcc: "208",
+			Mnc: "93",
+		},
+		AmfId: TransferAMFId(AMFContext.AmfId),
+	}
+	AMFContext.ServedGUAMIList = append(AMFContext.ServedGUAMIList, guami)
 	for i := 0; i < len(ChinaMobileMNC); i++ {
 		guami := models.Guami{
 			PlmnId: models.PlmnIdNid{
-				Mcc: ChinaMobileMNC[i],
-				Mnc: ChinaMCC,
+				Mcc: ChinaMCC,
+				Mnc: ChinaMobileMNC[i],
 			},
 			AmfId: TransferAMFId(AMFContext.AmfId),
 		}

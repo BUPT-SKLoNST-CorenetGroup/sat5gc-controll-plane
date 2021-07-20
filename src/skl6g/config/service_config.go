@@ -11,4 +11,6 @@ const(
 	OldAmf string = "8083"
 	SmfPort string = "8084"
 	UpfPort string = "8085"
+
 )
+var NgapIPList = []string{"127.0.0.1"}

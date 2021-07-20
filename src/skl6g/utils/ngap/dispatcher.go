@@ -1,4 +1,4 @@
-package main
+package ngap
 
 /*
 #cgo LDFLAGS: -lngap
