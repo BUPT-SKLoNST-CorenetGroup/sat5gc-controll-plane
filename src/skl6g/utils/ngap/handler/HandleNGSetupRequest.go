@@ -100,9 +100,13 @@ func buildNGSetupResponse() ([]byte, error) {
 	plmnidentity1[0].MCCLen = 3
 	plmnidentity1[0].MNCLen = 2
 	plmnidentity1[0].MNC = C.CString(AMFCommHandler.AMFContext.ServedGUAMIList[0].PlmnId.Mcc)
-	var amfRegionID = [1]C.int{strconv.Atoi(AMFCommHandler.AMFContext.AmfId.AmfRegionId)}
-	var amfSetID = [1]C.int{strconv.Atoi(AMFCommHandler.AMFContext.AmfId.AmfSetId)}
-	var amfPointerID = [1]C.int{strconv.Atoi(AMFCommHandler.AMFContext.AmfId.AmfRegionId)}
+
+	var tempID, _ = strconv.Atoi(AMFCommHandler.AMFContext.AmfId.AmfRegionId)
+	var amfRegionID = [1]C.int{C.int(tempID)}
+	tempID, _ = strconv.Atoi(AMFCommHandler.AMFContext.AmfId.AmfSetId)
+	var amfSetID = [1]C.int{C.int(tempID)}
+	tempID, _ = strconv.Atoi(AMFCommHandler.AMFContext.AmfId.AmfRegionId)
+	var amfPointerID = [1]C.int{C.int(tempID)}
 	var relativeAMFCapacity C.long = C.long(AMFCommHandler.AMFContext.RelativeCapacity)
 
 	var plmnidentity2 [1]C.struct_ngap_PLMNIDENTITY
