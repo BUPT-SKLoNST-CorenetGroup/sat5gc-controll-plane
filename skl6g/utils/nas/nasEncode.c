@@ -197,6 +197,7 @@ void messageRegistrationAcceptEncode(struct EncodeBuffer *encodeBuffer, struct M
 // ieEncode
 
 // 目前并不准确，仅仅是SUPI和GUTI的编码
+// TODO 补充GUTI编码，可以和SUPI合并或者分开
 void ieFiveGSMobileIdentityEncode(char** stream, struct FiveGSMobileIdentity *fivegsMobileId){
     
     // 如果ieId不为0，需要将其编码进来，此处暂时不存在
@@ -670,12 +671,19 @@ void ieGPRSTimer2Encode(char **stream, struct GPRSTimer2 *gprsTimer){
 
 
 // feature
+/*
+    TODO：
+    实现参见UERANSIM
+*/
 uint32_t IA_5g128aes_Calculate(char* data, uint32_t length){
     
     return 0xf20f114a;
 }
 
-
+/*
+    TODO：
+    补充case
+*/
 void secureMessageEncode(struct EncodeBuffer *encodeBuffer, struct SecureNasMessage *secureNasMessage){
 
     memset(encodeBuffer->buffer, '\0', MAX_BUFFER_SIZE);
