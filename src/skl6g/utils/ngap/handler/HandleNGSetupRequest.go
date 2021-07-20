@@ -14,6 +14,7 @@ import (
 	"source/src/skl6g/nf_services/amf/models"
 	AMFCommHandler "source/src/skl6g/nf_services/amf/namf_communication/handler"
 	"source/src/skl6g/utils/ngap/service"
+	"strconv"
 	"unsafe"
 )
 
@@ -80,7 +81,7 @@ func addSupportTAList2Ran(ran *models.AMFRan, supportedTAList *C.SupportedTAList
 	return true
 }
 
-//TO-DO: 发送NGSetupResponse
+//发送NGSetupResponse
 func sendNGSetupResponse(ran *models.AMFRan)  {
 	//此处应该有logger
 	pdu, err := buildNGSetupResponse()
@@ -91,28 +92,28 @@ func sendNGSetupResponse(ran *models.AMFRan)  {
 	service.Send2RAN(ran, pdu)
 }
 
-//暂时是写死的
+//TO-DO: 部分从AMFcontext中获取,有时间再改
 func buildNGSetupResponse() ([]byte, error) {
-	//暂时是写死的，之后再改成从AMFcontext中获取
 	var amfName string = AMFCommHandler.AMFContext.Name // "AMF"
 	var plmnidentity1 [1]C.struct_ngap_PLMNIDENTITY
 	plmnidentity1[0].MCC = C.CString(AMFCommHandler.AMFContext.ServedGUAMIList[0].PlmnId.Mcc)
 	plmnidentity1[0].MCCLen = 3
 	plmnidentity1[0].MNCLen = 2
 	plmnidentity1[0].MNC = C.CString(AMFCommHandler.AMFContext.ServedGUAMIList[0].PlmnId.Mcc)
-	var amfRegionID = [1]C.int{202}
-	var amfSetID = [1]C.int{1016}
-	var amfPointerID = [1]C.int{0}
-	var relativeAMFCapacity C.long = 255
+	var amfRegionID = [1]C.int{strconv.Atoi(AMFCommHandler.AMFContext.AmfId.AmfRegionId)}
+	var amfSetID = [1]C.int{strconv.Atoi(AMFCommHandler.AMFContext.AmfId.AmfSetId)}
+	var amfPointerID = [1]C.int{strconv.Atoi(AMFCommHandler.AMFContext.AmfId.AmfRegionId)}
+	var relativeAMFCapacity C.long = C.long(AMFCommHandler.AMFContext.RelativeCapacity)
 
 	var plmnidentity2 [1]C.struct_ngap_PLMNIDENTITY
-	plmnidentity2[0].MCC = C.CString("208")
+	plmnidentity2[0].MCC = C.CString(AMFCommHandler.AMFContext.PlmnSupportList[0].PlmnId.Mcc)
 	plmnidentity2[0].MCCLen = 3
 	plmnidentity2[0].MNCLen = 2
-	plmnidentity2[0].MNC = C.CString("93")
+	plmnidentity2[0].MNC = C.CString(AMFCommHandler.AMFContext.PlmnSupportList[0].PlmnId.Mnc)
 
 	var plmnSupport_sliceSupportLen = [1]C.int{2}
 	var nssai1 C.struct_ngap_NSSAI
+	//TO-DO : int32 转换成对应的string，当时定义的有问题……
 	nssai1.SST = C.CString("01")
 	nssai1.SSTLen = 2
 	nssai1.SD = C.CString("010203")
