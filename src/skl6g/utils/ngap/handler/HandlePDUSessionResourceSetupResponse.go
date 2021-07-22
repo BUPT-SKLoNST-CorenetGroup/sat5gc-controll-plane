@@ -12,6 +12,7 @@ import "C"
 import (
 	"source/src/skl6g/nf_services/amf/models"
 	"source/src/skl6g/nf_services/amf/namf_communication/handler"
+	smodels "source/src/skl6g/nf_services/smf/models"
 	"strconv"
 	"unsafe"
 )
@@ -54,12 +55,15 @@ func HandlePDUSessionResourceSetupResponse(ran *models.AMFRan, pdu unsafe.Pointe
 
 				PDUSessionResourceSetupResponseTransfer := C.GoStringN((*C.char)(unsafe.Pointer(pDUSessionResourceSetupResponseTransfer.buf)),(C.int)(pDUSessionResourceSetupResponseTransfer.size))
 				PDUSessionID := int32(pDUSessionID)
-
+				err := handler.HandleUpdateSMContext(*ranUE, smodels.PDU_RES_SETUP_RSP, PDUSessionResourceSetupResponseTransfer, PDUSessionID)
+				if err != nil {
+					handler.Logger.Error(err.Error())
+					return
+				}
 				handler.Logger.Debug("只是防止未使用的变量错误："+strconv.Itoa(int(PDUSessionID)) + PDUSessionResourceSetupResponseTransfer)
 			}
 
 		}
 	}
-
 	return
 }
