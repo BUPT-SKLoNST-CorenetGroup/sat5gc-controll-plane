@@ -107,7 +107,8 @@ AMF_UE_NGAP_ID_t *getPDUSessionResourceSetupResponse_AMF_UE_NGAP_ID(NGAP_PDU_t *
 
 RAN_UE_NGAP_ID_t *getPDUSessionResourceSetupResponse_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu);
 
-PDUSessionID_t *getPDUSessionResourceSetupResponse_PDUSessionID(NGAP_PDU_t *pdu);
+PDUSessionID_t *getPDUSessionResourceSetupResponse_PDUSessionID(NGAP_PDU_t *pdu, int pos);
 
-OCTET_STRING_t *getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer(NGAP_PDU_t *pdu);
+OCTET_STRING_t *getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer(NGAP_PDU_t *pdu, int pos);
 
+int getPDUSessionResourceSetupResponse_PDUSessionResourceSetupListSURes_count(NGAP_PDU_t *pdu);

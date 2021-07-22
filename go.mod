@@ -5,6 +5,7 @@ go 1.16
 require (
 	github.com/gorilla/mux v1.8.0
 	github.com/ishidawataru/sctp v0.0.0-20210226210310-f2269e66cdee
+	github.com/issue9/autoinc v1.0.7
 	github.com/labstack/echo v3.3.10+incompatible
 	github.com/labstack/gommon v0.3.0 // indirect
 	go.uber.org/zap v1.18.1

@@ -17,10 +17,13 @@ type AMFUe struct {
 
 	Location UserLocation
 
+	UeContextRequest     bool
+	RRCEstalishmentCause string
+
 	ServingAmfChanged bool
 
 	UeContextTransferReqData *UeContextTransferReqData
-	AccessType          map[AccessType]bool
+	AccessType               map[AccessType]bool
 	/* Pdu Sesseion */
 	SmContextList map[int32]*SmContext
 

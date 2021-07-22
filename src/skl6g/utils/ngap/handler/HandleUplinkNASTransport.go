@@ -11,6 +11,7 @@ package handler
 import "C"
 import (
 	"source/src/skl6g/nf_services/amf/models"
+	"source/src/skl6g/nf_services/amf/namf_communication/handler"
 	"unsafe"
 )
 
@@ -30,20 +31,23 @@ func HandleUplinkNASTransport(ran *models.AMFRan, pdu unsafe.Pointer) {
 		return
 	}
 
+	//TO-DO: 验证对应的UE是否在AMFUE中
+
 	rANUENGAPID := C.getUplinkNASTransport_RAN_UE_NGAP_ID(msg)
 	if rANUENGAPID == nil {
 		return
 	}
+
+	ranUE := handler.RANUEFindbyRANUENGAPID(ran , int64(rANUENGAPID))
 
 	nASPDU := C.getUplinkNASTransport_NAS_PDU(msg)
 	if nASPDU == nil {
 		return
 	}
 
+	handler.Logger.Debug("只是防止未使用的变量错误" + ranUE.RRCEstalishmentCause)
+
 	//TO-DO: 这里需要获取各种userLocationInformation 以及 updateLocation
 
-	//TO-DO: add all stuff to AMFRAN or UECONTEXT or AMFINFO
-
 	//TO-DO: 调用handleNAS函数，进行nas pdu的处理
-
 }

@@ -11,7 +11,7 @@ void * getNGSetupRequestProtocolIE(InitiatingMessage_t *msg, ProtocolIE_ID_t id)
 }
 
 void * getInitialUEMessageProtocolIE(InitiatingMessage_t *msg, ProtocolIE_ID_t id){
-    for(int i = 0; i < msg->value.choice.InitialUEMessage.protocolIEs.list.array[i]; i++) {
+    for(int i = 0; i < msg->value.choice.InitialUEMessage.protocolIEs.list.count; i++) {
         InitialUEMessage_IEs_t *item = msg->value.choice.InitialUEMessage.protocolIEs.list.array[i];
         if(item->id == id) {
             return (void*)&item->value.choice;
@@ -86,7 +86,7 @@ ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu) {
         return result;
     }
     GlobalGNB_ID_t* globalGNB_ID =  globalRANNodeID->choice.globalGNB_ID;
-    result = (unsigned char *)calloc(globalGNB_ID->gNB_ID.choice.gNB_ID.size, sizeof(unsigned char));
+    //result = (unsigned char *)calloc(globalGNB_ID->gNB_ID.choice.gNB_ID.size, sizeof(unsigned char));
     result = getPlmnIdentity(&globalGNB_ID->pLMNIdentity);
     return result;
 }
@@ -135,6 +135,8 @@ SupportedTAList_t *getNGSetupRequest_SupportedTAList(NGAP_PDU_t *pdu){
     return supportedTAList;
 }
 
+
+//InitialUEMessage
 //zbw add
 RAN_UE_NGAP_ID_t *getInitialUEMessage_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu){
     if(pdu == NULL) {
@@ -169,7 +171,7 @@ UserLocationInformationNR_t *getInitialUEMessage_UserLocationInformationNR(NGAP_
         printf("ERROR: getInitialUEMessage_UserLocationInformationNR, pdu decode error\n");
         return NULL;
     }
-    UserLocationInformation_t *UserLocationInformation = (UserLocationInformationNR_t*)getInitialUEMessageProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_UserLocationInformation);
+    UserLocationInformation_t *UserLocationInformation = (UserLocationInformation_t*)getInitialUEMessageProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_UserLocationInformation);
     if (UserLocationInformation == NULL){
         printf("ERROR: UserLocationInformation\n");
         return NULL;
@@ -206,6 +208,8 @@ UEContextRequest_t *getInitialUEMessage_UEContextRequest(NGAP_PDU_t *pdu){
     return UEContextRequest;
 }
 
+
+//NGSetupRequest
 RANNodeName_t *getNGSetupRequest_RANNodeName_ranNodeName(NGAP_PDU_t *pdu){
     if(pdu == NULL) {
         printf("ERROR: getNGSetupRequest_RANNodeName_ranNodeName, pdu decode error");
@@ -368,8 +372,22 @@ AMF_UE_NGAP_ID_t  *getInitialContextResponse_AMF_UE_NGAP_ID(NGAP_PDU_t *pdu){
 }
 
 //PDUSessionResourceSetupResponse
+//拿出List中对应pos的值
 
-OCTET_STRING_t *getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer(NGAP_PDU_t *pdu){
+int getPDUSessionResourceSetupResponse_PDUSessionResourceSetupListSURes_count(NGAP_PDU_t *pdu) {
+    if(pdu == NULL) {
+        printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionResourceSetupListSURes_count, pdu decode error");
+        return NULL;
+    }
+    PDUSessionResourceSetupListSURes_t *pduSessionResourceSetupListSuRes = (PDUSessionResourceSetupListSURes_t *) getPDUSessionResourceSetupResponseProtocolIE(pdu->choice.successfulOutcome, ProtocolIE_ID_id_PDUSessionResourceSetupListSURes);
+    if(pduSessionResourceSetupListSuRes == NULL){
+        printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionResourceSetupListSURes_count pduSessionResourceSetupListSuRes error" );
+        return NULL;
+    }
+    return pduSessionResourceSetupListSuRes->list.count;
+}
+
+OCTET_STRING_t *getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer(NGAP_PDU_t *pdu, int pos){
     if(pdu == NULL) {
         printf("ERROR: getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer, pdu decode error");
         return NULL;
@@ -379,7 +397,7 @@ OCTET_STRING_t *getPDUSessionResourceSetupResponse_pDUSessionResourceSetupRespon
         printf("ERROR: getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer pduSessionResourceSetupListSuRes error" );
         return NULL;
     }
-    PDUSessionResourceSetupItemSURes_t *pduSessionResourceSetupItemSuRes = pduSessionResourceSetupListSuRes->list.array[0];
+    PDUSessionResourceSetupItemSURes_t *pduSessionResourceSetupItemSuRes = pduSessionResourceSetupListSuRes->list.array[pos];
     if(pduSessionResourceSetupItemSuRes == NULL){
         printf("ERROR: getPDUSessionResourceSetupResponse_PpDUSessionResourceSetupResponseTransfer pduSessionResourceSetupItemSuRes error" );
         return NULL;
@@ -388,8 +406,8 @@ OCTET_STRING_t *getPDUSessionResourceSetupResponse_pDUSessionResourceSetupRespon
 }
 
 
-
-PDUSessionID_t *getPDUSessionResourceSetupResponse_PDUSessionID(NGAP_PDU_t *pdu){
+//拿出List中对应pos的值
+PDUSessionID_t *getPDUSessionResourceSetupResponse_PDUSessionID(NGAP_PDU_t *pdu, int pos){
     if(pdu == NULL) {
         printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionID, pdu decode error");
         return NULL;
@@ -399,7 +417,7 @@ PDUSessionID_t *getPDUSessionResourceSetupResponse_PDUSessionID(NGAP_PDU_t *pdu)
         printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionID pduSessionResourceSetupListSuRes error" );
         return NULL;
     }
-    PDUSessionResourceSetupItemSURes_t *pduSessionResourceSetupItemSuRes = pduSessionResourceSetupListSuRes->list.array[0];
+    PDUSessionResourceSetupItemSURes_t *pduSessionResourceSetupItemSuRes = pduSessionResourceSetupListSuRes->list.array[pos];
     if(pduSessionResourceSetupItemSuRes == NULL){
         printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionID pduSessionResourceSetupItemSuRes error" );
         return NULL;

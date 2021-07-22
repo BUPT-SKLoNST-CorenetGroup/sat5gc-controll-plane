@@ -13,6 +13,8 @@ package handler
 **  4.初始化logger								**
 *************************************************/
 import (
+	"errors"
+	"github.com/issue9/autoinc"
 	"github.com/labstack/echo"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
@@ -28,10 +30,11 @@ var ChinaMCC = "460"                                        //中国的MNC
 var ChinaMobileMNC = []string{"00", "02", "04", "07", "08"} //中国移动的MNC
 var Logger *zap.Logger
 var FilePath = "../log/" //Log文件路径
+var AMFUENGAPIDGenerator = autoinc.New(0, 1, 1)
 
 //Init customized
 //功能:初始化AMF相关数据结构和功能
-func Init(e *echo.Group,port string) {
+func Init(e *echo.Group, port string) {
 	var fileName string
 	if port == config.NewAmf {
 		fileName = "new_amf.log"
@@ -209,4 +212,30 @@ func generateRandomPlmnId() models.PlmnId {
 	plmnid.Mcc = "460" //代表中国
 	plmnid.Mnc = ChinaMobileMNC[rand.Intn(len(ChinaMobileMNC))]
 	return plmnid
+}
+
+//功能: 根据ranuenagapid在对应的RAN中查找ranUE
+func RANUEFindbyRANUENGAPID(ran *models.AMFRan, ranUENGAPID int64) *models.AMFUe {
+	ue, ok := ran.RANUe[ranUENGAPID]
+	if ok {
+		return ue
+	} else {
+		return nil
+	}
+
+}
+
+//功能：在对应的ran中建立一个新的ranue并进行对应的初始化
+func NewRANUE(ran *models.AMFRan, ranuengapid int64) (*models.AMFUe, error) {
+	ranUE := models.AMFUe{}
+	amfuengapid, ok := AMFUENGAPIDGenerator.ID()
+	if ok == false {
+		Logger.Error("[NGAP]Allocate AMF UE NGAP ID error")
+		return nil, errors.New("Allocate AMF UE NGAP ID error")
+	}
+	ranUE.RanUeNgapId = ranuengapid
+	ranUE.AmfUeNgapId = amfuengapid
+	ranUE.AMFRan = ran
+	ran.RANUe[ranuengapid] = &ranUE //这里函数返回后会不会自动释放ranUE呢？
+	return &ranUE, nil
 }

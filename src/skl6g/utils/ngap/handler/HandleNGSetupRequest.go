@@ -62,7 +62,6 @@ func HandleNGSetupRequest(ran *models.AMFRan, pdu unsafe.Pointer) {
 	}
 
 	//TO-DO: add all stuff to AMFRan, defaultPagingDRX暂时未添加
-	//TO-DO: add all stuff to AMFRan, defaultPagingDRX暂时未添加
 	ran.RanNodeName = C.GoStringN((*C.char)(unsafe.Pointer(rANNodeName.buf)),(C.int)(rANNodeName.size))
 
 	ran.RanID.GNbId.GNBValue = C.GoStringN((*C.char)(unsafe.Pointer(globalgGNBIDGnbid.buf)), (C.int)(globalgGNBIDGnbid.size))

@@ -11,6 +11,8 @@ package handler
 import "C"
 import (
 	"source/src/skl6g/nf_services/amf/models"
+	"source/src/skl6g/nf_services/amf/namf_communication/handler"
+	"strconv"
 	"unsafe"
 )
 
@@ -24,5 +26,40 @@ func HandlePDUSessionResourceSetupResponse(ran *models.AMFRan, pdu unsafe.Pointe
 		println("err: msg is nil")
 		return
 	}
+
+	aMFUENGAPID := C.getInitialContextResponse_AMF_UE_NGAP_ID(msg)
+	if aMFUENGAPID == nil {
+		return
+	}
+
+	//TO-DO: 判断 AMFUENGAPID是不是已经在对应的amfran中，如果不在则报错。
+
+	rANUENGAPID := C.getInitialContextResponse_RAN_UE_NGAP_ID(msg)
+	if rANUENGAPID == nil {
+		return
+	}
+	ranUE := handler.RANUEFindbyRANUENGAPID(ran, int64(rANUENGAPID))
+	if ranUE == nil {
+		handler.Logger.Error("[NGAP]PDUSessionResourceSetupResponse : Can not find the RAN UE")
+	}
+
+	if ranUE != nil {
+		handler.Logger.Debug("[NGAP]PDUSessionResourceSetupResponse: RAN UE NGAP ID = " + strconv.Itoa(int(ranUE.RanUeNgapId)))
+		pDuSessionResourceSetupListSUResCount := int(C.getPDUSessionResourceSetupResponse_PDUSessionResourceSetupListSURes_count(msg))
+		if pDuSessionResourceSetupListSUResCount != 0 {
+			handler.Logger.Info("[NGAP] Send PDUSessionResourceSetupResponseTransfer to SMF")
+			for i:=0; i< pDuSessionResourceSetupListSUResCount; i++ {
+				pDUSessionResourceSetupResponseTransfer := C.getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer(msg, C.int(i))
+				pDUSessionID := C.getPDUSessionResourceSetupResponse_PDUSessionID(msg, C.int(i))
+
+				PDUSessionResourceSetupResponseTransfer := C.GoStringN((*C.char)(unsafe.Pointer(pDUSessionResourceSetupResponseTransfer.buf)),(C.int)(pDUSessionResourceSetupResponseTransfer.size))
+				PDUSessionID := int32(pDUSessionID)
+
+				handler.Logger.Debug("只是防止未使用的变量错误："+strconv.Itoa(int(PDUSessionID)) + PDUSessionResourceSetupResponseTransfer)
+			}
+
+		}
+	}
+
 	return
 }
