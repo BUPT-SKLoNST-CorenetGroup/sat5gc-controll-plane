@@ -6,6 +6,7 @@ import (
 	"net"
 	"source/skl6g/utils/pfcp/N4/transport"
 	"source/skl6g/utils/pfcp/context"
+	"source/skl6g/utils/pfcp/gtp"
 )
 
 func HandlePfcpHeartbeatRequest(msg message.Message, addr *net.Addr){
@@ -116,7 +117,8 @@ func HandlePfcpSessionEstablishmentRequest(msg message.Message, addr *net.Addr) 
 	pfcpcontext.RemoteSEID = SmfSeid
 
 	pfcpcontext.CPDRs.PDRID = 0x05
-	pfcpcontext.CPDRs.PDI.LocalFTeid = 0x01
+	pfcpcontext.CPDRs.PDI.LocalFTeid.Teid = 0x01
+	pfcpcontext.CPDRs.PDI.LocalFTeid.Ipv4Address = "127.0.0.2"
 	pfcpcontext.CPDRs.PDI.UEIPAddress = "127.0.0.2"
 
 	transport.SendPfcpSessionEstablishmentResponse(CpNodeId, pfcpcontext)
@@ -154,14 +156,15 @@ func HandlePfcpSessionModificationRequest(msg message.Message, addr *net.Addr) {
 	}
 
 	SmfSeid := hbreq.SEID()
-	SmfSmContext := context.GetSMContextBySEID(SmfSeid)
+	//SmfSmContext := context.GetSMContextBySEID(SmfSeid)
+	Smfpfcpcontext := context.FindPfcpcontextByNodeID(nodeId, SmfSeid)
 
 	UpNodeIp := "172.0.0.2"
 	var UpfSeid uint64 = 1
 	sm_context := context.NewSMContext(UpfSeid)
 	pfcpcontext := context.NewPfcpContext(UpNodeIp, sm_context.LocalSEID)
 
-	context.BuildGtpsession(SmfSmContext, pfcpcontext)
+	gtp.GTP_U(Smfpfcpcontext, pfcpcontext)
 
 	transport.SendPfcpSessionModificationResponse(nodeId, pfcpcontext)
 }

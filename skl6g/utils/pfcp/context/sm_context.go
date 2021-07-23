@@ -38,6 +38,6 @@ func NewSMContext (SEID uint64) (sm_context *SMContext){
 }
 
 
-func BuildGtpsession(smfcontext *SMContext, upfcontext *PFCPSessionContext){
+func BuildGtpsession(smfcontext *PFCPSessionContext, upfcontext *PFCPSessionContext){
 	log.Printf("gtp build successful!")
 }

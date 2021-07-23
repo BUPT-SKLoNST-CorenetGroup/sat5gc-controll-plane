@@ -114,7 +114,7 @@ func SendPfcpSessionEstablishmentRequest(ipaddr string, ctx *context.PFCPSession
 			ie.NewPrecedence(ctx.CPDRs.Precedence),
 			ie.NewPDI(
 				ie.NewSourceInterface(ctx.CPDRs.PDI.SourceInterface),
-				ie.NewFTEID(0x01, ctx.CPDRs.PDI.LocalFTeid, net.ParseIP("127.0.0.2"), nil, 0),
+				ie.NewFTEID(0x01, ctx.CPDRs.PDI.LocalFTeid.Teid, net.ParseIP(ctx.CPDRs.PDI.LocalFTeid.Ipv4Address), nil, 0),
 				ie.NewNetworkInstance(ctx.CPDRs.PDI.NetworkInstance),
 				ie.NewUEIPAddress(0x02, ctx.CPDRs.PDI.UEIPAddress, "", 0, 0),
 				ie.NewApplicationID(ctx.CPDRs.PDI.ApplicationID),
@@ -131,7 +131,7 @@ func SendPfcpSessionEstablishmentRequest(ipaddr string, ctx *context.PFCPSession
 			ie.NewForwardingParameters(
 				ie.NewDestinationInterface(ctx.CPDRs.FAR.ForwardingParameters.DestinationInterface),
 				ie.NewNetworkInstance(ctx.CPDRs.FAR.ForwardingParameters.NetworkInstance),
-				ie.NewOuterHeaderCreation(0x0100, 0x11223344, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation, "", 0, 0, 0),
+				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation, 0x11223344, "127.0.0.1", "", 0, 0, 0),
 				ie.NewForwardingPolicy(ctx.CPDRs.FAR.ForwardingParameters.ForwardingPolicyID),
 			),
 			ie.NewBARID(0xff),
@@ -164,7 +164,7 @@ func SendPfcpSessionEstablishmentResponse(ipaddr string, ctx *context.PFCPSessio
 		ie.NewFSEID(ctx.LocalSEID, net.ParseIP("127.0.0.2"), nil),
 		ie.NewCreatedPDR(
 			ie.NewPDRID(ctx.CPDRs.PDRID),
-			ie.NewFTEID(0x01, ctx.CPDRs.PDI.LocalFTeid, net.ParseIP("127.0.0.2"), nil, 0),
+			ie.NewFTEID(0x01, ctx.CPDRs.PDI.LocalFTeid.Teid, net.ParseIP(ctx.CPDRs.PDI.LocalFTeid.Ipv4Address), nil, 0),
 			ie.NewUEIPAddress(0x02, ctx.CPDRs.PDI.UEIPAddress, "", 0, 0),
 		)).Marshal()
 	if err != nil {
@@ -191,7 +191,7 @@ func SendPfcpSessionModificationRequest(ipaddr string, ctx *context.PFCPSessionC
 			ie.NewPrecedence(ctx.CPDRs.Precedence),
 			ie.NewPDI(
 				ie.NewSourceInterface(ctx.CPDRs.PDI.SourceInterface),
-				ie.NewFTEID(0x01, ctx.CPDRs.PDI.LocalFTeid, net.ParseIP("127.0.0.1"), nil, 0),
+				ie.NewFTEID(0x01, ctx.CPDRs.PDI.LocalFTeid.Teid, net.ParseIP(ctx.CPDRs.PDI.LocalFTeid.Ipv4Address), nil, 0),
 				ie.NewNetworkInstance(ctx.CPDRs.PDI.NetworkInstance),
 				ie.NewUEIPAddress(0x02, ctx.CPDRs.PDI.UEIPAddress, "", 0, 0),
 				ie.NewSDFFilter("aaaaaaaa", "bb", "cccc", "ddd", ctx.CPDRs.PDI.SDFFilter),
@@ -206,7 +206,7 @@ func SendPfcpSessionModificationRequest(ipaddr string, ctx *context.PFCPSessionC
 			ie.NewForwardingParameters(
 				ie.NewDestinationInterface(ctx.CPDRs.FAR.ForwardingParameters.DestinationInterface),
 				ie.NewNetworkInstance(ctx.CPDRs.FAR.ForwardingParameters.NetworkInstance),
-				ie.NewOuterHeaderCreation(0x0100, 0x11223344, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation, "", 0, 0, 0),
+				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation, 0x11223344, "127.0.0.1", "", 0, 0, 0),
 				ie.NewForwardingPolicy(ctx.CPDRs.FAR.ForwardingParameters.ForwardingPolicyID),
 			),
 			ie.NewBARID(0xff),
@@ -217,7 +217,7 @@ func SendPfcpSessionModificationRequest(ipaddr string, ctx *context.PFCPSessionC
 			ie.NewPrecedence(ctx.UPDRs.Precedence),
 			ie.NewPDI(
 				ie.NewSourceInterface(ctx.UPDRs.PDI.SourceInterface),
-				ie.NewFTEID(0x01, ctx.UPDRs.PDI.LocalFTeid, net.ParseIP("127.0.0.1"), nil, 0),
+				ie.NewFTEID(0x01, ctx.UPDRs.PDI.LocalFTeid.Teid, net.ParseIP(ctx.CPDRs.PDI.LocalFTeid.Ipv4Address), nil, 0),
 				ie.NewNetworkInstance(ctx.UPDRs.PDI.NetworkInstance),
 				ie.NewUEIPAddress(0x02, ctx.UPDRs.PDI.UEIPAddress, "", 0, 0),
 				ie.NewSDFFilter("aaaaaaaa", "bb", "cccc", "ddd", ctx.UPDRs.PDI.SDFFilter),
@@ -231,7 +231,7 @@ func SendPfcpSessionModificationRequest(ipaddr string, ctx *context.PFCPSessionC
 			ie.NewUpdateForwardingParameters(
 				ie.NewDestinationInterface(ctx.UPDRs.FAR.ForwardingParameters.DestinationInterface),
 				ie.NewNetworkInstance(ctx.UPDRs.FAR.ForwardingParameters.NetworkInstance),
-				ie.NewOuterHeaderCreation(0x0100, 0x01, ctx.UPDRs.FAR.ForwardingParameters.OuterHeaderCreation, "", 0, 0, 0),
+				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation, 0x01, "127.0.0.1", "", 0, 0, 0),
 			),
 			ie.NewBARID(0xff),
 		),
@@ -257,7 +257,7 @@ func SendPfcpSessionModificationResponse(ipaddr string, ctx *context.PFCPSession
 		ie.NewOffendingIE(ie.Cause),
 		ie.NewCreatedPDR(
 			ie.NewPDRID(ctx.CPDRs.PDRID),
-			ie.NewFTEID(0x01, ctx.CPDRs.PDI.LocalFTeid, net.ParseIP("127.0.0.2"), nil, 0),
+			ie.NewFTEID(0x01, ctx.CPDRs.PDI.LocalFTeid.Teid, net.ParseIP(ctx.CPDRs.PDI.LocalFTeid.Ipv4Address), nil, 0),
 			ie.NewUEIPAddress(0x02, ctx.CPDRs.PDI.UEIPAddress, "", 0, 0),
 		)).Marshal()
 

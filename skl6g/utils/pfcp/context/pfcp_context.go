@@ -20,14 +20,14 @@ type PFCPSessionContext struct {
 func FindPfcpcontextByNodeID(nodeId string, SEID uint64) (pfcp *PFCPSessionContext) {
 	smcontext := GetSMContextBySEID(SEID)
 	pfcpMap := smcontext.PFCPContext
-	for nodeId := range pfcpMap {
-		//fmt.Println(upfMap [upf])
-		if pfcpMap[nodeId] == pfcp {
-			return pfcp
-		}
-	}
+	//for nodeId := range pfcpMap {
+	//	//fmt.Println(upfMap [upf])
+	//	if pfcpMap[nodeId] == pfcp {
+	//		return pfcp
+	//	}
+	//}
 
-	return pfcp
+	return pfcpMap[nodeId]
 }
 
 func NewPfcpContext(NodeId string, SEID uint64) (pfcpcontext *PFCPSessionContext) {
@@ -64,12 +64,19 @@ func NewOuterHeaderRemoval() (outerHeaderRemoval *OuterHeaderRemoval) {
 func NewPdi() (pdi *PDI) {
 	pdi = new(PDI)
 	pdi.SourceInterface = ie.SrcInterfaceAccess
-	pdi.LocalFTeid = 0x01
+	pdi.LocalFTeid = newLocalFTeid()
 	pdi.NetworkInstance = "epc"
 	pdi.UEIPAddress = ""
 	pdi.SDFFilter = 0xffffffff
 	pdi.ApplicationID = "https://github.com/wmnsk/go-pfcp/"
 	return pdi
+}
+
+func newLocalFTeid()(FTeid *LocalFTeid){
+	FTeid = new(LocalFTeid)
+	FTeid.Teid = 0x01
+	FTeid.Ipv4Address = "127.0.0.2"
+	return FTeid
 }
 
 func NewFar() (far *FAR) {
@@ -85,7 +92,7 @@ func NewForwardingParameters() (forwardingParameters *ForwardingParameters) {
 	forwardingParameters = new(ForwardingParameters)
 	forwardingParameters.DestinationInterface = ie.DstInterfaceCore
 	forwardingParameters.NetworkInstance = "internet"
-	forwardingParameters.OuterHeaderCreation = "127.0.0.1"
+	forwardingParameters.OuterHeaderCreation = 0x0100
 	forwardingParameters.ForwardingPolicyID = "go-pfcp"
 	return forwardingParameters
 }
@@ -112,7 +119,7 @@ func UpdatePdr(pdrid uint16) (pdr *PDR){
 func UpdatePdi()(pdi *PDI){
 	pdi = new(PDI)
 	pdi.SourceInterface = ie.SrcInterfaceCore
-	pdi.LocalFTeid = 0x01
+	pdi.LocalFTeid = newLocalFTeid()
 	pdi.NetworkInstance = "internet"
 	pdi.UEIPAddress = "60.60.0.1"
 	pdi.SDFFilter = 0xffffffff
@@ -133,7 +140,7 @@ func UpdateForwardingParameters() (forwardingParameters *ForwardingParameters) {
 	forwardingParameters = new(ForwardingParameters)
 	forwardingParameters.DestinationInterface = ie.DstInterfaceAccess
 	forwardingParameters.NetworkInstance = "epc"
-	forwardingParameters.OuterHeaderCreation = "127.0.0.1"
+	forwardingParameters.OuterHeaderCreation = 0x0100
 	forwardingParameters.ForwardingPolicyID = "go-pfcp"
 	return forwardingParameters
 }

@@ -19,7 +19,7 @@ type OuterHeaderRemoval struct {   //golang 结构体里的字段首字母大写
 
 type PDI struct {
 	SourceInterface uint8
-	LocalFTeid      uint32
+	LocalFTeid      *LocalFTeid
 	NetworkInstance string
 	UEIPAddress     string
 	SDFFilter       uint32
@@ -39,9 +39,15 @@ type FAR struct {
 type ForwardingParameters struct {
 	DestinationInterface uint8
 	NetworkInstance      string
-	OuterHeaderCreation  string
+	OuterHeaderCreation  uint16
 	ForwardingPolicyID   string
 }
+
+type LocalFTeid struct {
+	Teid uint32
+	Ipv4Address string
+}
+
 
 type BAR struct {
 	BARID uint8
