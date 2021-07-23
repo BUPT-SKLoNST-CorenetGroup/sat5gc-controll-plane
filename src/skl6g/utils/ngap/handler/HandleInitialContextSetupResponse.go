@@ -37,7 +37,7 @@ func HandleInitialContextSetupResponse(ran *models.AMFRan, pdu unsafe.Pointer) {
 	if rANUENGAPID == nil {
 		return
 	}
-	ranUE := handler.RANUEFindbyRANUENGAPID(ran, int64(rANUENGAPID))
+	ranUE := handler.RANUEFindbyRANUENGAPID(ran, int64(*rANUENGAPID))
 	if ranUE == nil {
 		handler.Logger.Error("[NGAP]InitialContextSetupResponse : Can not find the RAN UE")
 		return

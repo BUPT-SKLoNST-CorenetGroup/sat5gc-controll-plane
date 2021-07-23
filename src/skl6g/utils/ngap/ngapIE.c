@@ -377,12 +377,12 @@ AMF_UE_NGAP_ID_t  *getInitialContextResponse_AMF_UE_NGAP_ID(NGAP_PDU_t *pdu){
 int getPDUSessionResourceSetupResponse_PDUSessionResourceSetupListSURes_count(NGAP_PDU_t *pdu) {
     if(pdu == NULL) {
         printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionResourceSetupListSURes_count, pdu decode error");
-        return NULL;
+        return 0;
     }
     PDUSessionResourceSetupListSURes_t *pduSessionResourceSetupListSuRes = (PDUSessionResourceSetupListSURes_t *) getPDUSessionResourceSetupResponseProtocolIE(pdu->choice.successfulOutcome, ProtocolIE_ID_id_PDUSessionResourceSetupListSURes);
     if(pduSessionResourceSetupListSuRes == NULL){
         printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionResourceSetupListSURes_count pduSessionResourceSetupListSuRes error" );
-        return NULL;
+        return 0;
     }
     return pduSessionResourceSetupListSuRes->list.count;
 }

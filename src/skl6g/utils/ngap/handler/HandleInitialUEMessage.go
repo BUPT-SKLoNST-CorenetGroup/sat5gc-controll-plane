@@ -30,7 +30,7 @@ func HandleInitialUEMessage(ran *models.AMFRan, pdu unsafe.Pointer) {
 	if rANUENGAPID == nil {
 		println("err: RAN_UE_NGAP_ID is nil")
 	}
-	ranuengapid := int64(rANUENGAPID)
+	ranuengapid := int64(*rANUENGAPID)
 	ranUE := handler.RANUEFindbyRANUENGAPID(ran, ranuengapid)
 
 	//TO-DO: 如果ranUE包含在ran中，但是AMFue中并没有对应的值，则需要对其清楚ranUE的信息并重新建立ranUE
@@ -50,7 +50,7 @@ func HandleInitialUEMessage(ran *models.AMFRan, pdu unsafe.Pointer) {
 
 	rRCEstablishmentCause := C.getInitialUEMessage_RRCEstablishmentCause(msg)
 	if rRCEstablishmentCause != nil {
-		ranUE.RRCEstalishmentCause = strconv.Itoa(int(rRCEstablishmentCause))
+		ranUE.RRCEstalishmentCause = strconv.Itoa(int(*rRCEstablishmentCause))
 		handler.Logger.Info("[NGAP]Initial UE Message: rrc establishment cause is "+ ranUE.RRCEstalishmentCause)
 	}
 

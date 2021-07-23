@@ -39,7 +39,7 @@ func HandlePDUSessionResourceSetupResponse(ran *models.AMFRan, pdu unsafe.Pointe
 	if rANUENGAPID == nil {
 		return
 	}
-	ranUE := handler.RANUEFindbyRANUENGAPID(ran, int64(rANUENGAPID))
+	ranUE := handler.RANUEFindbyRANUENGAPID(ran, int64(*rANUENGAPID))
 	if ranUE == nil {
 		handler.Logger.Error("[NGAP]PDUSessionResourceSetupResponse : Can not find the RAN UE")
 	}
@@ -54,7 +54,7 @@ func HandlePDUSessionResourceSetupResponse(ran *models.AMFRan, pdu unsafe.Pointe
 				pDUSessionID := C.getPDUSessionResourceSetupResponse_PDUSessionID(msg, C.int(i))
 
 				PDUSessionResourceSetupResponseTransfer := C.GoStringN((*C.char)(unsafe.Pointer(pDUSessionResourceSetupResponseTransfer.buf)),(C.int)(pDUSessionResourceSetupResponseTransfer.size))
-				PDUSessionID := int32(pDUSessionID)
+				PDUSessionID := int32(*pDUSessionID)
 				err := handler.HandleUpdateSMContext(*ranUE, smodels.PDU_RES_SETUP_RSP, PDUSessionResourceSetupResponseTransfer, PDUSessionID)
 				if err != nil {
 					handler.Logger.Error(err.Error())

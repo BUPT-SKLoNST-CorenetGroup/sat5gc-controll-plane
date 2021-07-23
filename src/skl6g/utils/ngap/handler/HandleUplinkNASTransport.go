@@ -38,7 +38,7 @@ func HandleUplinkNASTransport(ran *models.AMFRan, pdu unsafe.Pointer) {
 		return
 	}
 
-	ranUE := handler.RANUEFindbyRANUENGAPID(ran , int64(rANUENGAPID))
+	ranUE := handler.RANUEFindbyRANUENGAPID(ran , int64(*rANUENGAPID))
 
 	nASPDU := C.getUplinkNASTransport_NAS_PDU(msg)
 	if nASPDU == nil {
