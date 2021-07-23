@@ -1,5 +1,10 @@
 #include"nasDecode.h"
 
+/*
+    TODO:
+    1. case decode 对应补充
+    2. Decode全部测试
+*/
 void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodebuffer){
     
     if(decodebuffer == NULL){
@@ -349,6 +354,12 @@ void ieDecode(char** stream, struct DecodeStruct *decodeBuffer){
 }
 
 // 0x77
+/*
+    TODO:
+    1. SUCI和GUTI的解码，可以参考Encode里面的编码
+    2. SUCI编码位置 - 
+    3. GUTI编码位置 - 
+*/
 void ieFiveGSMobileIdentityDecode(char** stream, struct DecodeStruct *decodeBuffer){
 
     if(**stream != (uint8_t)0x77){
@@ -676,7 +687,10 @@ void ieRequestTypeDecode(char **stream, struct DecodeStruct *decodeBuffer){
 }
 
 
-
+/*
+    TODO:
+    1. 完整性校验实现
+*/
 bool IA_5g128aes_Check(char* data, uint32_t length){
     return true;
 }
