@@ -19,46 +19,49 @@ import (
 )
 
 func HandleNGSetupRequest(ran *models.AMFRan, pdu unsafe.Pointer) {
+	AMFCommHandler.Logger.Info("HandleNGSetupRequest")
 	if ran == nil {
-		println("err: ran is nil")
+		AMFCommHandler.Logger.Error("[NGAP]ran is nil")
 		return
 	}
 	msg := (*C.NGAP_PDU_t)(pdu)
 	if msg == nil {
-		println("err: msg is nil")
+		AMFCommHandler.Logger.Error("[NGAP]msg is nil")
 	}
 
 	globalGNBIDPlmnIdentity := C.getNGSetupRequest_GlobalGNBID_PLMNIdentity(msg)
 	if globalGNBIDPlmnIdentity == nil {
-		println("err: globalGNB_ID_plmnIdentity is nil")
+		AMFCommHandler.Logger.Error("[NGAP]globalGNB_ID_plmnIdentity is nil")
 		return
 	}
 
 	globalgGNBIDGnbid := C.getNGSetupRequest_GlobalGNBID_gnbId(msg)
 	if globalgGNBIDGnbid == nil {
-		println("err: globalGNB_ID_gnbID is nil")
+		AMFCommHandler.Logger.Error("[NGAP]globalGNB_ID_gnbID is nil")
 		return
 	}
 
 	rANNodeName := C.getNGSetupRequest_RANNodeName_ranNodeName(msg)
 	if rANNodeName == nil {
-		println("err: ranNodeName is nil")
+		AMFCommHandler.Logger.Error("[NGAP]ranNodeName is nil")
 		return
 	}
 
 	defaultPagingDRX := C.getNGSetupRequest_PagingDRX_pagingDRX(msg)
 	if defaultPagingDRX == nil {
-		println("err: defaultPagingDRX is nil")
+		AMFCommHandler.Logger.Error("[NGAP]defaultPagingDRX is nil")
 		return
 	}
 
 	supportedTAList := C.getNGSetupRequest_SupportedTAList(msg)
 	if supportedTAList == nil {
+		AMFCommHandler.Logger.Error("[NGAP]supportedTAList is nil")
 		println("err: supportedTAList is nil")
 		return
 	}
 	if !addSupportTAList2Ran(ran, supportedTAList) {
-		println("err: add SupportTAList to ran context failed")
+		AMFCommHandler.Logger.Error("[NGAP]add SupportTAList to ran context failed")
+		return
 	}
 
 	//TO-DO: add all stuff to AMFRan, defaultPagingDRX暂时未添加
@@ -82,10 +85,10 @@ func addSupportTAList2Ran(ran *models.AMFRan, supportedTAList *C.SupportedTAList
 
 //发送NGSetupResponse
 func sendNGSetupResponse(ran *models.AMFRan)  {
-	//此处应该有logger
+	AMFCommHandler.Logger.Error("[NGAP]send NGSetupResponse to " + ran.Conn.RemoteAddr().String())
 	pdu, err := buildNGSetupResponse()
 	if err != nil{
-		//此处应该有logger
+		AMFCommHandler.Logger.Error("[NGAP]build NGSetupResponse error: " + err.Error())
 		return
 	}
 	service.Send2RAN(ran, pdu)

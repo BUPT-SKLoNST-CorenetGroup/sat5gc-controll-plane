@@ -16,13 +16,14 @@ import (
 )
 //UERANSIM目前暂时只有amfuengapid和ranuengapid这两个参数，所以就只判断这两个参数
 func HandleInitialContextSetupResponse(ran *models.AMFRan, pdu unsafe.Pointer) {
+	handler.Logger.Info("[NGAP]HandleInitialContextSetupResponse")
 	if ran == nil {
-		println("err: ran is nil")
+		handler.Logger.Error("[NGAP]ran is nil")
 		return
 	}
 	msg := (*C.NGAP_PDU_t)(pdu)
 	if msg == nil {
-		println("err: msg is nil")
+		handler.Logger.Error("[NGAP]msg is nil")
 		return
 	}
 

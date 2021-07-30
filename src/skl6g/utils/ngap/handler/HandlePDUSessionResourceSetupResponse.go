@@ -18,18 +18,21 @@ import (
 )
 
 func HandlePDUSessionResourceSetupResponse(ran *models.AMFRan, pdu unsafe.Pointer) {
+	handler.Logger.Info("HandlePDUSessionResourceSetupResponse")
+
 	if ran == nil {
-		println("err: ran is nil")
+		handler.Logger.Error("[NGAP]ran is nil")
 		return
 	}
 	msg := (*C.NGAP_PDU_t)(pdu)
 	if msg == nil {
-		println("err: msg is nil")
+		handler.Logger.Error("[NGAP]msg is nil")
 		return
 	}
 
 	aMFUENGAPID := C.getInitialContextResponse_AMF_UE_NGAP_ID(msg)
 	if aMFUENGAPID == nil {
+		handler.Logger.Error("[NGAP]AMFUENGAPID is nil")
 		return
 	}
 
@@ -37,6 +40,7 @@ func HandlePDUSessionResourceSetupResponse(ran *models.AMFRan, pdu unsafe.Pointe
 
 	rANUENGAPID := C.getInitialContextResponse_RAN_UE_NGAP_ID(msg)
 	if rANUENGAPID == nil {
+		handler.Logger.Error("[NGAP]RANUENGAPID is nil")
 		return
 	}
 	ranUE := handler.RANUEFindbyRANUENGAPID(ran, int64(*rANUENGAPID))
@@ -48,7 +52,7 @@ func HandlePDUSessionResourceSetupResponse(ran *models.AMFRan, pdu unsafe.Pointe
 		handler.Logger.Debug("[NGAP]PDUSessionResourceSetupResponse: RAN UE NGAP ID = " + strconv.Itoa(int(ranUE.RanUeNgapId)))
 		pDuSessionResourceSetupListSUResCount := int(C.getPDUSessionResourceSetupResponse_PDUSessionResourceSetupListSURes_count(msg))
 		if pDuSessionResourceSetupListSUResCount != 0 {
-			handler.Logger.Info("[NGAP] Send PDUSessionResourceSetupResponseTransfer to SMF")
+			handler.Logger.Info("[NGAP]Send PDUSessionResourceSetupResponseTransfer to SMF")
 			for i:=0; i< pDuSessionResourceSetupListSUResCount; i++ {
 				pDUSessionResourceSetupResponseTransfer := C.getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer(msg, C.int(i))
 				pDUSessionID := C.getPDUSessionResourceSetupResponse_PDUSessionID(msg, C.int(i))
@@ -57,7 +61,7 @@ func HandlePDUSessionResourceSetupResponse(ran *models.AMFRan, pdu unsafe.Pointe
 				PDUSessionID := int32(*pDUSessionID)
 				err := handler.HandleUpdateSMContext(*ranUE, smodels.PDU_RES_SETUP_RSP, PDUSessionResourceSetupResponseTransfer, PDUSessionID)
 				if err != nil {
-					handler.Logger.Error(err.Error())
+					handler.Logger.Error("[NGAP]HandleUpdateSMContext error : " + err.Error())
 					return
 				}
 				handler.Logger.Debug("只是防止未使用的变量错误："+strconv.Itoa(int(PDUSessionID)) + PDUSessionResourceSetupResponseTransfer)

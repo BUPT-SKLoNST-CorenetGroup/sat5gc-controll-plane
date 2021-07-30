@@ -16,18 +16,20 @@ import (
 )
 
 func HandleUplinkNASTransport(ran *models.AMFRan, pdu unsafe.Pointer) {
+	handler.Logger.Info("HandleUplinkNASTransport")
 	if ran == nil {
-		println("err: ran is nil")
+		handler.Logger.Error("[NGAP]ran is nil")
 		return
 	}
 	msg := (*C.NGAP_PDU_t)(pdu)
 	if msg == nil {
-		println("err: msg is nil")
+		handler.Logger.Error("[NGAP]msg is nil")
 		return
 	}
 
 	aMFUENGAPID := C.getUplinkNASTransport_AMF_UE_NGAP_ID(msg)
 	if aMFUENGAPID == nil {
+		handler.Logger.Error("[NGAP]AMFUENGAPID is nil")
 		return
 	}
 
@@ -35,6 +37,7 @@ func HandleUplinkNASTransport(ran *models.AMFRan, pdu unsafe.Pointer) {
 
 	rANUENGAPID := C.getUplinkNASTransport_RAN_UE_NGAP_ID(msg)
 	if rANUENGAPID == nil {
+		handler.Logger.Error("[NGAP]RANUENGAPID is nil")
 		return
 	}
 
@@ -42,6 +45,7 @@ func HandleUplinkNASTransport(ran *models.AMFRan, pdu unsafe.Pointer) {
 
 	nASPDU := C.getUplinkNASTransport_NAS_PDU(msg)
 	if nASPDU == nil {
+		handler.Logger.Error("[NGAP]get UplinkNASTransport NAS PDU error")
 		return
 	}
 

@@ -7,6 +7,8 @@ import (
 	"log"
 	"net"
 	"source/src/skl6g/nf_services/amf/models"
+	AMFCommHandler "source/src/skl6g/nf_services/amf/namf_communication/handler"
+	"strconv"
 	"sync"
 )
 
@@ -24,10 +26,10 @@ func Run(addresses []string, port int, handler Handler) {
 	ips := []net.IPAddr{}
 	for _, addr := range addresses {
 		if a, err := net.ResolveIPAddr("ip", addr); err == nil {
-			log.Printf("Resolved address '%s' to %s", addr, a)
+			AMFCommHandler.Logger.Info("[SCTP]Resolved address '" + addr + "' to " + a.String())
 			ips = append(ips, *a)
 		} else {
-			log.Printf("Error resolving address '%s' : %v", addr, err)
+			AMFCommHandler.Logger.Error("[SCTP]Error resolving address '" + addr + "' : " + err.Error())
 		}
 	}
 
@@ -48,18 +50,18 @@ func ListenAndServe(addr *sctp.SCTPAddr, handler Handler) {
 	initMsg := sctp.InitMsg{NumOstreams: 3, MaxInstreams: 5, MaxAttempts: 4, MaxInitTimeout: 8}
 
 	if listener, err := sctp.ListenSCTPExt("sctp", addr, initMsg); err != nil {
-		log.Printf("Failed to accept: %+v", err)
+		AMFCommHandler.Logger.Info("[SCTP]Failed to accept: " + err.Error())
 		return
 	} else {
 		sctpListener = listener
 	}
 
-	log.Printf("Listen on %s", sctpListener.Addr())
+	AMFCommHandler.Logger.Info("[SCTP]Listen on " + sctpListener.Addr().String())
 
 	for {
 		var conn *sctp.SCTPConn
 		if tmpConn, err := sctpListener.AcceptSCTP(); err != nil {
-			log.Printf("Fail to accept: %+v", err)
+			AMFCommHandler.Logger.Error("[SCTP]Fail to accept: " + err.Error())
 			continue
 		} else {
 			conn = tmpConn
@@ -67,9 +69,9 @@ func ListenAndServe(addr *sctp.SCTPAddr, handler Handler) {
 
 		var rcvInfo *sctp.SndRcvInfo
 		if tmpInfo, err := conn.GetDefaultSentParam(); err != nil {
-			log.Printf("Fail to accept: %+v", err)
+			AMFCommHandler.Logger.Error("[SCTP]Fail to accept: " + err.Error())
 			if err = conn.Close(); err != nil {
-				log.Printf("error to close: %+v", err)
+				AMFCommHandler.Logger.Error("[SCTP]error to close: " + err.Error())
 			}
 		} else {
 			rcvInfo = tmpInfo
@@ -78,36 +80,37 @@ func ListenAndServe(addr *sctp.SCTPAddr, handler Handler) {
 		rcvInfo.PPID = NGAP_PPID // NGAP_PPID is 0x3c000000
 
 		if err := conn.SetDefaultSentParam(rcvInfo); err != nil {
-			log.Printf("Fail to accept: %+v", err)
+			AMFCommHandler.Logger.Error("[SCTP]Fail to accept: " + err.Error())
 			if err = conn.Close(); err != nil {
-				log.Printf("error to close: %+v", err)
+				AMFCommHandler.Logger.Error("[SCTP]error to close: " + err.Error())
 			}
 			continue
 		} else {
-			log.Printf("Set default sent param[value: %+v] successfully", rcvInfo)
+			AMFCommHandler.Logger.Info("[SCTP]Set default sent param successfully")
+			//log.Printf("Set default sent param[value: %+v] successfully", rcvInfo)
 		}
 
 		if err := conn.SubscribeEvents(sctp.SCTP_EVENT_DATA_IO); err != nil {
-			log.Printf("Fail to accept: %+v", err)
+			AMFCommHandler.Logger.Error("[SCTP]Fail to accept: " + err.Error())
 			if err = conn.Close(); err != nil {
-				log.Printf("Close error: %+v", err)
+				AMFCommHandler.Logger.Error("[SCTP]error to close: " + err.Error())
 			}
 			continue
 		} else {
-			log.Printf("Subscribe SCTP event DATA_IO successfully")
+			AMFCommHandler.Logger.Info("[SCTP]Subscribe SCTP event DATA_IO successfully")
 		}
 
 		if err := conn.SetReadBuffer(int(readBufSize)); err != nil {
-			log.Printf("Fail to accept: %+v", err)
+			AMFCommHandler.Logger.Error("[SCTP]Fail to accept: " + err.Error())
 			if err = conn.Close(); err != nil {
-				log.Printf("error to close: %+v", err)
+				AMFCommHandler.Logger.Error("[SCTP]error to close: " + err.Error())
 			}
 			continue
 		} else {
-			log.Printf("Set read buffer to %d bytes", readBufSize)
+			AMFCommHandler.Logger.Info("[SCTP]Set read buffer to " + strconv.Itoa(int(readBufSize)) + " bytes")
 		}
 
-		log.Printf("[AMF] SCTP Accept from: %s", conn.RemoteAddr().String())
+		AMFCommHandler.Logger.Info("[SCTP] SCTP Accept from: " + conn.RemoteAddr().String())
 
 		connections.Store(conn, conn)
 
@@ -118,20 +121,20 @@ func ListenAndServe(addr *sctp.SCTPAddr, handler Handler) {
 				n, rcvInfo, err := conn.SCTPRead(buf)
 				if err != nil {
 					if err == io.EOF || err == io.ErrUnexpectedEOF {
-						log.Printf("Read EOF from client")
+						AMFCommHandler.Logger.Info("[SCTP]Read EOF from client")
 						break
 					} else {
-						log.Printf("read from connection[addr: %+v] error: %+v", conn.RemoteAddr(), err)
+						AMFCommHandler.Logger.Error("[SCTP]read from connection[addr: " + conn.RemoteAddr().String() + "] error: " + err.Error())
 						break
 					}
 				}
 
 				if rcvInfo == nil || rcvInfo.PPID != NGAP_PPID {
-					log.Printf("Received SCTP PPID != 60, discard this packet")
+					AMFCommHandler.Logger.Error("[SCTP]Received SCTP PPID != 60, discard this packet")
 					continue
 				}
-				log.Printf("Read %d bytes", n)
-				log.Printf("Packet content:\n%+v", hex.Dump(buf[:n]))
+				AMFCommHandler.Logger.Debug("[SCTP]Read " + strconv.Itoa(n) + " bytes")
+				AMFCommHandler.Logger.Debug("[SCTP]Packet content: " + hex.Dump(buf[:n]))
 
 				handler(conn, buf[0:n])
 			}
@@ -139,7 +142,7 @@ func ListenAndServe(addr *sctp.SCTPAddr, handler Handler) {
 			// if AMF call Stop() (terminate?!), then conn.Close() will return "bad file descriptor" error
 			// because conn has been closed inside Stop()
 			if err := conn.Close(); err != nil && err.Error() != "bad file descriptor" {
-				log.Printf("close connection error: %+v", err)
+				AMFCommHandler.Logger.Error("[SCTP]error to close: " + err.Error())
 			}
 			connections.Delete(conn)
 		}()
@@ -149,37 +152,37 @@ func ListenAndServe(addr *sctp.SCTPAddr, handler Handler) {
 }
 
 func Terminate() {
-	log.Printf("Close SCTP server")
+	AMFCommHandler.Logger.Info("[SCTP]Close SCTP server")
 	if err := sctpListener.Close(); err != nil {
-		log.Printf("SCTP server close error: %+v", err)
+		AMFCommHandler.Logger.Error("[SCTP]SCTP server close error: " + err.Error())
 	}
 
 	connections.Range(func(key, value interface{}) bool {
 		conn := value.(net.Conn)
 		if err := conn.Close(); err != nil {
-			log.Printf("Conn close error:  %+v", err)
+			AMFCommHandler.Logger.Error("Conn close error: " + err.Error())
 		}
 		return true
 	})
 
-	log.Printf("SCTP server closed")
+	AMFCommHandler.Logger.Info("[SCTP]SCTP server closed")
 }
 
 func Send2RAN(ran *models.AMFRan, msg []byte) {
 	if ran == nil {
-		println("ran is nil")
+		AMFCommHandler.Logger.Error("[AMF]ran is nil")
 		return
 	}
 	if len(msg) == 0 {
-		println("msg is nil")
+		AMFCommHandler.Logger.Error("[AMF]msg is nil")
 		return
 	}
 
 	if length, err := ran.Conn.Write(msg); err != nil {
-		println("send to ran err: %+v", err)
+		AMFCommHandler.Logger.Error("[AMF]send to ran err: " + err.Error())
 		return
 	} else {
-		println("send %d bytes", length)
+		AMFCommHandler.Logger.Debug("send " + strconv.Itoa(length) + " bytes")
 	}
 	return
 }

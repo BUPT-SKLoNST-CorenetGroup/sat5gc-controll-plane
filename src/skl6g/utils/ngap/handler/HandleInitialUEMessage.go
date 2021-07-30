@@ -16,19 +16,20 @@ import (
 	"unsafe"
 )
 func HandleInitialUEMessage(ran *models.AMFRan, pdu unsafe.Pointer) {
+	handler.Logger.Info("HandleInitialUEMessage")
 	if ran == nil {
-		println("err: ran is nil")
+		handler.Logger.Error("[NGAP]ran is nil")
 		return
 	}
 	msg := (*C.NGAP_PDU_t)(pdu)
 	if msg == nil {
-		println("err: msg is nil")
+		handler.Logger.Error("[NGAP]msg is nil")
 		return
 	}
 
 	rANUENGAPID := C.getInitialUEMessage_RAN_UE_NGAP_ID(msg)
 	if rANUENGAPID == nil {
-		println("err: RAN_UE_NGAP_ID is nil")
+		handler.Logger.Error("[NGAP]RAN_UE_NGAP_ID is nil")
 	}
 	ranuengapid := int64(*rANUENGAPID)
 	ranUE := handler.RANUEFindbyRANUENGAPID(ran, ranuengapid)
