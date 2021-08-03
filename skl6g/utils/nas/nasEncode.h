@@ -1,0 +1,46 @@
+#include"nasMessage.h"
+#include<string.h>
+#include<stdlib.h>
+
+// Features
+// TODO
+// 实现可参照UE_RAN_SIM中的IA
+uint32_t IA_5g128aes_Calculate(char* data, uint32_t length);
+
+
+// PlainMessageEncode
+// TODO
+// 貌似还有两个message没写，应该要通过secureMessageEncode来做case实现
+// 可以参考decode来写，当时没写应该是decode找思路去了
+// 写过的应该都测试过了
+void messageRegistrationRequestEncode(struct EncodeBuffer *encodeBuffer, struct MessageRegistrationRequest *messageRegistrationRequeset);
+void messageAuthenticationRequestEncode(struct EncodeBuffer *encodeBuffer, struct MessageAuthenticationRequest *messageAuthenticationRequest);
+void messageSecurityCommandEncode(struct EncodeBuffer *encodeBuffer, struct MessageSecurityModeCommand *messageSecurityModeCommand);
+void messageRegistrationAcceptEncode(struct EncodeBuffer *encodeBuffer, struct MessageRegistrationAccept *messageRegistrationAccept);
+
+// SecurityMessageEncode
+// TODO
+// 同上
+void secureMessageEncode(struct EncodeBuffer *encodeBuffer, struct SecureNasMessage *secureNasMessage);
+
+// IE Encode
+// TODO
+// 两个message的ie，完全可以照猫画虎
+// ieFiveGSMobileIdentityEncode需额外补充
+void ieFiveGSMobileIdentityEncode(char** stream, struct FiveGSMobileIdentity *fivegsMobileId);
+void ieFiveGMMCapabilityEncode(char** stream, struct FiveGMMCapability *fiveGMMCapability);
+void ieUESecurityCapabilityEncode(char** stream, struct UESecurityCapability *ueSecurityCapability);
+void ieNSSAIEncode(char** stream, struct NSSAI *requestedNSSAI);
+void ieFiveGSUpdateTypeEncode(char** stream, struct FiveGSUpdateType *fiveGSUpdateType);
+
+void ieABBAEncode(char** stream, struct ABBA *abba);
+void ieAuthenticationParameterRANDEncode(char** stream, struct AuthenticationParameterRAND *authenticationParameterRAND);
+void ieAuthenticationParameterAUTNEncode(char** stream, struct AuthenticationParameterAUTN *authenticationParameterAUTN);
+void ieEAPMessageEncode(char** stream, struct EAPMessage *eapMessage);
+void ieNasSecurityAlgorithmsEncode(char **stream, struct NasSecurityAlgorithms *nasSecurityAlgorithms);
+void ieIMEISVEncode(char **stream, struct IMEISVRequest *imeiSV);
+void ieAdditional5gSecurityInformationEncode(char **stream, struct Additional5gSecurityInformation *additional5gSecurityInformation);
+
+void ieFiveGSRegistrationResultEncode(char **stream, struct FiveGSRegistrationResult *fiveGSRegistrationResult);
+void ieFiveGSTrackingAreaIdentityListEncode(char **stream, struct FiveGSTrackingAreaIdentityList *fiveGSTrackingAreaIdentityList);
+void ieGPRSTimer2Encode(char **stream, struct GPRSTimer2 *gprsTimer);
