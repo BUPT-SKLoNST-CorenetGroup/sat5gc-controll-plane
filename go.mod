@@ -8,6 +8,7 @@ require (
 	github.com/issue9/autoinc v1.0.7
 	github.com/labstack/echo v3.3.10+incompatible
 	github.com/labstack/gommon v0.3.0 // indirect
+	github.com/looplab/fsm v0.2.0
 	go.uber.org/zap v1.18.1
 	gopkg.in/yaml.v3 v3.0.0-20210107192922-496545a6307b
 )
