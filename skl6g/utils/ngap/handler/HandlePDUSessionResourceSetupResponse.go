@@ -18,7 +18,7 @@ import (
 )
 
 func HandlePDUSessionResourceSetupResponse(ran *models3.AMFRan, pdu unsafe.Pointer) {
-	handler2.Logger.Info("HandlePDUSessionResourceSetupResponse")
+	handler2.Logger.Info("[NGAP]HandlePDUSessionResourceSetupResponse")
 
 	if ran == nil {
 		handler2.Logger.Error("[NGAP]ran is nil")
