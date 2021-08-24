@@ -1,4 +1,5 @@
 package models
+import "C"
 
 //UEcontext
 type AMFUe struct {
@@ -21,6 +22,10 @@ type AMFUe struct {
 	RRCEstalishmentCause string
 
 	ServingAmfChanged bool
+
+	/*UE Registration*/
+	// RegistrationRequest C.struct_ParamRegistrationRequest //根据TS 24 501, 需要将Registration Request整个消息存入uecontext中。
+	FiveGSRegistrationType uint8 //5GS注册类型
 
 	UeContextTransferReqData *UeContextTransferReqData
 	AccessType               map[AccessType]bool
