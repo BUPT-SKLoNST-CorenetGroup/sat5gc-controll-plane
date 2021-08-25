@@ -301,6 +301,10 @@ enum TypeIdentity{
     EUI_64 = 0b111,
 };
 
+enum SMSStatus{
+    SMS_ALLOWED = 0b1,
+    SMS_NOT_ALLOWED = 0b0,
+};
 
 enum ProtectionSchemeIdentity{
     NULL_SCHEME = 0b0000,
@@ -315,6 +319,21 @@ enum FiveGSTrackingAreaIdentityListElementType{
     TAC_LIST_FOR_DIFFERENT_PLMN = 0b10,
 };
 
+enum PduSessionTypeValue{
+    IPV4 = 0b001,
+    IPV6 = 0b010,
+    IPV4V6 = 0b011,
+    UNSTRUCTRED = 0b100,
+    ETHERNET = 0b101,
+    RESERVED = 0b111,
+};
+//SSCModeValue其余三个未定义，100，101，111依次定义为SSC1、2、3
+enum SSCModeValue{
+    SSC1 = 0b001,
+    SSC2 = 0b010,
+    SSC3 = 0b011,
+};
+
 struct FiveGSMobileIdentity
 {
     uint8_t ieId;
@@ -323,12 +342,18 @@ struct FiveGSMobileIdentity
     enum SupiFormat supiFormat;
     enum TypeIdentity typeIdentity;
 
-    uint32_t mcc;
-    uint32_t mnc;
+    uint16_t mcc;
+    uint16_t mnc;
 
-    uint32_t routingIndicator;
+    uint16_t routingIndicator;
     enum ProtectionSchemeIdentity protectionSchemeId;
     uint8_t homeNetworkPKI;
+
+    uint8_t amfRegionID;
+    uint16_t amfSetID;
+    uint8_t amfPointer;
+
+    uint32_t fivegTMSI;
     
     /*
     *   MSIN:Mobile Subscriber Identification Number 9-10位，其结构如下：
@@ -371,8 +396,8 @@ struct NSSAI{
     uint8_t ieId;
     uint8_t *length;
 
-    uint8_t SST;
-    uint32_t SD;
+    uint32_t SSNASI;
+    uint8_t S_length;
 };
 
 struct FiveGSUpdateType{
@@ -450,6 +475,7 @@ struct FiveGSRegistrationResult{
 
 // Spare | Spare | Spare | Emergency registered | 
 // NSSAA Performed | SMS allowed | 5GS registration result value
+    enum SMSStatus smsstatus;
     uint8_t resultVal;
 };
 
@@ -487,10 +513,261 @@ struct FiveGSTrackingAreaIdentityList{
 
     uint32_t mcc;
     uint32_t mnc;
-    uint8_t tai;
+    uint32_t tai;
 };
 
+enum Segeretion{
+    SEGERETION_NOT_REQUESTED = 0b0,
+    SEGERETION_REQUESTED = 0b1,
+};
+enum QFI{
+    NO_QoS_FLOW_IDENTIFIER_ASSIGNED = 0b000000,
+    QFI1 = 0b000001,
+    QFI2 = 0b000010,
+    QFI3 = 0b000011,
+    QFI4 = 0b000100,
+    QFI5 = 0b000101,
+    QFI6 = 0b000110,
+    QFI7 = 0b000111,
+    QFI8 = 0b001000,
+    QFI9 = 0b001001,
+    QFI10 = 0b001010,
+    QFI11 = 0b001011,
+    QFI12 = 0b001100,
+    QFI13 = 0b001101,
+    QFI14 = 0b001110,
+    QFI15 = 0b001111,
+    QFI16 = 0b010000,
+    QFI17 = 0b010001,
+    QFI18 = 0b010010,
+    QFI19 = 0b010011,
+    QFI20 = 0b010100,
+    QFI21 = 0b010101,
+    QFI22 = 0b010110,
+    QFI23 = 0b010111,
+    QFI24 = 0b011000,
+    QFI25 = 0b011001,
+    QFI26 = 0b011010,
+    QFI27 = 0b011011,
+    QFI28 = 0b011100,
+    QFI29 = 0b011101,
+    QFI30 = 0b011110,
+    QFI31 = 0b011111,
+    QFI32 = 0b100000,
+    QFI33 = 0b100001,
+    QFI34 = 0b100010,
+    QFI35 = 0b100011,
+    QFI36 = 0b100100,
+    QFI37 = 0b100101,
+    QFI38 = 0b100110,
+    QFI39 = 0b100111,
+    QFI40 = 0b101000,
+    QFI41 = 0b101001,
+    QFI42 = 0b101010,
+    QFI43 = 0b101011,
+    QFI44 = 0b101100,
+    QFI45 = 0b101101,
+    QFI46 = 0b101110,
+    QFI47 = 0b101111,
+    QFI48 = 0b110000,
+    QFI49 = 0b110001,
+    QFI50 = 0b110010,
+    QFI51 = 0b110011,
+    QFI52 = 0b110100,
+    QFI53 = 0b110101,
+    QFI54 = 0b110110,
+    QFI55 = 0b110111,
+    QFI56 = 0b111000,
+    QFI57 = 0b111001,
+    QFI58 = 0b111010,
+    QFI59 = 0b111011,
+    QFI60 = 0b111100,
+    QFI61 = 0b111101,
+    QFI62 = 0b111110,
+    QFI63 = 0b111111,
+};
+enum DQR{
+    NOT_THE_DEFAULT_QoS_RULE = 0b0,
+    THE_DEFAULT_QoS_RULE = 0b1,
+};
+enum RuleOperationCode{
+    RESERVED = 0b000,
+    CREATE_NEW_QoS_RULE = 0b001,
+    DELETE_EXISTING_QoS_RULE = 0b010,
+    MODIFY_EXISTING_QoS_RULE_AND_ADD_PACKET_FILTERS = 0b011,
+    MODIFY_EXISTING_QoS_RULE_AND_REPLACE_PACKET_FILTERS = 0b100,
+    MODIFY_EXISTING_QoS_RULE_AND_DELETE_PACKET_FILTERS = 0b101,
+    MODIFY_EXISTING_QoS_RULE_WITHOUT_MODIFYING_PACKET_FILTERS = 0b110,
+    //RESERVED = 0b111,
+};
+enum OperationCode{
+    CREATE_NEW_QoS_FLOW_DESCRIPTION = 0b001,
+    DELETE_EXISTING_QoS_FLOW_DESCRIPTION = 0b010,
+    MODIFY_EXISTING_QoS_FLOW_DESCRIPTION = 0b011,
+};
+enum PacketFilterDirection{
+    RESERVED = 0b00,
+    DOWNLINK_ONLY = 0b01,
+    UPLINK_ONLY = 0b10,
+    BIDIRECTIONAL = 0b11,
+};
+enum PacketFilterComponent{
+    MATCH_ALL_TYPE = 0b00000001,
+    IPV4_REMOTE_ADDRESS_TYPE = 0b00010000,
+    IPV4_LOCAL_ADDRESS_TYPE = 0b00010001,
+    IPV6_REMOTE_ADDRESS_LENGTH_TYPE = 0b00100001,
+    IPV6_LOCAL_ADDRESS_LENGTH_TYPE = 0b00100011,
+    PROTOCOL_IDENTIFIER_HEADER_TYPE = 0b00110000,
+    SINGLE_LOCAL_PORT_TYPE = 0b01000000,
+    LOCAL_PORT_RANGE_TYPE = 0b01000001,
+    SINGLE_REMOTE_PORT_TYPE = 0b01010000,
+    REMOTE_PORT_RANGE_TYPE = 0b01010001,
+    SECURITY_PARAMETER_INDEX_TYPE = 0b01100000,
+    TYPE_OF_SERVICE_CLASS_TYPE = 0b01110000,
+    FLOW_LABEL_TYPE = 0b10000000,
+    DESTINATION_MAC_ASSRESS_TYPE = 0b10000001,
+    SOURCE_MAC_ADDRESS_TYPE = 0b10000010,
+    QC_TAG_VID_TYPE = 0b10000011,
+    OS_TAG_VID_TYPE = 0b10000100,
+    QC_TAG_PCP_TYPE = 0b10000101,
+    QS_TAG_PCP_TYPE = 0b10000110,
+    ETHERTYPE_TYPE = 0b10000111, 
+};
+enum UNITforAMBR{
+    VALUE_IS_NOT_USED = 0b00000000,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_1KBPS = 0b00000001,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_4KBPS = 0b00000010,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_16KBPS = 0b00000011,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_64KBPS = 0b00000100,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_256KBPS = 0b00000101,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_1MBPS = 0b00000110,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_4MBPS = 0b00000111,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_16MBPS = 0b00001000,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_64MBPS = 0b00001001,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_256MBPS = 0b00001010,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_1GBPS = 0b00001011,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_4GBPS = 0b00001100,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_16GBPS = 0b00001101,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_64GBPS = 0b00001110,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_256GBPS = 0b00001111,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_1TBPS = 0b00010000,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_4TBPS = 0b00010001,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_16TBPS = 0b00010010,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_64TBPS = 0b00010011,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_256TBPS = 0b00010100,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_1PBPS = 0b00010101,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_4TBPS = 0b00010110,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_16TBPS = 0b00010111,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_64TBPS = 0b00011000,
+    VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_256TBPS = 0b00011001,
+};
+enum LengthOfSNNASI{
+    SST = 0b00000001,
+    SST_AND_MAPPED_HPLMN_SST = 0b00000010,
+    SST_AND_SD = 0b00000100,
+    SST_AND_SD_AND_MAPPED_HPLMN_SST = 0b00000101,
+    SST_AND_SD_AND_MAPPED_HPLMN_SST_SD = 0b00001000,
+};
+enum EValue{
+    RESERVED_IN_CREATE_AND_DELETE_OR_EXTENSION_IN_MODIFY = 0b0,
+    INCLUDED_OR_NOT_INCLUDED_IN_CREATE_AND_DELETE_OR_REPLACEMENT_IN_MODIFY = 0b1,
+};
+struct PacketFilter{
+    enum PacketFilterDirection packetFilterDirection;
+    uint8_t packetFilterIdentifier;
+};
+struct QoSRules{
+    //u=m+2类型
+    uint8_t qosRuleIdentifier;
+    uint8_t *length;
+    enum RuleOperationCode ruleOperationCode;
+    enum DQR dqr;
+    uint8_t numberPacketFilters;
+    struct PacketFilter *packetfilter;
+    uint8_t QoSRulePrecedence;
+    enum Segeretion segeretion;
+    enum QFI qfi;
+};
 
+struct SessionAMBR{
+    uint8_t sessionAMBRIEI;
+    enum UNITforAMBR unitDownlink;
+    uint16_t sessionAMBRDownlink;
+    enum UNITforAMBR unitUplink;
+    uint16_t sessionAMBRUplink;
+};
+//5GS_CAUSE
+struct FiveGSMCause{
+    uint8_t fiveGSMCIEI;
+    enum FiveG_SMCause fiveG_SMCause;
+};
+
+//PDU Address
+struct PDUAddress{
+    uint8_t pduAddressIEI;
+    uint8_t *length;
+    enum PduSessionTypeValue pduSessionType;
+    uint32_t pduAddressInformation;
+};
+
+//S-NSSAI
+struct SNSSAI{
+    uint8_t snssaiIEI;
+    enum LengthOfSNNASI lengthofSNNASI;
+    uint8_t sst;
+    uint16_t sd;
+    uint8_t hsst;
+    uint16_t hsd;
+};
+struct QoSFlowDescriptionUnit{
+    enum QFI qfi;
+    enum OperationCode operationcode;
+    enum EValue evalue;
+    uint8_t parameterNumber;
+    uint8_t *parameterList;
+};
+struct QoSFlowDescription{
+    uint8_t qosFlowDescriptionIEI;
+    uint8_t *length;
+    struct QoSFlowDescriptionUnit *qosFlowDescriptionUnit;
+};
+
+//不准确，需要参考24.008
+struct ExtendedProtocolConfigurationOptions{
+    uint8_t IEI;
+    uint8_t *length;
+    uint8_t linkdirection;
+    uint16_t containerID;
+};
+
+struct DNN{
+    uint8_t DNNIEI;
+    uint8_t *DNNLength;
+    uint8_t *DNNValue;
+};
+
+struct PDUSessionEstablishmentAccept{
+    enum ExtendedProtocolDiscriminator extendedProtocolDiscriminator;
+    uint8_t pduSessionID;
+    uint8_t pti;
+    enum MessageType messageType;
+
+    uint8_t pduSessionTypeIEI;
+    enum PduSessionTypeValue pduSessionTypeValue;
+
+    uint8_t sscIEI;
+    enum SSCModeValue sscModeValue;
+
+    struct QoSRules *qosRules;
+    struct SessionAMBR *sessionAMBR;
+    struct FiveGSMCau *fivegsmcause;
+    struct PDUAddress *pduAddress;
+    struct SNSSAI *snssai;
+    struct QoSFlowDescription *qosFlowDescription;
+    struct ExtendedProtocolConfigurationOptions *protocolConfigurationOptions;
+    struct DNN *dnn;
+
+};
 
 struct MessageRegistrationRequest{
     enum ExtendedProtocolDiscriminator extendedProtocolDiscriminator;
@@ -581,7 +858,6 @@ struct MessageRegistrationAccept{
     struct FiveGSTrackingAreaIdentityList *TAIlist;
 
     struct NSSAI *selecedNSSAI;
-
 
     struct GPRSTimer2 *T3502;
     struct GPRSTimer2 *T3512;
