@@ -618,7 +618,7 @@ struct ParamRegistrationRequest{
     uint8_t fiveGSRegistrationType;
     uint8_t ngKSI;
     
-    // struct FiveGSMobileIdentity *fivegsMobileId;
+    // struct FiveGSMobileIdentity *fivegsMobileId; 这里似乎有问题，suciFormat? SchemeOutput?
     uint8_t suciFormat;
     uint8_t identityType;
     uint32_t mcc;

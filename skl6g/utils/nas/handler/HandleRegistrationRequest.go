@@ -2,10 +2,13 @@ package handler
 
 import "C"
 import (
+	"encoding/hex"
 	"errors"
 	"source/skl6g/nf_services/amf/models"
 	AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
 	"source/skl6g/utils/nas/utils"
+	"strconv"
+	"strings"
 )
 
 //如果网络接受初始注册请求，则 AMF 应向 UE 发送 REGISTRATION ACCEPT 消息。
@@ -86,13 +89,12 @@ func HandleRegistrationRequest(ue *models.AMFUe, accessType models.AccessType, p
 
 	registrationRequest := plainMsg.paramRegistrationRequest
 
-	//TO-DO: 当registration request包含NAS container IE的时候，应该进行解密处理。见TS 24.501 8.2.6.21，TS 24.501 4.4.6
+	//todo: 当registration request包含NAS container IE的时候，应该进行解密处理。见TS 24.501 8.2.6.21，TS 24.501 4.4.6
 
-	//TO-DO: 向ue.RegistrationRequest中存入RegistrationRequest消息
+	//todo: 向ue.RegistrationRequest中存入RegistrationRequest消息
 	//ue.RegistrationRequest = registrationRequest // 深拷贝才对
 
-
-	//TO-DO: 支持更多的注册类型
+	//todo: 支持更多的注册类型
 	ue.FiveGSRegistrationType = uint8(registrationRequest.fiveGSRegistrationType)
 	switch ue.FiveGSRegistrationType {
 	case utils.FiveGSRegistrationInitialRegistration:
@@ -114,6 +116,89 @@ func HandleRegistrationRequest(ue *models.AMFUe, accessType models.AccessType, p
 		ue.FiveGSRegistrationType = utils.FiveGSRegistrationInitialRegistration
 	}
 
+	//获取对应的NgKsi TS 24 501 9.11.3.32
+	NgKsi := uint8(registrationRequest.ngKSI)
+	tsc := NgKsi >> 3
+	switch tsc {
+	case 0x00:
+		ue.NgKsi.Tsc = models.NATIVE
+	case 0x01:
+		ue.NgKsi.Tsc = models.MAPPED
+	}
+	ue.NgKsi.Ksi = int32(NgKsi & 0x07)
+	//TS 24 501 9.11.3.32 : TSC does not apply for NAS key set identifier value "111"
+	if ue.NgKsi.Ksi == 7 {
+		ue.NgKsi.Tsc = models.NATIVE
+	}
 
+	//获取对应的5GS mobile identity TS 24 501 9.11.3.4
+	//todo 其他mobile id的存储和使用
+	fiveGSMobileIdentityType := uint8(registrationRequest.identityType)
+	switch fiveGSMobileIdentityType {
+	case utils.FiveGSMobileIdentityNoIdentity:
+		AMFHandler.Logger.Error("[NAS]5GSMobileIdentityType is NoIdentity")
+		return errors.New("Not Supported 5GSMobileIdentityType")
+	case utils.FiveGSMobileIdentitySUCI: //todo 测试解析结果
+		// TS 24.501 9.11.3.4
+		// suci(imsi) = "suci-0-${mcc}-${mnc}-${routingIndentifier}-${protectionScheme}-${homeNetworkPublicKeyIdentifier}-${schemeOutput}"
+		// suci(nai) = "nai-${naiString}"
+		var supiFormat = uint8(registrationRequest.supiFormat)
+		if supiFormat == utils.SupiFormatNetworkSpecificIdentifier || supiFormat == utils.SupiFormatGCI || supiFormat == utils.SupiFormatGLI {
+			//todo 支持其他supiFormat
+			AMFHandler.Logger.Error("[NAS]supiFormat is unsupported")
+			return errors.New("Not Supported supiFormat")
+		} else {
+			//supi format is IMSI
+			//todo 解码后的registrationRequest结构似乎有问题，缺少SchemeOutput和supiformat
+			var SchemeOutput = []byte{0x00, 0x00, 0x00, 0x00, 0x05} //MSIN似乎C的decode里面还没有
 
+			//Plmn(MCC + MNC), MCC string, MNC string
+			var mcc = uint(registrationRequest.mcc)
+			var mnc = uint(registrationRequest.nnc)
+			ue.PlmnId.Mcc = strconv.FormatUint(uint64(mcc), 16)
+			ue.PlmnId.Mnc = strconv.FormatUint(uint64(mnc), 16)
+
+			//Routing Indicator
+			var routingIndicator = strconv.FormatUint(uint64(registrationRequest.routingIndicator), 16)
+
+			//Protection Scheme Id
+			var protectionSchemeId = strconv.FormatUint(uint64(registrationRequest.protectionSchemeId), 16)
+
+			//Home Network Public Key Identifier
+			var homeNetworkPKI = strconv.FormatUint(uint64(registrationRequest.homeNetworkPKI), 16)
+
+			//Scheme Output
+			var schemeOutput string
+			if protectionSchemeId == strconv.Itoa(utils.ProtectionSchemeIdentifierNullScheme) {
+				//获取MSIN
+				schemeOutput = hex.EncodeToString(SchemeOutput)
+			} else {
+				schemeOutput = hex.EncodeToString(SchemeOutput) //todo 修改
+			}
+			//Suci
+			ue.Suci = strings.Join([]string{"suci", "0", ue.PlmnId.Mcc, ue.PlmnId.Mnc, routingIndicator, protectionSchemeId, homeNetworkPKI, schemeOutput}, "-")
+		}
+		AMFHandler.Logger.Debug("[NAS]SUCI = " + ue.Suci)
+	case utils.FiveGSMobileIdentity5GGUTI:
+		AMFHandler.Logger.Error("[NAS]5GSMobileIdentityType is 5G GUTI")
+		return errors.New("Not Supported 5GSMobileIdentityType")
+	case utils.FiveGSMobileIdentityIMEI:
+		AMFHandler.Logger.Error("[NAS]5GSMobileIdentityType is IMEI")
+		return errors.New("Not Supported 5GSMobileIdentityType")
+	case utils.FiveGSMobileIdentityIMEISV:
+		AMFHandler.Logger.Error("[NAS]5GSMobileIdentityType is IMEISV")
+		return errors.New("Not Supported 5GSMobileIdentityType")
+	case utils.FiveGSMobileIdentityMACADDRESS:
+		AMFHandler.Logger.Error("[NAS]5GSMobileIdentityType is MAC address")
+		return errors.New("Not Supported 5GSMobileIdentityType")
+	default:
+		AMFHandler.Logger.Error("[NAS]5GSMobileIdentityType is UNKNOWN")
+		return errors.New("Not Supported 5GSMobileIdentityType")
+	}
+
+	//todo 检查ue的tai是不是在amf的supportTaiList中
+
+	//todo 如果ue的Served AMF changed，TS 23 502 4.2.2.2 step 4
+
+	return nil
 }
