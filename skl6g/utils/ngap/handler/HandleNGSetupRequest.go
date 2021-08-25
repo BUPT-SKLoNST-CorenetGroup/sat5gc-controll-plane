@@ -64,7 +64,7 @@ func HandleNGSetupRequest(ran *models2.AMFRan, pdu unsafe.Pointer) {
 		return
 	}
 
-	//TO-DO: add all stuff to AMFRan, defaultPagingDRX暂时未添加
+	//todo: add all stuff to AMFRan, defaultPagingDRX暂时未添加
 	ran.RanNodeName = C.GoStringN((*C.char)(unsafe.Pointer(rANNodeName.buf)),(C.int)(rANNodeName.size))
 
 	ran.RanID.GNbId.GNBValue = C.GoStringN((*C.char)(unsafe.Pointer(globalgGNBIDGnbid.buf)), (C.int)(globalgGNBIDGnbid.size))
@@ -72,13 +72,13 @@ func HandleNGSetupRequest(ran *models2.AMFRan, pdu unsafe.Pointer) {
 	ran.RanID.GNbId.BitLength = bitLength
 
 
-	//TO-DO: 根据cause(还没有)，判断是否发送对应的NGSetupFailure报文：38.412 8.7.1.4 Abnormal Conditions
+	//todo: 根据cause(还没有)，判断是否发送对应的NGSetupFailure报文：38.412 8.7.1.4 Abnormal Conditions
 	if true {
 		sendNGSetupResponse(ran)
 	}
 }
 
-//TO-DO: 将supportTAList加入对应的rancontext中
+//todo: 将supportTAList加入对应的rancontext中
 func addSupportTAList2Ran(ran *models2.AMFRan, supportedTAList *C.SupportedTAList_t) bool {
 	return true
 }
@@ -94,7 +94,7 @@ func sendNGSetupResponse(ran *models2.AMFRan)  {
 	service2.Send2RAN(ran, pdu)
 }
 
-//TO-DO: 部分从AMFcontext中获取,有时间再改
+//todo: 部分从AMFcontext中获取,有时间再改
 func buildNGSetupResponse() ([]byte, error) {
 	var amfName string = handler.AMFContext.Name // "AMF"
 	var plmnidentity1 [1]C.struct_ngap_PLMNIDENTITY
@@ -119,7 +119,7 @@ func buildNGSetupResponse() ([]byte, error) {
 
 	var plmnSupport_sliceSupportLen = [1]C.int{2}
 	var nssai1 C.struct_ngap_NSSAI
-	//TO-DO : int32 转换成对应的string，当时定义的有问题……
+	//todo : int32 转换成对应的string，当时定义的有问题……
 	nssai1.SST = C.CString("01")
 	nssai1.SSTLen = 2
 	nssai1.SD = C.CString("010203")
@@ -138,15 +138,15 @@ func buildNGSetupResponse() ([]byte, error) {
 		return nil, errors.New("go_buildNGSetupResponse error")
 	}
 
-	var len *C.long = new(C.long)
+	var length *C.long = new(C.long)
 
-	buffer := C.EncodeWithLen(C.asn_DEF_NGAP_PDU, unsafe.Pointer(pdu), len)
+	buffer := C.EncodeWithLen(C.asn_DEF_NGAP_PDU, unsafe.Pointer(pdu), length)
 	if buffer == nil {
 		return nil, errors.New("encode error")
 	}
 	fmt.Printf("%x", C.GoBytes(unsafe.Pointer(buffer), 53))
 
-	msg := C.GoBytes(unsafe.Pointer(buffer), *(*C.int)(unsafe.Pointer(len)))
+	msg := C.GoBytes(unsafe.Pointer(buffer), *(*C.int)(unsafe.Pointer(length)))
 	C.free(unsafe.Pointer(buffer))
 	return msg, nil
 }

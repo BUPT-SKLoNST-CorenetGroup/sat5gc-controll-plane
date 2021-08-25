@@ -187,7 +187,7 @@ func Send2RAN(ran *models2.AMFRan, msg []byte) {
 	return
 }
 
-//TO-DO: 将报文发送至UE，与send2RAN区别在于首先获取对应ue的ran信息，如果没有则报错
+//todo: 将报文发送至UE，与send2RAN区别在于首先获取对应ue的ran信息，如果没有则报错
 func send2UE() {
 	return
 }

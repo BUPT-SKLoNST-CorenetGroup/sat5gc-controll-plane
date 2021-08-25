@@ -279,25 +279,25 @@ newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enum NGAP
 }
 
 int getNgapPduType() {
-    //TO-DO: 未使用且无法使用，参数及作用待确定
+    //todo: 未使用且无法使用，参数及作用待确定
     return -1;
 }
 
 void addProtocolIE(void *pduValue, void *IE, enum NGAPMessageType msgType) {
     //目前的做法是不管present的顺序,而是直接添加
-    //TO-DO:按present的顺序增加IE,因为IE fields必须符合ASN definition order
+    //todo:按present的顺序增加IE,因为IE fields必须符合ASN definition order
     switch (msgType) {
         case AMFConfigurationUpdate:
-            //TO-DO
+            //todo
             break;
         case HandoverCancel:
-            //TO-DO
+            //todo
             break;
         case HandoverRequired:
-            //TO-DO
+            //todo
             break;
         case HandoverRequest:
-            //TO-DO
+            //todo
             break;
         case InitialContextSetupRequest: {
             InitialContextSetupRequest_t *pduValue4 = (InitialContextSetupRequest_t *) pduValue;
@@ -306,22 +306,22 @@ void addProtocolIE(void *pduValue, void *IE, enum NGAPMessageType msgType) {
             break;
         }
         case NGReset:
-            //TO-DO
+            //todo
             break;
         case NGSetupRequest:
-            //TO-DO
+            //todo
             break;
         case PathSwitchRequest:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceModifyRequest:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceModifyIndication:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceReleaseCommand:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceSetupRequest: {
             PDUSessionResourceSetupRequest_t *pduValue11 = (PDUSessionResourceSetupRequest_t*)pduValue;
@@ -330,208 +330,208 @@ void addProtocolIE(void *pduValue, void *IE, enum NGAPMessageType msgType) {
             break;
         }
         case PWSCancelRequest:
-            //TO-DO
+            //todo
             break;
         case RANConfigurationUpdate:
-            //TO-DO
+            //todo
             break;
         case UEContextModificationRequest:
-            //TO-DO
+            //todo
             break;
         case UEContextReleaseCommand:
-            //TO-DO
+            //todo
             break;
         case UEContextResumeRequest:
-            //TO-DO
+            //todo
             break;
         case UEContextSuspendRequest:
-            //TO-DO
+            //todo
             break;
         case UERadioCapabilityCheckRequest:
-            //TO-DO
+            //todo
             break;
         case UERadioCapabilityIDMappingRequest:
-            //TO-DO
+            //todo
             break;
         case WriteReplaceWarningRequest:
-            //TO-DO
+            //todo
             break;
         case AMFCPRelocationIndication:
-            //TO-DO
+            //todo
             break;
         case AMFStatusIndication:
-            //TO-DO
+            //todo
             break;
         case ConnectionEstablishmentIndication:
-            //TO-DO
+            //todo
             break;
         case DeactivateTrace:
-            //TO-DO
+            //todo
             break;
         case DownlinkNASTransport: {
-            //TO-DO:根据present调整顺序
+            //todo:根据present调整顺序
             NGSetupResponse_t *pduValue25 = (NGSetupResponse_t *) pduValue;
             NGSetupResponseIEs_t *ie25 = (NGSetupResponseIEs_t *) IE;
             ASN_SEQUENCE_ADD(&pduValue25->protocolIEs.list, ie25);
             break;
         }
         case DownlinkNonUEAssociatedNRPPaTransport:
-            //TO-DO
+            //todo
             break;
         case DownlinkRANConfigurationTransfer:
-            //TO-DO
+            //todo
             break;
         case DownlinkRANEarlyStatusTransfer:
-            //TO-DO
+            //todo
             break;
         case DownlinkRANStatusTransfer:
-            //TO-DO
+            //todo
             break;
         case DownlinkRIMInformationTransfer:
-            //TO-DO
+            //todo
             break;
         case DownlinkUEAssociatedNRPPaTransport:
-            //TO-DO
+            //todo
             break;
         case ErrorIndication:
-            //TO-DO
+            //todo
             break;
         case HandoverNotify:
-            //TO-DO
+            //todo
             break;
         case HandoverSuccess:
-            //TO-DO
+            //todo
             break;
         case InitialUEMessage:
-            //TO-DO
+            //todo
             break;
         case LocationReport:
-            //TO-DO
+            //todo
             break;
         case LocationReportingControl:
-            //TO-DO
+            //todo
             break;
         case LocationReportingFailureIndication:
-            //TO-DO
+            //todo
             break;
         case NASNonDeliveryIndication:
-            //TO-DO
+            //todo
             break;
         case OverloadStart:
-            //TO-DO
+            //todo
             break;
         case OverloadStop:
-            //TO-DO
+            //todo
             break;
         case Paging:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceNotify:
-            //TO-DO
+            //todo
             break;
         case PrivateMessage:
-            //TO-DO
+            //todo
             break;
         case PWSFailureIndication:
-            //TO-DO
+            //todo
             break;
         case PWSRestartIndication:
-            //TO-DO
+            //todo
             break;
         case RANCPRelocationIndication:
-            //TO-DO
+            //todo
             break;
         case RerouteNASRequest:
-            //TO-DO
+            //todo
             break;
         case RetrieveUEInformation:
-            //TO-DO
+            //todo
             break;
         case RRCInactiveTransitionReport:
-            //TO-DO
+            //todo
             break;
         case SecondaryRATDataUsageReport:
-            //TO-DO
+            //todo
             break;
         case TraceFailureIndication:
-            //TO-DO
+            //todo
             break;
         case TraceStart:
-            //TO-DO
+            //todo
             break;
         case UEContextReleaseRequest:
-            //TO-DO
+            //todo
             break;
         case UEInformationTransfer:
-            //TO-DO
+            //todo
             break;
         case UERadioCapabilityInfoIndication:
-            //TO-DO
+            //todo
             break;
         case UETNLABindingReleaseRequest:
-            //TO-DO
+            //todo
             break;
         case UplinkNASTransport:
-            //TO-DO
+            //todo
             break;
         case UplinkNonUEAssociatedNRPPaTransport:
-            //TO-DO
+            //todo
             break;
         case UplinkRANConfigurationTransfer:
-            //TO-DO
+            //todo
             break;
         case UplinkRANEarlyStatusTransfer:
-            //TO-DO
+            //todo
             break;
         case UplinkRANStatusTransfer:
-            //TO-DO
+            //todo
             break;
         case UplinkRIMInformationTransfer:
-            //TO-DO
+            //todo
             break;
         case UplinkUEAssociatedNRPPaTransport:
-            //TO-DO
+            //todo
             break;
 
         case AMFConfigurationUpdateAcknowledge:
-            //TO-DO
+            //todo
             break;
         case HandoverCancelAcknowledge:
-            //TO-DO
+            //todo
             break;
         case HandoverCommand:
-            //TO-DO
+            //todo
             break;
         case HandoverRequestAcknowledge:
-            //TO-DO
+            //todo
             break;
         case InitialContextSetupResponse:
-            //TO-DO
+            //todo
             break;
         case NGResetAcknowledge:
-            //TO-DO
+            //todo
             break;
         case NGSetupResponse: {
-            //TO-DO:根据present调整顺序
+            //todo:根据present调整顺序
             NGSetupResponse_t *pduValue71 = (NGSetupResponse_t *) pduValue;
             NGSetupResponseIEs_t *ie71 = (NGSetupResponseIEs_t *) IE;
             ASN_SEQUENCE_ADD(&pduValue71->protocolIEs.list, ie71);
             break;
         }
         case PathSwitchRequestAcknowledge:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceModifyResponse:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceModifyConfirm:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceReleaseResponse:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceSetupResponse:
-            //TO-DO
+            //todo
             break;
         case PWSCancelResponse:
             //TO-DO

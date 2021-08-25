@@ -9,7 +9,7 @@ import (
 import AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
 import "source/skl6g/utils/nas/utils"
 
-//TO-DO: 参数可以再斟酌一下
+//todo: 参数可以再斟酌一下
 func handleNAS(ue *models.AMFUe, procedureCode C.long, NASPDU []byte) {
 	//解码，C.truct_DecodeStruct
 	if ue == nil {
@@ -22,7 +22,7 @@ func handleNAS(ue *models.AMFUe, procedureCode C.long, NASPDU []byte) {
 		return
 	}
 
-	//TO-DO: 这里是随便写的，到时候还是要具体修改
+	//todo: 这里是随便写的，到时候还是要具体修改
 	plainMsg := C.struct_DecodeStruct(NASPDU)
 
 	var accessType string
@@ -36,7 +36,7 @@ func handleNAS(ue *models.AMFUe, procedureCode C.long, NASPDU []byte) {
 	}
 }
 
-//TO-DO: 参数可以再斟酌一下
+//todo: 参数可以再斟酌一下
 func Dispatch(ue *models.AMFUe, accessType models.AccessType, procedureCode C.long, plainMsg C.struct_DecodeStruct) error {
 	//在dispatch里面根据不同的gmm.messageType选择对应的handler
 	var msgType uint8
@@ -47,7 +47,9 @@ func Dispatch(ue *models.AMFUe, accessType models.AccessType, procedureCode C.lo
 
 	switch msgType {
 	case utils.MessageTypeRegistrationRequest:
-		handler.HandleRegistrationRequest(ue, accessType, procedureCode, plainMsg)
+		if err := handler.HandleRegistrationRequest(ue, accessType, procedureCode, plainMsg); err != nil {
+			return err
+		}
 	case utils.MessageTypeAuthenticationResponse:
 		handler.HandleAuthenticationResponse(ue, accessType, procedureCode, plainMsg)
 	case utils.MessageTypeSecurityModeCommand:

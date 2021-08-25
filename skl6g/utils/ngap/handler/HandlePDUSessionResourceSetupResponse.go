@@ -36,7 +36,7 @@ func HandlePDUSessionResourceSetupResponse(ran *models3.AMFRan, pdu unsafe.Point
 		return
 	}
 
-	//TO-DO: 判断 AMFUENGAPID是不是已经在对应的amfran中，如果不在则报错。
+	//todo: 判断 AMFUENGAPID是不是已经在对应的amfran中，如果不在则报错。
 
 	rANUENGAPID := C.getInitialContextResponse_RAN_UE_NGAP_ID(msg)
 	if rANUENGAPID == nil {

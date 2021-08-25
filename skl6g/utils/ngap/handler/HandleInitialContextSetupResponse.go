@@ -32,7 +32,7 @@ func HandleInitialContextSetupResponse(ran *models2.AMFRan, pdu unsafe.Pointer) 
 		return
 	}
 
-	//TO-DO: 判断 AMFUENGAPID是不是已经在对应的amfran中，如果不在则报错。
+	//todo: 判断 AMFUENGAPID是不是已经在对应的amfran中，如果不在则报错。
 
 	rANUENGAPID := C.getInitialContextResponse_RAN_UE_NGAP_ID(msg)
 	if rANUENGAPID == nil {
@@ -44,7 +44,7 @@ func HandleInitialContextSetupResponse(ran *models2.AMFRan, pdu unsafe.Pointer) 
 		return
 	}
 
-	//TO-DO: 根据38413 8.3.1.2 和 9.2.2.2 这个response应该还可以有其他的值需要处理，例如PDU Session
+	//todo: 根据38413 8.3.1.2 和 9.2.2.2 这个response应该还可以有其他的值需要处理，例如PDU Session
 	//Resource Setup Response List 或者 PDU Session Resource Failed to Setup List
 	return
 }

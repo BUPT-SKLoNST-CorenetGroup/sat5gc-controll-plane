@@ -33,7 +33,7 @@ func HandleUplinkNASTransport(ran *models2.AMFRan, pdu unsafe.Pointer) {
 		return
 	}
 
-	//TO-DO: 验证对应的UE是否在AMFUE中
+	//todo: 验证对应的UE是否在AMFUE中
 
 	rANUENGAPID := C.getUplinkNASTransport_RAN_UE_NGAP_ID(msg)
 	if rANUENGAPID == nil {
@@ -51,7 +51,7 @@ func HandleUplinkNASTransport(ran *models2.AMFRan, pdu unsafe.Pointer) {
 
 	handler2.Logger.Debug("只是防止未使用的变量错误" + ranUE.RRCEstalishmentCause)
 
-	//TO-DO: 这里需要获取各种userLocationInformation 以及 updateLocation
+	//todo: 这里需要获取各种userLocationInformation 以及 updateLocation
 
-	//TO-DO: 调用handleNAS函数，进行nas pdu的处理
+	//todo: 调用handleNAS函数，进行nas pdu的处理
 }

@@ -60,7 +60,7 @@ long getInitiatingMessageProcedureCode(NGAP_PDU_t *pdu) {
     return procedureCode;
 }
 
-//TO-DO
+//todo
 long getSuccessfulOutcomeProcedureCode(NGAP_PDU_t *pdu) {
     return 1;
 }
