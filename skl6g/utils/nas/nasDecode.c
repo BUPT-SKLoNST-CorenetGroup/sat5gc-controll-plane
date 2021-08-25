@@ -17,11 +17,12 @@ void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *de
     decodebuffer->securityHeader = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
 
+    //如果是受安全保护的NAS消息，需要完成完整性验证和cypher验证
     if(decodebuffer->securityHeader == NOT_PROTECTED){
         decodebuffer->messageType = *(encodeBuffer->loc);
         (encodeBuffer->loc)--;
     }
-    //  目前没有cypher验证，只有完整性验证
+    //  目前没有cypher证，只有完整性验证验
     else{
         if(!IA_5g128aes_Check(encodeBuffer->loc, encodeBuffer->len)){
             fprintf(stderr, "Integrity Check Blocked!\n");
@@ -37,7 +38,9 @@ void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *de
     }
 
     switch(decodebuffer->messageType){
-        case REGISTRATION_REQUEST:break;
+        case REGISTRATION_REQUEST:
+            //messageRegistrationRequestDecode(encodeBuffer,decodebuffer);
+            break;
         case AUTHENTICATION_RESPONSE:break;
         case SECURITY_MODE_COMPLETE:break;
         case REGISTRATION_COMPLETE:break;
@@ -344,7 +347,7 @@ void ieDecode(char** stream, struct DecodeStruct *decodeBuffer){
                     ieSSCModeDecode(stream, decodeBuffer);break;
 
                 case 0x80:
-                    ieRequestType(stream, decodeBuffer);break;
+                    //gccDecode(stream, decodeBuffer);break;
                 
                 default:
                     fprintf(stderr, "ieId error - %.2lx\n", ieType);

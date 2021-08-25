@@ -14,39 +14,34 @@ void messageRegistrationRequestEncode(struct EncodeBuffer *encodeBuffer, struct 
     char* start = encodeBuffer->loc;
     *(encodeBuffer->loc) = messageRegistrationRequeset->extendedProtocolDiscriminator;
     (encodeBuffer->loc)++;
-    // printf("start: %ul\n", start);
-    // printf("%lx %ul\n", encodeBuffer->buffer[0], encodeBuffer->loc);
-    
+   
     char octet2 = 0x00;
     octet2 = octet2 << 4 + messageRegistrationRequeset->securityHeaderType;
     *(encodeBuffer->loc) = octet2;
     (encodeBuffer->loc)++;
-    // printf("%lx %ul\n", encodeBuffer->buffer[1], encodeBuffer->loc);
-
+   
     *(encodeBuffer->loc) = (uint8_t)REGISTRATION_REQUEST;
     (encodeBuffer->loc)++;
-    // printf("%lx %ul\n", encodeBuffer->buffer[2], encodeBuffer->loc);
 
     uint8_t octet3 = (messageRegistrationRequeset->ngKSI << 4) + messageRegistrationRequeset->fiveGSRegistrationType;
     *(encodeBuffer->loc) = octet3;
     (encodeBuffer->loc)++;
-
+    
     if(messageRegistrationRequeset->fivegsMobileId)
         ieFiveGSMobileIdentityEncode(&(encodeBuffer->loc), messageRegistrationRequeset->fivegsMobileId);
-
+ 
     if(messageRegistrationRequeset->fiveGMMCapability)
         ieFiveGMMCapabilityEncode(&(encodeBuffer->loc), messageRegistrationRequeset->fiveGMMCapability);
-    
+
     if(messageRegistrationRequeset->ueSecurityCapability)
         ieUESecurityCapabilityEncode(&(encodeBuffer->loc), messageRegistrationRequeset->ueSecurityCapability);
-
+    
     if(messageRegistrationRequeset->requestedNSSAI)
         ieNSSAIEncode(&(encodeBuffer->loc), messageRegistrationRequeset->requestedNSSAI);
-
+ 
     if(messageRegistrationRequeset->fiveGSUpdateType)
         ieFiveGSUpdateTypeEncode(&(encodeBuffer->loc), messageRegistrationRequeset->fiveGSUpdateType);
 
-    // printf("%ul %ul\n", start, encodeBuffer->loc);
     encodeBuffer->len = (uint32_t)((encodeBuffer->loc) - start);
 }
 
@@ -54,7 +49,6 @@ void messageAuthenticationRequestEncode(struct EncodeBuffer *encodeBuffer, struc
     
     if(encodeBuffer->loc == 0){
         memset(encodeBuffer->buffer, '\0', MAX_BUFFER_SIZE);
-        // printf("%lx %ul\n", encodeBuffer->buffer[0], encodeBuffer->loc);
         
         encodeBuffer->loc = &(encodeBuffer->buffer[0]);
     }
@@ -158,6 +152,7 @@ void messageRegistrationAcceptEncode(struct EncodeBuffer *encodeBuffer, struct M
         
         encodeBuffer->loc = &(encodeBuffer->buffer[0]);
     }
+    printf("%lx %ul\n", *(encodeBuffer->loc - 1), encodeBuffer->loc);
 
     char* start = encodeBuffer->loc;
     *(encodeBuffer->loc) = messageRegistrationAccept->extendedProtocolDiscriminator;
@@ -175,6 +170,7 @@ void messageRegistrationAcceptEncode(struct EncodeBuffer *encodeBuffer, struct M
     (encodeBuffer->loc)++;
     printf("%lx %ul\n", *(encodeBuffer->loc - 1), encodeBuffer->loc);
 
+
     ieFiveGSRegistrationResultEncode(&(encodeBuffer->loc), messageRegistrationAccept->fiveGSRegistrationResult);
 
     if(messageRegistrationAccept->fiveG_GUTI)
@@ -186,11 +182,11 @@ void messageRegistrationAcceptEncode(struct EncodeBuffer *encodeBuffer, struct M
     if(messageRegistrationAccept->selecedNSSAI)
         ieNSSAIEncode(&(encodeBuffer->loc), messageRegistrationAccept->selecedNSSAI);
 
-    if(messageRegistrationAccept->T3502)
-        ieGPRSTimer2Encode(&(encodeBuffer->loc), messageRegistrationAccept->T3502);
-
     if(messageRegistrationAccept->T3512)
         ieGPRSTimer2Encode(&(encodeBuffer->loc), messageRegistrationAccept->T3512);
+
+    if(messageRegistrationAccept->T3502)
+        ieGPRSTimer2Encode(&(encodeBuffer->loc), messageRegistrationAccept->T3502);
     
 }
 
@@ -199,99 +195,191 @@ void messageRegistrationAcceptEncode(struct EncodeBuffer *encodeBuffer, struct M
 // 目前并不准确，仅仅是SUPI和GUTI的编码
 // TODO 补充GUTI编码，可以和SUPI合并或者分开
 void ieFiveGSMobileIdentityEncode(char** stream, struct FiveGSMobileIdentity *fivegsMobileId){
-    
     // 如果ieId不为0，需要将其编码进来，此处暂时不存在
     **stream = fivegsMobileId->ieId;
-    (*stream)++;
+    (*stream)++; 
 
-    char* lenloc = *stream;
-    (*stream)++;
-
-    char octet = 0x00;
-    octet += fivegsMobileId->supiFormat;
-    octet = (octet << 4) + fivegsMobileId->typeIdentity;
-    **stream = octet;
-    (*stream)++;
-
-    // mcc && mnc
-    uint32_t tmpMcc = fivegsMobileId->mcc;
-    uint32_t tmpMnc = fivegsMobileId->mnc;
-
-    char mcc3 = (uint8_t)tmpMcc%10;
-    tmpMcc/=10;
-    char mcc2 = (uint8_t)tmpMcc%10;
-    tmpMcc/=10;
-    char mcc1 = (uint8_t)tmpMcc%10;
-
-    char mnc1 = (uint8_t)tmpMnc%10;
-    tmpMnc/=10;
-    char mnc2 = (uint8_t)tmpMnc%10;
-    tmpMnc/=10;
-    char mnc3 = (uint8_t)tmpMnc%10;
-    if(mnc3 == 0)
-        mnc3 = (uint8_t)0x0F;
-
-    char octet2 = mcc2;
-    octet2 = (uint8_t)(octet2 << 4) + mcc1;
-    **stream = octet2;
-    (*stream)++;
-
-    char octet3 = mnc3;
-    octet3 = (octet3 << 4) + mcc3;
-    **stream = octet3;
-    (*stream)++;
-
-    char octet4 = mnc1;
-    octet4 = (octet4 << 4) + mnc2;
-    **stream = octet4;
-    (*stream)++;
-
-    // Routing Indicator
-    uint32_t tmpRi = fivegsMobileId->routingIndicator;
-    char ri4 = (uint8_t)tmpRi%10;
-    tmpRi/=10;
-    char ri3 = (uint8_t)tmpRi%10;
-    tmpRi/=10;
-    char ri2 = (uint8_t)tmpRi%10;
-    tmpRi/=10;
-    char ri1 = (uint8_t)tmpRi%10;
-
-    char octet5 = ri2;
-    octet5 = (octet5 << 4) + ri1;
-    **stream = octet5;
-    (*stream)++;
-
-    char octet6 = ri4;
-    octet6 = (octet6 << 4) + ri3;
-    **stream = octet6;
-    (*stream)++;
-
-    // protection Scheme
-    char octet7 = 0x00;
-    octet7 = (octet7 << 4) + fivegsMobileId->protectionSchemeId;
-    **stream = octet7;
-    (*stream)++;
-
-    **stream = fivegsMobileId->homeNetworkPKI;
-    (*stream)++;
-
-    // MSIN
-    **stream = (uint8_t)((0x000000FF00000000 & fivegsMobileId->MSIN) >> 32);
-    (*stream)++;
-
-    **stream = (uint8_t)((0x00000000FF000000 & fivegsMobileId->MSIN) >> 24);
-    (*stream)++;
-
-    **stream = (uint8_t)((0x0000000000FF0000 & fivegsMobileId->MSIN) >> 16);
+    //length占两个字节，直接赋值会导致两个字节反序输入到stream，具体原因不清楚，所以暂时用这样的方法。
+    **stream = 0x00;
     (*stream)++;
     
-    **stream = (uint8_t)((0x000000000000FF00 & fivegsMobileId->MSIN) >> 8);
-    (*stream)++;
+    **stream = *(fivegsMobileId->length);
+    (*stream) ++;
+    
+    switch (fivegsMobileId->typeIdentity)
+    {
+    case FIVEG_GUTI:{
 
-    **stream = (uint8_t)(0x00000000000000FF & fivegsMobileId->MSIN);
-    (*stream)++;
+        char octet = 0x00;
+        //协议上前四位全是1，但是free5gc中全是0，目前按照free5gc上的规则来
+        octet += (uint8_t)0b00000;
+        octet = (uint8_t)((octet << 5) + fivegsMobileId->typeIdentity);
+        **stream = octet;
+        (*stream)++;
 
-    *lenloc = (uint8_t)(*stream - lenloc) - 1;
+        //mcc & mnc
+        uint16_t tmpMcc = fivegsMobileId->mcc;
+        uint16_t tmpMnc = fivegsMobileId->mnc;
+      
+        /* char mcc3 = (uint8_t)tmpMcc%10;
+        tmpMcc/=10;
+        char mcc2 = (uint8_t)tmpMcc%10;
+        tmpMcc/=10;
+        char mcc1 = (uint8_t)tmpMcc%10;
+
+        char mnc1 = (uint8_t)tmpMnc%10;
+        tmpMnc/=10;
+        char mnc2 = (uint8_t)tmpMnc%10;
+        tmpMnc/=10;
+        char mnc3 = (uint8_t)tmpMnc%10;
+        if(mnc3 == 0)
+            mnc3 = (uint8_t)0x0F; */
+
+        char mcc3 = (uint8_t)(0x000F & tmpMcc);
+        char mcc2 = (uint8_t)((0xF000 & tmpMcc) >> 12);
+        char mcc1 = (uint8_t)((0x0F00 & tmpMcc) >> 8);
+        char mnc1 = (uint8_t)(0x000F & tmpMnc);
+        char mnc2 = (uint8_t)((0x00F0 & tmpMnc) >> 4);
+        char mnc3 = (uint8_t)((0xF000 & tmpMnc) >> 12);
+
+        char octet2 = mcc2;
+        octet2 = (uint8_t)(octet2 << 4) + mcc1;
+        **stream = octet2;
+        (*stream)++;
+     
+        char octet3 = mnc3;
+        octet3 = (octet3 << 4) + mcc3;
+        **stream = octet3;
+        (*stream)++;
+
+        char octet4 = mnc2;
+        octet4 = (octet4 << 4) + mnc1;
+        **stream = octet4;
+        (*stream)++;
+       
+        //AMF Region ID
+        char octet5 = fivegsMobileId->amfRegionID;
+        **stream = octet5;
+        (*stream)++;
+        
+        //AMF Set ID & AMF Pointer
+        uint8_t setId = (uint8_t)((0xFF00 & fivegsMobileId->amfSetID) >> 8);
+        uint8_t setId_continue = (uint8_t)(0xC0 & fivegsMobileId->amfPointer);
+        uint8_t pointer = (uint8_t)(0x3F & fivegsMobileId->amfPointer);
+        char octet6 = setId;
+        **stream = octet6;
+        (*stream)++;
+       
+        char octet7 = setId_continue;
+        octet7 = (octet7 << 6) + pointer;
+        **stream = octet7;
+        (*stream)++;
+       
+        //5G TMSI
+        char octet8 = (uint8_t)((0xFF000000 & fivegsMobileId->fivegTMSI) >> 24);
+        **stream = octet8;
+        (*stream)++;
+       
+        char octet9 = (uint8_t)((0x00FF0000 & fivegsMobileId->fivegTMSI) >> 16);
+        **stream = octet9;
+        (*stream)++;
+        
+        char octet10 = (uint8_t)((0x0000FF00 & fivegsMobileId->fivegTMSI) >> 8);
+        **stream = octet10;
+        (*stream)++;
+       
+        char octet11 = (uint8_t)(0x000000FF & fivegsMobileId->fivegTMSI);
+        **stream = octet11;
+        (*stream)++;       
+        //*lenloc = (uint8_t)(*stream - lenloc) - 1;
+
+        break;
+    }
+    case SUCI:{
+        char suci_octet = 0x00;
+        suci_octet += fivegsMobileId->supiFormat;
+        suci_octet = (suci_octet << 4) + fivegsMobileId->typeIdentity;
+        **stream = suci_octet;
+        (*stream)++;
+        // mcc && mnc
+        uint32_t suci_tmpMcc = fivegsMobileId->mcc;
+        uint32_t suci_tmpMnc = fivegsMobileId->mnc;
+
+        char suci_mcc3 = (uint8_t)(0x000F & suci_tmpMcc);
+        char suci_mcc2 = (uint8_t)((0xF000 & suci_tmpMcc) >> 12);
+        char suci_mcc1 = (uint8_t)((0x0F00 & suci_tmpMcc) >> 8);
+        char suci_mnc1 = (uint8_t)(0x000F & suci_tmpMnc);
+        char suci_mnc2 = (uint8_t)((0x00F0 & suci_tmpMnc) >> 4);
+        char suci_mnc3 = (uint8_t)((0xF000 & suci_tmpMnc) >> 12);
+
+        char suci_octet2 = suci_mcc2;
+        suci_octet2 = (uint8_t)(suci_octet2 << 4) + suci_mcc1;
+        **stream = suci_octet2;
+        (*stream)++;
+
+        char suci_octet3 = suci_mnc3;
+        suci_octet3 = (suci_octet3 << 4) + suci_mcc3;
+        **stream = suci_octet3;
+        (*stream)++;
+
+        char suci_octet4 = suci_mnc2;
+        suci_octet4 = (suci_octet4 << 4) + suci_mnc1;
+        **stream = suci_octet4;
+        (*stream)++;
+
+        // Routing Indicator
+        uint16_t tmpRi = fivegsMobileId->routingIndicator;
+        char ri4 = (uint8_t)((0x00F0 & tmpRi) >> 4);
+        char ri3 = (uint8_t)(0x000F & tmpRi);
+        char ri2 = (uint8_t)((0xF000 & tmpRi) >> 12);
+        char ri1 = (uint8_t)((0x0F00 & tmpRi) >> 8);
+
+        char suci_octet5 = ri2;
+        suci_octet5 = (suci_octet5 << 4) + ri1;
+        **stream = suci_octet5;
+        (*stream)++;
+
+        char suci_octet6 = ri4;
+        suci_octet6 = (suci_octet6 << 4) + ri3;
+        **stream = suci_octet6;
+        (*stream)++;
+
+        // protection Scheme
+        char suci_octet7 = 0x00;
+        suci_octet7 = (suci_octet7 << 4) + fivegsMobileId->protectionSchemeId;
+        **stream = suci_octet7;
+        (*stream)++;
+        **stream = fivegsMobileId->homeNetworkPKI;
+        (*stream)++;
+
+         // MSIN
+        **stream = (uint8_t)((0x000000FF00000000 & fivegsMobileId->MSIN) >> 32);
+        (*stream)++;
+
+        **stream = (uint8_t)((0x00000000FF000000 & fivegsMobileId->MSIN) >> 24);
+        (*stream)++;
+
+        **stream = (uint8_t)((0x0000000000FF0000 & fivegsMobileId->MSIN) >> 16);
+        (*stream)++;
+    
+        **stream = (uint8_t)((0x000000000000FF00 & fivegsMobileId->MSIN) >> 8);
+        (*stream)++;
+
+        **stream = (uint8_t)(0x00000000000000FF & fivegsMobileId->MSIN);
+        (*stream)++;
+
+        //*lenloc = (uint8_t)(*stream - lenloc) - 1;
+        break;
+    }
+    default:
+    {
+        printf("FiveGSMobileIdentity Type Error: Encode Enrror!");
+        break;
+    }
+    }
+
+    
+   
 }
 
 void ieFiveGMMCapabilityEncode(char** stream, struct FiveGMMCapability *fiveGMMCapability){
@@ -355,27 +443,27 @@ void ieUESecurityCapabilityEncode(char** stream, struct UESecurityCapability *ue
 }
 
 void ieNSSAIEncode(char** stream, struct NSSAI *requestedNSSAI){
-    **stream = REQUESTED_NSSAI;
+    **stream = requestedNSSAI->ieId;
     (*stream)++;
 
     char* lenloc = *stream;
+    //(*stream)++;
+
+    **stream = *(requestedNSSAI->length);
     (*stream)++;
 
-    **stream = (uint8_t)4;
+    uint8_t snssai_length = requestedNSSAI->S_length;
+    **stream = snssai_length;
     (*stream)++;
-
-    **stream = requestedNSSAI->SST;
-    (*stream)++;
-
-    **stream = (uint8_t)((0xFF0000 & requestedNSSAI->SD) >> 16);
-    (*stream)++;
-
-    **stream = (uint8_t)((0x00FF00 & requestedNSSAI->SD) >> 8);
-    (*stream)++;
-
-    **stream = (uint8_t)((0x0000FF & requestedNSSAI->SD));
-    (*stream)++;
-
+//直接定义SSNASI长度为4来进行编码
+    **stream = (uint8_t)((0xFF000000 & (requestedNSSAI->SSNASI)) >> 24);
+    (*stream) ++;
+    **stream = (uint8_t)((0x00FF0000 & (requestedNSSAI->SSNASI)) >> 16);
+    (*stream) ++;
+    **stream = (uint8_t)((0x0000FF00 & (requestedNSSAI->SSNASI)) >> 8);
+    (*stream) ++;
+    **stream = (uint8_t)(0x000000FF & (requestedNSSAI->SSNASI));
+    (*stream) ++;
     *lenloc = *stream - lenloc - 1;
 }
 
@@ -582,7 +670,10 @@ void ieFiveGSRegistrationResultEncode(char **stream, struct FiveGSRegistrationRe
 
     // Spare | Spare | Spare | Emergency registered | 
     // NSSAA Performed | SMS allowed | 5GS registration result value
-    **stream = fiveGSRegistrationResult->resultVal;
+    char otet = 0x00;
+    otet = (uint8_t)(fiveGSRegistrationResult->smsstatus); 
+    otet = (uint8_t)((otet << 3) + fiveGSRegistrationResult->resultVal);
+    **stream = otet;
     (*stream)++;
 
 }
@@ -594,11 +685,13 @@ void ieFiveGSTrackingAreaIdentityListEncode(char **stream, struct FiveGSTracking
         **stream = fiveGSTrackingAreaIdentityList->ieId;
         (*stream)++;
     }
-
-    fiveGSTrackingAreaIdentityList->length = *stream;
+    char *leloc = *stream;
+    printf("fiveGSTrackingAreaIdentityList : length %u\n",*(fiveGSTrackingAreaIdentityList->length));
+    **stream = (uint8_t)(*(fiveGSTrackingAreaIdentityList->length));
+    (*stream)++;
 
     char octet = fiveGSTrackingAreaIdentityList->listElementType;
-    octet = octet << 5 + fiveGSTrackingAreaIdentityList->elementNum;
+    octet = (octet << 5) + fiveGSTrackingAreaIdentityList->elementNum;
     **stream = octet;
     (*stream)++;
 
@@ -608,7 +701,7 @@ void ieFiveGSTrackingAreaIdentityListEncode(char **stream, struct FiveGSTracking
             uint32_t tmpMcc = fiveGSTrackingAreaIdentityList->mcc;
             uint32_t tmpMnc = fiveGSTrackingAreaIdentityList->mnc;
 
-            char mcc3 = (uint8_t)tmpMcc%10;
+            /* char mcc3 = (uint8_t)tmpMcc%10;
             tmpMcc/=10;
             char mcc2 = (uint8_t)tmpMcc%10;
             tmpMcc/=10;
@@ -620,8 +713,15 @@ void ieFiveGSTrackingAreaIdentityListEncode(char **stream, struct FiveGSTracking
             tmpMnc/=10;
             char mnc3 = (uint8_t)tmpMnc%10;
             if(mnc3 == 0)
-                mnc3 = (uint8_t)0x0F;
+                mnc3 = (uint8_t)0x0F; */
 
+            char mcc3 = (uint8_t)(0x000F & tmpMcc);
+            char mcc2 = (uint8_t)((0xF000 & tmpMcc) >> 12);
+            char mcc1 = (uint8_t)((0x0F00 & tmpMcc) >> 8);
+            char mnc1 = (uint8_t)(0x000F & tmpMnc);
+            char mnc2 = (uint8_t)((0x00F0 & tmpMnc) >> 4);
+            char mnc3 = (uint8_t)((0xF000 & tmpMnc) >> 12);
+ 
             char octet2 = mcc2;
             octet2 = (uint8_t)(octet2 << 4) + mcc1;
             **stream = octet2;
@@ -632,15 +732,25 @@ void ieFiveGSTrackingAreaIdentityListEncode(char **stream, struct FiveGSTracking
             **stream = octet3;
             (*stream)++;
 
-            char octet4 = mnc1;
-            octet4 = (octet4 << 4) + mnc2;
+            char octet4 = mnc2;
+            octet4 = (octet4 << 4) + mnc1;
             **stream = octet4;
             (*stream)++;
 
-            **stream = fiveGSTrackingAreaIdentityList->tai;
+            char octet5 = (uint8_t)((0x00FF0000 & fiveGSTrackingAreaIdentityList->tai) >> 16);
+            **stream = octet5;
             (*stream)++;
 
-            *(fiveGSTrackingAreaIdentityList->length) = *stream - fiveGSTrackingAreaIdentityList->length;
+            char octet6 = (uint8_t)((0x0000FF00 & fiveGSTrackingAreaIdentityList->tai) >> 8);
+            **stream = octet6;
+            (*stream)++;
+
+            char octet7 = (uint8_t)(0x000000FF & fiveGSTrackingAreaIdentityList->tai) ;
+            **stream = octet7;
+            (*stream)++;
+
+            *leloc = (uint8_t)(*stream - leloc) - 1;
+            *(fiveGSTrackingAreaIdentityList->length) = *leloc;
             break;
         }
         case CONSECUTIVE_TAC_LISTlist_FOR_ONE_PLMN_OR_SNPN:
@@ -677,7 +787,8 @@ void ieGPRSTimer2Encode(char **stream, struct GPRSTimer2 *gprsTimer){
 */
 uint32_t IA_5g128aes_Calculate(char* data, uint32_t length){
     
-    return 0xf20f114a;
+    //return 0xf20f114a;
+    return 0x43b81cd7;
 }
 
 /*
@@ -693,11 +804,10 @@ void secureMessageEncode(struct EncodeBuffer *encodeBuffer, struct SecureNasMess
     *(encodeBuffer->loc) = secureNasMessage->extendedProtocolDiscriminator;
     (encodeBuffer->loc)++;
 
-    char octet = 0x00;
-    octet = octet << 4 + secureNasMessage->securityHeaderType;
+    char octet = (uint8_t)(secureNasMessage->securityHeaderType);
     *(encodeBuffer->loc) = octet;
     (encodeBuffer->loc)++;
-
+   
     char* messageAuthenticationCodeOctet = encodeBuffer->loc;
     (encodeBuffer->loc)+=4;
 
