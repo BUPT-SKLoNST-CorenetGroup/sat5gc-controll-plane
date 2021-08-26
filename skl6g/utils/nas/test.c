@@ -13,7 +13,8 @@ int main(){
     /**
      * registration request encode 
     */
-    /*  struct MessageRegistrationRequest *messageRegistrationRequeset;
+    /*
+    struct MessageRegistrationRequest *messageRegistrationRequeset;
      messageRegistrationRequeset = calloc(1, sizeof(struct MessageRegistrationRequest));
 
      messageRegistrationRequeset->extendedProtocolDiscriminator = MOBILITY_MANAGEMENT_MESSAGES;
@@ -77,6 +78,7 @@ int main(){
      printf("%lu\n", encodeBuffer->len);
      for(int i=0; i<encodeBuffer->len; i++){
          printf("%.2lx ", (uint8_t)encodeBuffer->buffer[i]);
+         printf("hello");
      }
 
      free(fivegsMobileId);
@@ -85,8 +87,7 @@ int main(){
      free(requestedNSSAI);
      free(fiveGSUpdateType);
      free(messageRegistrationRequeset);
-     free(encodeBuffer);
- */
+     free(encodeBuffer);*/
     /**
      * authentication request encode 
      * 7e00560002000021a78e3f8e04feaa84723299f140bc56d32010e880178ec35780001f6869dd87f7479e
