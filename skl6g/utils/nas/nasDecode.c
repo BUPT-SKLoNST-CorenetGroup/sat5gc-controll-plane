@@ -17,12 +17,11 @@ void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *de
     decodebuffer->securityHeader = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
 
-    //如果是受安全保护的NAS消息，需要完成完整性验证和cypher验证
     if(decodebuffer->securityHeader == NOT_PROTECTED){
         decodebuffer->messageType = *(encodeBuffer->loc);
         (encodeBuffer->loc)--;
     }
-    //  目前没有cypher证，只有完整性验证验
+    //  目前没有cypher验证，只有完整性验证
     else{
         if(!IA_5g128aes_Check(encodeBuffer->loc, encodeBuffer->len)){
             fprintf(stderr, "Integrity Check Blocked!\n");
@@ -38,12 +37,10 @@ void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *de
     }
 
     switch(decodebuffer->messageType){
-        case REGISTRATION_REQUEST:
-            //messageRegistrationRequestDecode(encodeBuffer,decodebuffer);
-            break;
-        case AUTHENTICATION_RESPONSE:break;
-        case SECURITY_MODE_COMPLETE:break;
-        case REGISTRATION_COMPLETE:break;
+        case REGISTRATION_REQUEST:messageRegistrationRequestDecode(encodeBuffer,decodebuffer);break;
+        case AUTHENTICATION_RESPONSE:messageAuthenticationResponseDecode(encodeBuffer,decodebuffer);break;
+        case SECURITY_MODE_COMPLETE:messageSecurityModeCompleteDecode(encodeBuffer,decodebuffer);break;
+        case REGISTRATION_COMPLETE:messageRegistrationCompleteDecode(encodeBuffer,decodebuffer);break;
         default: fprintf(stderr, "MessageType Error!\n");break;
     }
 
@@ -73,7 +70,8 @@ void messageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct 
     decodeBuffer->paramRegistrationRequest->ngKSI = (uint8_t)((*(encodeBuffer->loc) & 0xF0) >> 4);
     decodeBuffer->paramRegistrationRequest->fiveGSRegistrationType = (uint8_t)(*(encodeBuffer->loc) & 0x0F);
     (encodeBuffer->loc)++;
-
+    //we assume that 5gsmobileidentity exists 
+    ieFiveGSMobileIdentityDecode(encodeBuffer->loc, decodeBuffer);
     while(encodeBuffer->loc - start < encodeBuffer->len){
         ieDecode(&(encodeBuffer->loc), decodeBuffer);
     }
@@ -121,7 +119,7 @@ void messageAuthenticationResponseDecode(struct EncodeBuffer *encodeBuffer, stru
 
 }
 
-void messageSecurityModeCompleteEncode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
+void messageSecurityModeCompleteDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
     char *start = &(encodeBuffer->buffer[0]);
     if(decodeBuffer->paramSecureModeComplete== NULL){
         decodeBuffer->paramSecureModeComplete = calloc(1, sizeof(struct ParamSecureModeComplete));
@@ -347,7 +345,7 @@ void ieDecode(char** stream, struct DecodeStruct *decodeBuffer){
                     ieSSCModeDecode(stream, decodeBuffer);break;
 
                 case 0x80:
-                    //gccDecode(stream, decodeBuffer);break;
+                    ieRequestTypeDecode(stream, decodeBuffer);break;
                 
                 default:
                     fprintf(stderr, "ieId error - %.2lx\n", ieType);
@@ -377,16 +375,59 @@ void ieFiveGSMobileIdentityDecode(char** stream, struct DecodeStruct *decodeBuff
 
     len += len << 8 + **stream;
     (*stream)++;
-
+    len--;
     uint8_t typeIdentity = (**stream) & 0x0F;
     
     switch(typeIdentity){
         case SUCI:{
+            uint8_t supiFormat = (**stream) & 0xF0;
+            
+            switch (supiFormat)
+            {
+                case IMSI:{
+                    (*stream)++;
+                    len--;
+                    //MCC stands for the country code, we ignore it now
+                    (*stream)++;
+                    len--;
+                    //MNC stands for mobile network code, we ignore it too
+                    (*stream)++;
+                    len--;
+                    //Routing indicator digit
+                    (*stream)++;
+                    len--;
+                    decodeBuffer->paramRegistrationRequest->routingIndicator = **stream;
+                    (*stream)++;
+                    len--;
+                    decodeBuffer->paramRegistrationRequest->routingIndicator = (decodeBuffer->paramRegistrationRequest->routingIndicator << 8) + **stream;
+                    //protection sheme id
+                    (*stream)++;
+                    len--;
+                    decodeBuffer->paramRegistrationRequest->protectionSchemeId = **stream & 0x0F;
+                    //home network publick key identifier
+                    (*stream)++;
+                    len--;
+                    decodeBuffer->paramRegistrationRequest->homeNetworkPKI = **stream;
+                    //msin
+                    while(len != 0){
+                        (*stream)++;
+                        len--;
+                    }
+                }break;
+                case NETWORK_SPECIFIC_IDENTIFIER:
+                case GCI:
+                case GLI:
+                default:
+                    break;
+            }
+        }break;
+        case FIVEG_GUTI:{   
 
-        }
-        case FIVEG_GUTI:{
-
-        }
+        }break;
+        case IMEI:
+        case FIVEG_S_TMSI:
+        case IMEI_SV:
+        case MAC_ADDRESS:
         default: fprintf(stderr, "FiveGSMobileIdentity - typeIdentity error: %.2lx\n", typeIdentity);
     }
 }
@@ -475,28 +516,26 @@ void ieNSSAIDecode(char** stream, struct DecodeStruct *decodeBuffer){
     (*stream)++;
 
     if(ieType == 0x2F){
-        if(len == (uint8_t)4){
+        if(len == (uint8_t)5){ //mark
+            uint8_t length = **stream;
+            (*stream)++;
             decodeBuffer->paramRegistrationRequest->SST = **stream;
             (*stream)++;
 
             uint32_t sd = **stream;
-            (*stream)++;
-
-            sd = sd << 8 + **stream;
-            (*stream)++;
-
-            sd = sd << 8 + **stream;
-            (*stream)++;
-
-            sd = sd << 8 + **stream;
-            (*stream)++;
-
+            while(length != 2){
+                length--;
+                (*stream)++;
+                sd = sd << 8 + **stream;
+            }
             decodeBuffer->paramRegistrationRequest->SD = sd;
+            (*stream)++;
+            printf("slice differentiator = %d", sd);
         }
         else{
             fprintf(stderr, "multiple NSSAI, TODO\n");
             while(len--){
-                (*stream)+=5;
+                (*stream)++;
             }
         }
     }
