@@ -5,7 +5,7 @@
 
 
 int main(){
-      char str[] = "7e004179000d0102f8390000000000000000501001002e04f0f0f0f02f050401010203530100";
+      char str[] = "7e00572d1024d63ca4b368300f8f731601042cb439";
       int len;
       len = strlen(str);
       for(int i = 0; i < len ; ){
@@ -19,12 +19,13 @@ int main(){
      * 
      * Registration Request
      * 7e004179000d0102f8390000000000000000501001002e04f0f0f0f02f050401010203530100
-     * 0000   7e 00 41 79 00 0d 01 02 f8 39 00 00 00 00 00 00   ~.Ay.....9......
-       0010   00 00 50 10 01 00 2e 04 f0 f0 f0 f0 2f 05 04 01   ..P........./...
-       0020   01 02 03 53 01 00                                 ...S..
+     * 
+     *Authentication response
+            7e00572d1024d63ca4b368300f8f731601042cb439
+
       *(plainNasMsg.loc) = 0x7e;
       (plainNasMsg.loc)++;
      */
     //nasMessageDecode(&plainNasMsg, &decodeResult);
-
+      return 0;
 }

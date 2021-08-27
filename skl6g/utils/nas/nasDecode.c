@@ -82,11 +82,9 @@ void messageAuthenticationResponseDecode(struct EncodeBuffer *encodeBuffer, stru
         decodeBuffer->paramAuthenticationResponse = (struct ParamAuthenticationResponse *)calloc(1, sizeof(struct ParamAuthenticationResponse));
     }
 
-    decodeBuffer->paramAuthenticationResponse->extendedProtocolDiscriminator = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
+    decodeBuffer->paramAuthenticationResponse->extendedProtocolDiscriminator = decodeBuffer->extendedProtocolDiscriminator;
 
-    uint8_t securityType = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
+    uint8_t securityType = decodeBuffer->securityHeader;
 
     uint8_t messageType = *(encodeBuffer->loc);
     if(messageType != AUTHENTICATION_RESPONSE){
@@ -109,10 +107,10 @@ void messageAuthenticationResponseDecode(struct EncodeBuffer *encodeBuffer, stru
 
     // don't care
     uint8_t paramLen = *(encodeBuffer->loc);
-
+    (encodeBuffer->loc)++;
     memcpy(&(decodeBuffer->paramAuthenticationResponse->RES1), encodeBuffer->loc, sizeof(uint64_t));
     (encodeBuffer->loc)+=8;
-
+    
     memcpy(&(decodeBuffer->paramAuthenticationResponse->RES2), encodeBuffer->loc, sizeof(uint64_t));
     (encodeBuffer->loc)+=8;
 
@@ -124,11 +122,9 @@ void messageSecurityModeCompleteDecode(struct EncodeBuffer *encodeBuffer, struct
         decodeBuffer->paramSecureModeComplete = (struct ParamSecureModeComplete *)calloc(1, sizeof(struct ParamSecureModeComplete));
     }
 
-    decodeBuffer->paramSecureModeComplete->extendedProtocolDiscriminator = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
+    decodeBuffer->paramSecureModeComplete->extendedProtocolDiscriminator = decodeBuffer->extendedProtocolDiscriminator;
 
-    uint8_t securityType = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
+    uint8_t securityType = decodeBuffer->securityHeader;
 
     uint8_t messageType = *(encodeBuffer->loc);
     if(messageType != SECURITY_MODE_COMPLETE){
@@ -216,12 +212,9 @@ void messageRegistrationCompleteDecode(struct EncodeBuffer *encodeBuffer, struct
         decodeBuffer->paramRegistrationComplete = (struct ParamRegistrationComplete *)calloc(1, sizeof(struct ParamRegistrationComplete));
     }
 
-    decodeBuffer->paramRegistrationComplete->extendedProtocolDiscriminator = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
+    decodeBuffer->paramRegistrationComplete->extendedProtocolDiscriminator = decodeBuffer->extendedProtocolDiscriminator;
 
-    uint8_t securityType = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
-
+    uint8_t securityType = decodeBuffer->securityHeader;
     uint8_t messageType = *(encodeBuffer->loc);
     if(messageType != REGISTRATION_COMPLETE){
         fprintf(stderr, "Incompatible message type for REGISTRATION_COMPLETE - %.2lx\n", messageType);
@@ -237,11 +230,9 @@ void messageULNasTransportDecode(struct EncodeBuffer *encodeBuffer, struct Decod
         decodeBuffer->paramULNasTransport = (struct ParamULNasTransport *)calloc(1, sizeof(struct ParamULNasTransport));
     }
 
-    decodeBuffer->paramULNasTransport->extendedProtocolDiscriminator = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
+    decodeBuffer->paramULNasTransport->extendedProtocolDiscriminator = decodeBuffer->extendedProtocolDiscriminator;
 
-    uint8_t securityType = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
+    uint8_t securityType = decodeBuffer->securityHeader;
 
     uint8_t messageType = *(encodeBuffer->loc);
     if(messageType != REGISTRATION_COMPLETE){
