@@ -183,38 +183,37 @@ void messageSecurityModeCompleteDecode(struct EncodeBuffer *encodeBuffer, struct
 
     decodeBuffer->paramSecureModeComplete->imeiSV = (uint64_t)(((uint8_t)0xF0 & *(encodeBuffer->loc))>>4);
     (encodeBuffer->loc)++;
-
+    
     decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc))>>4;
+    (encodeBuffer->loc)++;
+    
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc))>>4;
     (encodeBuffer->loc)++;
 
     decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc))>>4;
     (encodeBuffer->loc)++;
 
     decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc))>>4;
     (encodeBuffer->loc)++;
 
     decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc))>>4;
     (encodeBuffer->loc)++;
 
     decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc))>>4;
     (encodeBuffer->loc)++;
 
     decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
-    (encodeBuffer->loc)++;
-
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc))>>4;
     (encodeBuffer->loc)++;
 
     decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
     (encodeBuffer->loc)++;
-    printf("\nimeiSV = %llu\n",decodeBuffer->paramSecureModeComplete->imeiSV);
 
     // InsideContainer
     if(*(encodeBuffer->loc) != (uint8_t)0x71){
