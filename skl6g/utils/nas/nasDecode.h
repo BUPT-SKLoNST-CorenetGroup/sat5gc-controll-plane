@@ -12,6 +12,7 @@ void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *de
 
 // PlainMessageDecode
 void messageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);
+void NewmessageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);
 void messageAuthenticationResponseDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);
 void messageSecurityModeCompleteDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);
 void messageRegistrationCompleteDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);

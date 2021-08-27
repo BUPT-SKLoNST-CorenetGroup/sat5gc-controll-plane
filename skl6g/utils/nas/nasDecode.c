@@ -17,24 +17,24 @@ void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *de
     (encodeBuffer->loc)++;
     if(decodebuffer->securityHeader == NOT_PROTECTED){
         decodebuffer->messageType = (uint8_t)*(encodeBuffer->loc);
+        
         //printf("%u", (uint8_t)decodebuffer->messageType);
         //(encodeBuffer->loc)--;
     }
     //  目前没有cypher验证，只有完整性验证
     else{
+        
         if(!IA_5g128aes_Check(encodeBuffer->loc, encodeBuffer->len)){
             fprintf(stderr, "Integrity Check Blocked!\n");
         }
         (encodeBuffer->loc)+=4;
-
         decodebuffer-> seqNum = *(encodeBuffer->loc);
         (encodeBuffer->loc)++;
+        (encodeBuffer->loc)+=2;
+        decodebuffer->messageType = (uint8_t)*(encodeBuffer->loc);
     }
 
-    // if(decodebuffer->messageType != 0x00){
-    //     decodebuffer->messageType = *((encodeBuffer->loc) + 2);
-    // }
-
+    
     switch((uint8_t)decodebuffer->messageType){
         case REGISTRATION_REQUEST:messageRegistrationRequestDecode(encodeBuffer,decodebuffer);break;
         case AUTHENTICATION_RESPONSE:messageAuthenticationResponseDecode(encodeBuffer,decodebuffer);break;
@@ -56,6 +56,35 @@ void messageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct 
 
     uint8_t securityType = decodeBuffer->securityHeader;
 
+    uint8_t messageType = *(encodeBuffer->loc);
+    if(messageType != REGISTRATION_REQUEST){
+        fprintf(stderr, "Incompatible message type for REGISTRATION_REQUEST - %.2lx", messageType);
+        return;
+    }
+    (encodeBuffer->loc)++;
+    decodeBuffer->messageType = messageType;
+    decodeBuffer->paramRegistrationRequest->messageType = messageType;
+
+    decodeBuffer->paramRegistrationRequest->ngKSI = (uint8_t)((*(encodeBuffer->loc) & 0xF0) >> 4);
+    decodeBuffer->paramRegistrationRequest->fiveGSRegistrationType = (uint8_t)(*(encodeBuffer->loc) & 0x0F);
+    (encodeBuffer->loc)++;
+    //we assume that 5gsmobileidentity exists 
+    ieFiveGSMobileIdentityDecode(&(encodeBuffer->loc), decodeBuffer);
+    int flag = 0;
+    while(encodeBuffer->loc - start < encodeBuffer->len && flag == 0){
+        flag = ieDecode(&(encodeBuffer->loc), decodeBuffer);
+    }
+}
+void NewmessageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
+    char *start = &(encodeBuffer->buffer[0]);
+    if(decodeBuffer->paramRegistrationRequest == NULL){
+        decodeBuffer->paramRegistrationRequest = (struct ParamRegistrationRequest *)calloc(1, sizeof(struct ParamRegistrationRequest));
+    }
+
+    decodeBuffer->paramRegistrationRequest->extendedProtocolDiscriminator = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+    uint8_t securityType = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
     uint8_t messageType = *(encodeBuffer->loc);
     if(messageType != REGISTRATION_REQUEST){
         fprintf(stderr, "Incompatible message type for REGISTRATION_REQUEST - %.2lx", messageType);
@@ -147,7 +176,7 @@ void messageSecurityModeCompleteDecode(struct EncodeBuffer *encodeBuffer, struct
     uint16_t len = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
 
-    len = len << 8 + *(encodeBuffer->loc);
+    len = len << 8 | *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
 
     uint8_t idType = ((uint8_t)0x0F & *(encodeBuffer->loc));
@@ -155,36 +184,37 @@ void messageSecurityModeCompleteDecode(struct EncodeBuffer *encodeBuffer, struct
     decodeBuffer->paramSecureModeComplete->imeiSV = (uint64_t)(((uint8_t)0xF0 & *(encodeBuffer->loc))>>4);
     (encodeBuffer->loc)++;
 
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
     (encodeBuffer->loc)++;
 
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
     (encodeBuffer->loc)++;
 
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
     (encodeBuffer->loc)++;
 
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
     (encodeBuffer->loc)++;
 
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
     (encodeBuffer->loc)++;
 
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
     (encodeBuffer->loc)++;
 
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
     (encodeBuffer->loc)++;
 
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
     (encodeBuffer->loc)++;
+    printf("\nimeiSV = %llu\n",decodeBuffer->paramSecureModeComplete->imeiSV);
 
     // InsideContainer
     if(*(encodeBuffer->loc) != (uint8_t)0x71){
@@ -198,10 +228,10 @@ void messageSecurityModeCompleteDecode(struct EncodeBuffer *encodeBuffer, struct
     uint16_t containerLen = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
 
-    containerLen = (uint16_t)containerLen << 8 + *(encodeBuffer->loc);
+    containerLen = (uint16_t)containerLen << 8 | *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
-
-    messageRegistrationRequestDecode(encodeBuffer, decodeBuffer);
+    
+    NewmessageRegistrationRequestDecode(encodeBuffer, decodeBuffer);
 }
 
 
