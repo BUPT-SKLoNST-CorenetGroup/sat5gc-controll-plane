@@ -19,7 +19,7 @@ void messageULNasTransportDecode(struct EncodeBuffer *encodeBuffer, struct Decod
 void messagePDUSessionEstablishmentDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer);
 
 // IE Decode, a lot TODO
-void ieDecode(char** stream, struct DecodeStruct *decodeBuffer);
+int ieDecode(char** stream, struct DecodeStruct *decodeBuffer);
 // TODO
 void ieFiveGSMobileIdentityDecode(char** stream, struct DecodeStruct *decodeBuffer);
 void ieFiveGMMCapabilityDecode(char** stream, struct DecodeStruct *decodeBuffer);
