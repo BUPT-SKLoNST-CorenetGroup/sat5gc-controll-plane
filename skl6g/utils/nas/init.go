@@ -1,15 +1,21 @@
 package nas
 
-import "github.com/looplab/fsm"
+import (
+	"github.com/looplab/fsm"
+	"source/skl6g/nf_services/amf/models"
+)
 
 //这里的Common Procedure是排除了Auth和SecurityMode的，特指Registered之后的CommonProcedure
 
-var nasFSM *fsm.FSM
-
-func init() {
-	nasFSM = fsm.NewFSM(
+func InitUEFSM(ue models.AMFUe) {
+	ue.NASFSM = fsm.NewFSM(
 		"Deregistered",
 		fsm.Events{
+			{Name: "Recive5GMMMessage", Src: []string{"Deregistered"}, Dst: "Deregistered"},
+			{Name: "Recive5GMMMessage", Src: []string{"CommonProcedureInitiated"}, Dst: "CommonProcedureInitiated"},
+			{Name: "Recive5GMMMessage", Src: []string{"Registered"}, Dst: "Registered"},
+			{Name: "Recive5GMMMessage", Src: []string{"DeregisteredInitiated"}, Dst: "DeregisteredInitiated"},
+
 			{Name: "InitRegistrationSuccess", Src: []string{"Deregistered", "CommonProcedureInitiated"}, Dst: "Registered"},
 			{Name: "CommonProcedureReq", Src: []string{"Deregistered", "Registered"}, Dst: "CommonProcedureInitiated"},
 			{Name: "CommonProcedureFail", Src: []string{"CommonProcedureInitiated"}, Dst: "Deregistered"},
@@ -45,7 +51,13 @@ func init() {
 			"NonInitialRegistrationReject": nonInitialRegistrationReject,
 			"SRReject":                     srReject,
 			"ImplicitDeregistration":       ImplicitDeregistration,
+
+			"Recive5GMMMessage": Recive5GMMMessage,
 		})
+}
+
+func Recive5GMMMessage(event *fsm.Event) {
+
 }
 
 func beforeStartAuth(event *fsm.Event) {

@@ -23,6 +23,7 @@ import (
 	"os"
 	config2 "source/skl6g/config"
 	models2 "source/skl6g/nf_services/amf/models"
+	"source/skl6g/utils/nas"
 )
 
 var AMFContext models2.AMFContext
@@ -228,6 +229,7 @@ func RANUEFindbyRANUENGAPID(ran *models2.AMFRan, ranUENGAPID int64) *models2.AMF
 //功能：在对应的ran中建立一个新的ranue并进行对应的初始化
 func NewRANUE(ran *models2.AMFRan, ranuengapid int64) (*models2.AMFUe, error) {
 	ranUE := models2.AMFUe{}
+	nas.InitUEFSM(ranUE)
 	amfuengapid, ok := AMFUENGAPIDGenerator.ID()
 	if ok == false {
 		Logger.Error("[NGAP]Allocate AMF UE NGAP ID error")

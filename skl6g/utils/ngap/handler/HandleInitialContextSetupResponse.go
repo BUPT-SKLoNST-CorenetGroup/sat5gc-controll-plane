@@ -45,6 +45,6 @@ func HandleInitialContextSetupResponse(ran *models2.AMFRan, pdu unsafe.Pointer) 
 	}
 
 	//todo: 根据38413 8.3.1.2 和 9.2.2.2 这个response应该还可以有其他的值需要处理，例如PDU Session
-	//Resource Setup Response List 或者 PDU Session Resource Failed to Setup List
+	// Resource Setup Response List 或者 PDU Session Resource Failed to Setup List
 	return
 }

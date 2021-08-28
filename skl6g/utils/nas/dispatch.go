@@ -45,6 +45,8 @@ func Dispatch(ue *models.AMFUe, accessType models.AccessType, procedureCode C.lo
 		AMFHandler.Logger.Error("[NAS]" + err.Error())
 	}
 
+	//todo 根据ue的状态调用对应的handler，如果ue在错误的状态遇到了错误的报文，那么要报错
+	// 在ueNAS状态机中设置一个新的event——RecivedGMMMsg，在这个函数中进行判断当前ue的状态是否正确并根据msg type执行不同操作。
 	switch msgType {
 	case utils.MessageTypeRegistrationRequest:
 		if err := handler.HandleRegistrationRequest(ue, accessType, procedureCode, plainMsg); err != nil {
@@ -53,13 +55,13 @@ func Dispatch(ue *models.AMFUe, accessType models.AccessType, procedureCode C.lo
 	case utils.MessageTypeAuthenticationResponse:
 		handler.HandleAuthenticationResponse(ue, accessType, procedureCode, plainMsg)
 	case utils.MessageTypeSecurityModeCommand:
-		handler.HandleSecurityModeCommand(ue,accessType,procedureCode,plainMsg)
+		handler.HandleSecurityModeCommand(ue, accessType, procedureCode, plainMsg)
 	case utils.MessageTypeULNASTransport:
-		handler.HandleULNASTransport(ue,accessType,procedureCode,plainMsg)
+		handler.HandleULNASTransport(ue, accessType, procedureCode, plainMsg)
 	case utils.MessageTypeRegistrationComplete:
 		handler.HandleRegistrationComplete(ue, accessType, procedureCode, plainMsg)
 	case utils.MessageTypePDUSessionEstablishmentRequest:
-		handler.HandlePDUSessionEstablishmentRequest(ue, accessType,procedureCode, plainMsg)
+		handler.HandlePDUSessionEstablishmentRequest(ue, accessType, procedureCode, plainMsg)
 	default:
 		AMFHandler.Logger.Error("[NAS]Unsupported message type")
 		return errors.New("Unsupported message type")

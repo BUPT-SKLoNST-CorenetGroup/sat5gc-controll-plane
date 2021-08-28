@@ -1,8 +1,13 @@
 package models
+
 import "C"
+import "github.com/looplab/fsm"
 
 //UEcontext
 type AMFUe struct {
+	/*5GMM FSM*/
+	NASFSM *fsm.FSM
+
 	/* Ue Identity*/
 	PlmnId              PlmnId
 	Suci                string
@@ -16,6 +21,7 @@ type AMFUe struct {
 	RanUeNgapId int64
 	AmfUeNgapId int64
 
+	/* Location Infomation*/
 	Location UserLocation
 
 	UeContextRequest     bool
@@ -24,14 +30,28 @@ type AMFUe struct {
 	ServingAmfChanged bool
 
 	/*UE Registration*/
-	// RegistrationRequest C.struct_ParamRegistrationRequest //根据TS 24 501, 需要将Registration Request整个消息存入uecontext中。
-	FiveGSRegistrationType uint8 //5GS注册类型
-	NgKsi NgKsi
+	RegistrationRequest    C.struct_ParamRegistrationRequest //根据TS 24 501, 需要将Registration Request整个消息存入uecontext中。
+	FiveGSRegistrationType uint8                             //5GS注册类型
+	NgKsi                  NgKsi
 
+	//Security Capability
+	SecurityCapability5GEA uint8
+	SecurityCapability5GIA uint8
+	SecurityCapabilityEEA  uint8
+	SecurityCapabilityEIA  uint8
 
+	SubscribedNssai []SubscribedSnssai
+	RequestNssai    []Snssai
+	AllowedNssai    AllowedNssai
+
+	//5GMMCapability
+	FiveGMMCapability FiveGMMCapability
+
+	ContextValid bool
 
 	UeContextTransferReqData *UeContextTransferReqData
 	AccessType               map[AccessType]bool
+
 	/* Pdu Sesseion */
 	SmContextList map[int32]*SmContext
 
