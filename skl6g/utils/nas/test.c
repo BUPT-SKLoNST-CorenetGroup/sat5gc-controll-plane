@@ -1,4 +1,5 @@
-#include"nasEncode.h"
+//#include"nasEncode.h"
+#include"nasDecode.h"
 #include<stdio.h>
 #include<stdlib.h>
 #include<unistd.h>
@@ -7,13 +8,14 @@
 // 7e004179000d0102f8390000000000000000501001002e04f0f0f0f02f050401010203530100
 
 int main(){
-    struct EncodeBuffer *encodeBuffer;
-    encodeBuffer = calloc(1, sizeof(struct EncodeBuffer));
+    // struct EncodeBuffer *encodeBuffer;
+    // encodeBuffer = calloc(1, sizeof(struct EncodeBuffer));
     
     /**
      * registration request encode 
     */
-    /*  struct MessageRegistrationRequest *messageRegistrationRequeset;
+    /*
+    struct MessageRegistrationRequest *messageRegistrationRequeset;
      messageRegistrationRequeset = calloc(1, sizeof(struct MessageRegistrationRequest));
 
      messageRegistrationRequeset->extendedProtocolDiscriminator = MOBILITY_MANAGEMENT_MESSAGES;
@@ -77,6 +79,7 @@ int main(){
      printf("%lu\n", encodeBuffer->len);
      for(int i=0; i<encodeBuffer->len; i++){
          printf("%.2lx ", (uint8_t)encodeBuffer->buffer[i]);
+         printf("hello");
      }
 
      free(fivegsMobileId);
@@ -85,8 +88,7 @@ int main(){
      free(requestedNSSAI);
      free(fiveGSUpdateType);
      free(messageRegistrationRequeset);
-     free(encodeBuffer);
- */
+     free(encodeBuffer);*/
     /**
      * authentication request encode 
      * 7e00560002000021a78e3f8e04feaa84723299f140bc56d32010e880178ec35780001f6869dd87f7479e
@@ -309,5 +311,141 @@ int main(){
    free(secureMessage);
    free(encodeBuffer); */
 
-   return 0;
+    struct EncodeBuffer encodebuffer;
+    encodebuffer.loc = &encodebuffer;
+    char *head = &encodebuffer;
+    *(encodebuffer.loc) = 0x7e;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x04;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0xa6;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0xf6;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x85;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0xef;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x7e;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x5e;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x77;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x09;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x45;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x73;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x80;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x61;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x21;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x85;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x61;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x51;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0xf1;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x71;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x26;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x7e;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x41;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x79;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x0d;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x01;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x02;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0xf8;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x39;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x50;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x10;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x01;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x2e;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x04;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0xf0;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0xf0;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0xf0;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0xf0;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x2f;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x05;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x04;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x01;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x01;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x02;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x03;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x53;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x01;
+    (encodebuffer.loc)++;
+    *(encodebuffer.loc) = 0x00;
+    (encodebuffer.loc)++;
+    encodebuffer.len = 63;
+    encodebuffer.loc = head;
+    struct DecodeStruct decodeResult;
+    // int i = 0;
+    // for( i = 0; i < encodebuffer.len; i ++)
+    //     printf("%.2lx", (uint8_t)encodebuffer.buffer[i]);
+    nasMessageDecode(&encodebuffer,&decodeResult);
+    return 0;
 }
