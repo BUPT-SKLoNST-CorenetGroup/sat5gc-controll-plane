@@ -3,6 +3,7 @@ package nas
 import (
 	"github.com/looplab/fsm"
 	"source/skl6g/nf_services/amf/models"
+	AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
 )
 
 //这里的Common Procedure是排除了Auth和SecurityMode的，特指Registered之后的CommonProcedure
@@ -85,6 +86,20 @@ func AuthSuccess(event *fsm.Event) {
 }
 
 func initRegistrationSuccess(event *fsm.Event) {
+	var OK bool
+	var ue models.AMFUe
+	if ue, OK = event.Args[0].(models.AMFUe); !OK {
+		AMFHandler.Logger.Error("[NAS]FSM获取ue context错误")
+		return
+	}
+	//var oldState string
+	//if oldState, OK := event.Args[1].(string); !OK {
+	//	AMFHandler.Logger.Error("[NAS]FSM获取old state错误")
+	//	return
+	//}
+	if ue.AccessType[models.G3PP_ACCESS] {
+
+	}
 
 }
 
