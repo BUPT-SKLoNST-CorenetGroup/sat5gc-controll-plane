@@ -129,7 +129,7 @@ func N1N2MessageTransfer(c echo.Context) error {
 		handler2.GetUEState(amfUe3gpp, "3GPP") == "CM-CONNECTED" &&
 		amfUeNon3gpp != nil { //TS 29.518 5.2.2.3.1.2 2xx Response Cases case B
 		if handler2.OnlyN1NASSMmessageWithoutAssociatedN2SMInformation(N1N2MessageTransferReqData) &&
-			handler2.AMFContext.Ue[ueContextId].SmContextList[pduSessionId].PduSessionContext.AccessType == models2.G3PP_ACCESS &&
+			handler2.AMFContext.Ue[ueContextId].SmContextList[pduSessionId].AccessType == models2.G3PP_ACCESS &&
 			handler2.GetUEState(amfUe3gpp, "3GPP") == "CM-CONNECTED" {
 			N1N2MessageTransferRspData.Cause = models2.N1_N2_TRANSFER_INITIATED
 			returncode = http.StatusOK

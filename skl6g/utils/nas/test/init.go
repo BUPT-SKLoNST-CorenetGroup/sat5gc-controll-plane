@@ -2,13 +2,12 @@ package main
 
 import (
 	"github.com/looplab/fsm"
-	models "source/skl6g/nf_services/amf/models"
 )
 var NasFSM *fsm.FSM
 var NasM *NasMessage
 func Init(){
 	initFsm()
-	initData()
+	//initData()
 	NasFSM.Event("CommonProcedureReq","123","1`23123412412")
 }
 func initFsm(){
@@ -52,18 +51,18 @@ func initFsm(){
 			"ImplicitDeregistration":       ImplicitDeregistration,
 		})
 }
-func initData(){
-	NasM = &NasMessage{models.NasMessage{
-		Snssai:[]models.Snssai{
-			{1,"66051"},
-		},
-		Dnn: "internet",
-		PduSessionId:1,
-		PduSessionType: models.Initial_Request,
-	},
-
-	}
-}
+//func initData(){
+//	NasM = &NasMessage{models.NasMessage{
+//		Snssai:[]models.Snssai{
+//			{1,"66051"},
+//		},
+//		Dnn: "internet",
+//		PduSessionId:1,
+//		PduSessionType: models.Initial_Request,
+//	},
+//
+//	}
+//}
 func beforeStartAuth(event *fsm.Event) {
 
 }
