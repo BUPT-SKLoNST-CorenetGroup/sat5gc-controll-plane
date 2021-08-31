@@ -19,14 +19,14 @@ import (
 	"io/ioutil"
 	"net/http"
 	config2 "source/skl6g/config"
-	models2 "source/skl6g/nf_services/amf/models"
+	"source/skl6g/nf_services/amf/models"
 )
 
 //HandleN2PduSession customized
 //功能:处理N2PduSession
-func HandleN2PduSession(N1N2MessageTransferReqData models2.N1N2MessageTransferReqData, ueContextId string) {
+func HandleN2PduSession(N1N2MessageTransferReqData models.N1N2MessageTransferReqData, ueContextId string) {
 	Logger.Info("[AMF]Send N2 Message Transfer Request")
-	var N2PduSessionRequest = models2.N2PduSessionRequest{
+	var N2PduSessionRequest = models.N2PduSessionRequest{
 		N2SmInformation:    N1N2MessageTransferReqData.N2InfoContainer.SmInfo,
 		N1MessageContainer: N1N2MessageTransferReqData.N1MessageContainer,
 		PduSessionId:       N1N2MessageTransferReqData.PduSessionId,

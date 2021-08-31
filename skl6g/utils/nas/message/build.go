@@ -5,6 +5,7 @@ import (
 	"source/skl6g/nf_services/amf/models"
 	AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
 	"unsafe"
+	"source/skl6g/utils/nas/utils"
 )
 
 func BuildRegistrationAccept(ue models.AMFUe, accessType models.AccessType) ([]byte, error) {
@@ -69,4 +70,16 @@ func BuildRegistrationAccept(ue models.AMFUe, accessType models.AccessType) ([]b
 
 	tmp := []byte{0x01, 0x02}
 	return tmp, nil
+}
+
+
+func BuildDLNASTransport(ue *models.AMFUe,payloadContainerType utils.PayloadContainer,args ...interface{})([]byte,error){
+	switch payloadContainerType{
+	case utils.PayloadContainerN1SMInformation:{
+		pduSessionId := args[0].(int32)
+		payloadContainerType := args[1].(utils.PayloadContainer)
+		n1MessageContainer := args[2].(models.N1MessageContainer)
+	}
+	}
+	return nil,nil
 }

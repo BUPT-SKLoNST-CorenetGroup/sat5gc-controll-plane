@@ -26,3 +26,15 @@ func SendRegistrationAccept(ue models.AMFUe, accessType models.AccessType) {
 
 	//todo 各种Timer设置
 }
+
+func SendDLNASTransport(ue *models.AMFUe,payloadContainerType utils.PayloadContainer,args ...interface{})error{
+	switch payloadContainerType{
+	case utils.PayloadContainerN1SMInformation:{
+		mes,err :=BuildDLNASTransport(ue,payloadContainerType,args)
+		if err != nil{
+			handler.Logger.Error("[NAS]Send DL NAS Transport err",zap.Error(err))
+			return err
+		}
+	}
+	}
+}

@@ -33,3 +33,27 @@ const (
 	ProtectionSchemeIdentifierECIESSchemeProfileA int = 1
 	ProtectionSchemeIdentifierECIESSchemeProfileB int = 2
 )
+type PayloadContainer uint8
+
+const (
+	PayloadContainerN1SMInformation PayloadContainer = 0x1
+	PayloadContainerSMS PayloadContainer = 0x2
+	PayloadContainerLPPMessageContainer PayloadContainer = 0x3
+	PayloadContainerSORTransparentContainer PayloadContainer = 0x4
+	PayloadContainerUEPolicyContainer PayloadContainer = 0x5
+	PayloadContainerUEParametersUpdateTransparentContainer PayloadContainer = 0x6
+	PayloadContainerLocationServicesMessageContainer PayloadContainer = 0x7
+	PayloadContainerCIoTUserDataContainer PayloadContainer = 0x8
+	PayloadContainerMultiplePayloads PayloadContainer = 0x15
+)
+type RequestType uint8
+
+const(
+	InitialRequest RequestType = 0x1
+	ExistingPDUSession RequestType = 0x2
+	InitialEmergencyRequest RequestType = 0x3
+	ExistingEmergencyPDUSession RequestType = 0x4
+	ModificationRequest RequestType = 0x5
+	MAPDURequest RequestType = 0x6
+	Reserved RequestType = 0x7
+)
