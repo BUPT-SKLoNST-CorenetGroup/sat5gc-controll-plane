@@ -4,8 +4,8 @@ import "C"
 import (
 	"source/skl6g/nf_services/amf/models"
 	AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
-	"unsafe"
 	"source/skl6g/utils/nas/utils"
+	"unsafe"
 )
 
 func BuildRegistrationAccept(ue models.AMFUe, accessType models.AccessType) ([]byte, error) {
@@ -72,14 +72,14 @@ func BuildRegistrationAccept(ue models.AMFUe, accessType models.AccessType) ([]b
 	return tmp, nil
 }
 
-
-func BuildDLNASTransport(ue *models.AMFUe,payloadContainerType utils.PayloadContainer,args ...interface{})([]byte,error){
-	switch payloadContainerType{
-	case utils.PayloadContainerN1SMInformation:{
-		pduSessionId := args[0].(int32)
-		payloadContainerType := args[1].(utils.PayloadContainer)
-		n1MessageContainer := args[2].(models.N1MessageContainer)
+func BuildDLNASTransport(ue *models.AMFUe, payloadContainerType utils.PayloadContainer, args ...interface{}) ([]byte, error) {
+	switch payloadContainerType {
+	case utils.PayloadContainerN1SMInformation:
+		{
+			pduSessionId := args[0].(int32)
+			payloadContainerType := args[1].(utils.PayloadContainer)
+			n1MessageContainer := args[2].(models.N1MessageContainer)
+		}
 	}
-	}
-	return nil,nil
+	return nil, nil
 }
