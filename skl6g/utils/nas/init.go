@@ -4,6 +4,7 @@ import (
 	"github.com/looplab/fsm"
 	"source/skl6g/nf_services/amf/models"
 	AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
+	"source/skl6g/utils/nas/message"
 )
 
 //这里的Common Procedure是排除了Auth和SecurityMode的，特指Registered之后的CommonProcedure
@@ -97,8 +98,11 @@ func initRegistrationSuccess(event *fsm.Event) {
 	//	AMFHandler.Logger.Error("[NAS]FSM获取old state错误")
 	//	return
 	//}
+	//todo Timer设置
 	if ue.AccessType[models.G3PP_ACCESS] {
-
+		message.SendRegistrationAccept(ue, models.G3PP_ACCESS)
+	} else {
+		//todo non 3gpp的情况
 	}
 
 }

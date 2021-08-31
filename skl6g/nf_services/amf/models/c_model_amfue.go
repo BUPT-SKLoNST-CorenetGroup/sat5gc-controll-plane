@@ -1,7 +1,10 @@
 package models
 
 import "C"
-import "github.com/looplab/fsm"
+import (
+	"github.com/looplab/fsm"
+	"source/skl6g/nf_services/smf/models"
+)
 
 //UEcontext
 type AMFUe struct {
@@ -23,6 +26,9 @@ type AMFUe struct {
 
 	/* Location Infomation*/
 	Location UserLocation
+
+	/* Registration Area */
+	RegistrationArea []models.Tai
 
 	UeContextRequest     bool
 	RRCEstalishmentCause string

@@ -1,1 +1,28 @@
 package message
+
+import (
+	"source/skl6g/nf_services/amf/models"
+	AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
+	NGAPMessage "source/skl6g/utils/ngap/message"
+)
+
+//todo 参数可以后面再斟酌一下
+func SendRegistrationAccept(ue models.AMFUe, accessType models.AccessType) {
+	AMFHandler.Logger.Info("[NAS]Send Registration Accept")
+
+	nasMsg, err := BuildRegistrationAccept(ue, accessType)
+
+	if err != nil {
+		AMFHandler.Logger.Error("[NAS]" + err.Error())
+		return
+	}
+
+	if ue.UeContextRequest {
+		NGAPMessage.SendInitialContextSetupRequest(ue.AMFRan, ue, accessType, nasMsg)
+	} else {
+		//todo 发送DownLinkNasTransport
+		AMFHandler.Logger.Error("[NAS]Unsuppoted without UeContextRequest")
+	}
+
+	//todo 各种Timer设置
+}
