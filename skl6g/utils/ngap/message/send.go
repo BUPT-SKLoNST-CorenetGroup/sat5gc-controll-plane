@@ -27,3 +27,14 @@ func SendInitialContextSetupRequest(ran *models.AMFRan, ue models.AMFUe, accessT
 	}
 	service.Send2RAN(ran, pdu)
 }
+
+//发送DLNasTransport
+func SendDLNasTransport(ran *models.AMFRan,ue *models.AMFUe,nasMsg []byte){
+	handler.Logger.Info("[NGAP]send DLNasTransport to " + ran.Conn.RemoteAddr().String())
+	pdu, err := BuildDLNasTransport(ue,nasMsg)
+	if err != nil {
+		handler.Logger.Error("[NGAP]build DL Nas Transport err: " + err.Error())
+		return
+	}
+	service.Send2RAN(ran, pdu)
+}

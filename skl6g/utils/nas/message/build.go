@@ -72,9 +72,9 @@ func BuildRegistrationAccept(ue models.AMFUe, accessType models.AccessType) ([]b
 	return tmp, nil
 }
 
-func BuildDLNASTransport(ue *models.AMFUe, payloadContainerType utils.PayloadContainer, args ...interface{}) ([]byte, error) {
-	switch payloadContainerType {
-	case utils.PayloadContainerN1SMInformation:
+func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ...interface{}) ([]byte, error) {
+	switch messageType {
+	case utils.DLNASTransport:
 		{
 			pduSessionId := args[0].(int32)
 			payloadContainerType := args[1].(utils.PayloadContainer)

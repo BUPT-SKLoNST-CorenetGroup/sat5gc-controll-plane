@@ -29,15 +29,17 @@ func SendRegistrationAccept(ue models.AMFUe, accessType models.AccessType) {
 	//todo 各种Timer设置
 }
 
-func SendDLNASTransport(ue *models.AMFUe, payloadContainerType utils.PayloadContainer, args ...interface{}) error {
-	switch payloadContainerType {
-	case utils.PayloadContainerN1SMInformation:
+func SendDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ...interface{})error{
+	switch messageType {
+	case utils.DLNASTransport:
 		{
-			mes, err := BuildDLNASTransport(ue, payloadContainerType, args)
+			nasMsg, err := BuildDLNasTransport(ue, messageType, args)
 			if err != nil {
-				AMFHandler.Logger.Error("[NAS]Send DL NAS Transport err", zap.Error(err))
+				AMFHandler.Logger.Error("[NAS]Send DL Nas Transport err", zap.Error(err))
 				return err
 			}
+		NGAPMessage.SendDLNasTransport(ue.AMFRan,ue,nasMsg)
 		}
 	}
+	return nil
 }

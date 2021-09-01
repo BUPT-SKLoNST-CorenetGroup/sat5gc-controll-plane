@@ -80,3 +80,8 @@ func BuildInitialContextSetupRequest(ue models.AMFUe, accessType models.AccessTy
 	tmp := []byte{0x01, 0x02}
 	return tmp, nil
 }
+
+// todo 构建DLNasTransport
+func BuildDLNasTransport(ue *models.AMFUe,nasMsg []byte)([]byte,error){
+	return nil,nil
+}

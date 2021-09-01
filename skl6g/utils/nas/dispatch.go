@@ -39,7 +39,7 @@ func handleNAS(ue *models.AMFUe, procedureCode C.long, NASPDU []byte) {
 //todo: 参数可以再斟酌一下
 func Dispatch(ue *models.AMFUe, accessType models.AccessType, procedureCode C.long, plainMsg C.struct_DecodeStruct) error {
 	//在dispatch里面根据不同的gmm.messageType选择对应的handler
-	var msgType uint8
+	var msgType utils.MessageType
 	var err error
 	if msgType, err = utils.GetMessageType(plainMsg); err != nil {
 		AMFHandler.Logger.Error("[NAS]" + err.Error())
@@ -48,19 +48,19 @@ func Dispatch(ue *models.AMFUe, accessType models.AccessType, procedureCode C.lo
 	//todo 根据ue的状态调用对应的handler，如果ue在错误的状态遇到了错误的报文，那么要报错
 	// 在ueNAS状态机中设置一个新的event——RecivedGMMMsg，在这个函数中进行判断当前ue的状态是否正确并根据msg type执行不同操作。
 	switch msgType {
-	case utils.MessageTypeRegistrationRequest:
+	case utils.RegistrationRequest:
 		if err := handler.HandleRegistrationRequest(ue, accessType, procedureCode, plainMsg); err != nil {
 			return err
 		}
-	case utils.MessageTypeAuthenticationResponse:
+	case utils.AuthenticationResponse:
 		handler.HandleAuthenticationResponse(ue, accessType, procedureCode, plainMsg)
-	case utils.MessageTypeSecurityModeCommand:
+	case utils.SecurityModeCommand:
 		handler.HandleSecurityModeCommand(ue, accessType, procedureCode, plainMsg)
-	case utils.MessageTypeULNASTransport:
+	case utils.ULNASTransport:
 		handler.HandleULNASTransport(ue, accessType, procedureCode, plainMsg)
-	case utils.MessageTypeRegistrationComplete:
+	case utils.RegistrationComplete:
 		handler.HandleRegistrationComplete(ue, accessType, procedureCode, plainMsg)
-	case utils.MessageTypePDUSessionEstablishmentRequest:
+	case utils.PDUSessionEstablishmentRequest:
 		handler.HandlePDUSessionEstablishmentRequest(ue, accessType, procedureCode, plainMsg)
 	default:
 		AMFHandler.Logger.Error("[NAS]Unsupported message type")

@@ -31,14 +31,14 @@ type NasMessage struct {
 func commonProcedureReq(event *fsm.Event) {
 	ue := event.Args[0].(*models.AMFUe)
 	//oldState := event.Args[1].(string)
-	messageType := event.Args[2].(uint8)
+	messageType := event.Args[2].(utils.MessageType)
 	switch messageType{
-		case utils.MessageTypeULNASTransport:{
+		case utils.ULNASTransport:{
 			oldPduSessionIdExist := event.Args[3].(*NasMessage)
 			fiveGSMMessage := event.Args[4].(string)
 			commonProcedureULNASTransport(ue,oldPduSessionIdExist,fiveGSMMessage)
 		}
-		case utils.MessageTypeDLNASTransport:{
+		case utils.DLNASTransport:{
 			N1N2MessageTransferReqData := event.Args[3].(models.N1N2MessageTransferReqData)
 			commonProcedureDLNASTransport(ue,N1N2MessageTransferReqData,"5GSM")
 		}
@@ -239,7 +239,7 @@ func commonProcedureDLNASTransport(ue *models.AMFUe,N1N2MessageTransferReqData m
 			pduSessionId := N1N2MessageTransferReqData.PduSessionId
 			payloadContainerType := utils.PayloadContainerN1SMInformation
 			n1MessageContainer := N1N2MessageTransferReqData.N1MessageContainer
-			if err := message.SendDLNASTransport(ue,utils.PayloadContainerN1SMInformation,pduSessionId,payloadContainerType,n1MessageContainer);err != nil{
+			if err := message.SendDLNasTransport(ue,utils.DLNASTransport,pduSessionId,payloadContainerType,n1MessageContainer);err != nil{
 				return err
 			}
 		}
