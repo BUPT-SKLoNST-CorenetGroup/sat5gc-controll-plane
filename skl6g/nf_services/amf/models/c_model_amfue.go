@@ -39,6 +39,8 @@ type AMFUe struct {
 	RegistrationRequest    C.struct_ParamRegistrationRequest //根据TS 24 501, 需要将Registration Request整个消息存入uecontext中。
 	FiveGSRegistrationType uint8                             //5GS注册类型
 	NgKsi                  NgKsi
+	T3512Value             int
+	T3502Value             int
 
 	//Security Capability
 	SecurityCapability5GEA uint8
@@ -63,5 +65,6 @@ type AMFUe struct {
 
 	AMFRan *AMFRan
 
-	SeafData SeafData
+	SeafData  SeafData
+
 }

@@ -8,9 +8,9 @@ import (
 	"unsafe"
 )
 
-func BuildRegistrationAccept(ue models.AMFUe, accessType models.AccessType) ([]byte, error) {
-	var registrationAccept C.struct_MessageRegistrationAccept
-	// registrationAccept = C.struct_MessageRegistrationAccept*(C.calloc(1, C.sizeof_struct_MessageRegistrationAccept))
+func BuildRegistrationAccept(ue models.AMFUe, accessType models.AccessType) ([]byte, int, error) {
+	var registrationAccept *C.struct_MessageRegistrationAccept
+	registrationAccept = (*C.struct_MessageRegistrationAccept)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_MessageRegistrationAccept)))
 	registrationAccept.extendedProtocolDiscriminator = C.MOBILITY_MANAGEMENT_MESSAGES
 	registrationAccept.securityHeaderType = C.NOT_PROTECTED
 	registrationAccept.messageType = C.REGISTRATION_ACCEPT
@@ -60,16 +60,65 @@ func BuildRegistrationAccept(ue models.AMFUe, accessType models.AccessType) ([]b
 		taiList.mcc = ue.Guti.PlmnId.Mcc //todo 这肯定是错的,类型转换，为什么是uint32
 		taiList.mnc = ue.Guti.PlmnId.Mnc //todo 这肯定是错的,类型转换，为什么是uint32
 		taiList.tai = 0x0001
+		taiList.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
+		*taiList.length = 0x05
+		registrationAccept.TAIlist = taiList
 	}
 
 	//Allowed Nssai
+	if len(ue.AllowedNssai.AllowedSnssaiList) > 0 {
+		var allowedNssai *C.struct_NSSAI
+		allowedNssai = (*C.struct_NSSAI)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_NSSAI)))
+		allowedNssai.ieId = C.ALLOWED_NSSAI
+		allowedNssai.SSNASI = 0x01010203
+		allowedNssai.S_length = 0x04
+		allowedNssai.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
+		*allowedNssai.length = 0x01
+		registrationAccept.selecedNSSAI = allowedNssai
+	}
 
 	//GPRS Timer 3 - T3512 value
+	if accessType == models.G3PP_ACCESS && ue.T3512Value != 0 {
+		//todo 目前是写死的
+		var GPRST3512Value *C.GPRSTimer2
+		GPRST3512Value = (*C.struct_GPRSTimer2)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_GPRSTimer2)))
+		GPRST3512Value.ieId = 0x5e
+		GPRST3512Value.val = 0x06 //十分钟为单位
+		GPRST3512Value.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
+		*GPRST3512Value.length = 0x01
+		registrationAccept.T3512 = GPRST3512Value
+	}
 
 	//GPRS Timer 2 - T3502 value
+	if ue.T3502Value != 0 {
+		//todo 目前是写死的
+		var GPRST3502Value *C.GPRSTimer2
+		GPRST3502Value = (*C.struct_GPRSTimer2)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_GPRSTimer2)))
+		GPRST3502Value.ieId = 0x16
+		GPRST3502Value.val = 0x2c //1秒为单位
+		GPRST3502Value.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
+		*GPRST3502Value.length = 0x01
+		registrationAccept.T3502 = GPRST3502Value
+	}
 
-	tmp := []byte{0x01, 0x02}
-	return tmp, nil
+	var encodeBuf *C.struct_EncodeBuffer
+	//C.messageRegistrationAcceptEncode(encodeBuf, registrationAccept) //Encode planMsg
+	//构造security protected message
+	var secureMessage *C.struct_SecureNasMessage
+	secureMessage = (*C.struct_SecureNasMessage)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_SecureNasMessage)))
+	secureMessage.extendedProtocolDiscriminator = C.MOBILITY_MANAGEMENT_MESSAGES
+	secureMessage.securityHeaderType = C.INTEGRITY_PROTECTED_AND_CIPHERED
+	secureMessage.sequenceNumber = 0x01
+	secureMessage.messageAuthenticationCode = 0x43b81cd7
+	secureMessage.messageType = C.REGISTRATION_ACCEPT
+	secureMessage.plainNasMessage = unsafe.Pointer(registrationAccept)
+	C.secureMessageEncode(encodeBuf, secureMessage)
+
+	var pduLen int = int(encodeBuf.len)
+	return C.GoBytes(unsafe.Pointer(encodeBuf.buffer), pduLen), pduLen, nil
+
+	//tmp := []byte{0x01, 0x02}
+	//return tmp, nil
 }
 
 func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ...interface{}) ([]byte, error) {
