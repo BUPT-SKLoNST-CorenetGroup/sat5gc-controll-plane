@@ -12,7 +12,7 @@ import (
 func SendRegistrationAccept(ue models.AMFUe, accessType models.AccessType) {
 	AMFHandler.Logger.Info("[NAS]Send Registration Accept")
 
-	nasMsg, err := BuildRegistrationAccept(ue, accessType)
+	nasMsg, msgLen, err := BuildRegistrationAccept(ue, accessType)
 
 	if err != nil {
 		AMFHandler.Logger.Error("[NAS]" + err.Error())
@@ -20,7 +20,7 @@ func SendRegistrationAccept(ue models.AMFUe, accessType models.AccessType) {
 	}
 
 	if ue.UeContextRequest {
-		NGAPMessage.SendInitialContextSetupRequest(ue.AMFRan, ue, accessType, nasMsg)
+		NGAPMessage.SendInitialContextSetupRequest(ue.AMFRan, ue, accessType, nasMsg[0:msgLen])
 	} else {
 		//todo 发送DownLinkNasTransport
 		AMFHandler.Logger.Error("[NAS]Unsuppoted without UeContextRequest")
@@ -29,7 +29,7 @@ func SendRegistrationAccept(ue models.AMFUe, accessType models.AccessType) {
 	//todo 各种Timer设置
 }
 
-func SendDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ...interface{})error{
+func SendDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ...interface{}) error {
 	switch messageType {
 	case utils.DLNASTransport:
 		{
@@ -38,7 +38,7 @@ func SendDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ..
 				AMFHandler.Logger.Error("[NAS]Send DL Nas Transport err", zap.Error(err))
 				return err
 			}
-		NGAPMessage.SendDLNasTransport(ue.AMFRan,ue,nasMsg)
+			NGAPMessage.SendDLNasTransport(ue.AMFRan, ue, nasMsg)
 		}
 	}
 	return nil
