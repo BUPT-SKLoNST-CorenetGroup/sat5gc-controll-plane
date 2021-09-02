@@ -55,7 +55,7 @@ func Dispatch(ue *models.AMFUe, accessType models.AccessType, procedureCode C.lo
 	case utils.AuthenticationResponse:
 		handler.HandleAuthenticationResponse(ue, accessType, procedureCode, plainMsg)
 	case utils.SecurityModeCommand:
-		handler.HandleSecurityModeCommand(ue, accessType, procedureCode, plainMsg)
+		handler.HandleSecurityModeComplete(ue, accessType, procedureCode, plainMsg)
 	case utils.ULNASTransport:
 		handler.HandleULNASTransport(ue, accessType, procedureCode, plainMsg)
 	case utils.RegistrationComplete:

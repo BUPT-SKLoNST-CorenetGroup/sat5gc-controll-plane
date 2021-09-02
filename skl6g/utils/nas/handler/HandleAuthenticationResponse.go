@@ -1,8 +1,38 @@
 package handler
 
 import "C"
-import "source/skl6g/nf_services/amf/models"
+import (
+	"errors"
+	"source/skl6g/nf_services/amf/models"
+	AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
+	"strings"
+)
 
-func HandleAuthenticationResponse(ue *models.AMFUe, accessType models.AccessType, procedureCode C.long, plainMsg C.struct_DecodeStruct) {
-
+//TS 24.501 5.4.1
+func HandleAuthenticationResponse(ue *models.AMFUe, accessType models.AccessType, procedureCode C.long, plainMsg C.struct_DecodeStruct) error {
+	AMFHandler.Logger.Info("[NAS]handle Authentication Response")
+	authenticationResponse := plainMsg.paramAuthenticationResponse
+	//StopT3560(ue)
+	if ue == nil {
+		AMFHandler.Logger.Error("[NAS]AmfUe is nil")
+		return errors.New("AmfUe is nil")
+	}
+	if ue.T3560 != nil {
+		ue.T3560.Stop()
+		ue.T3560 = nil
+	}
+	ue.T3560RetryTimes = 0
+	//检查RES正确性
+	var res1 uint64 = uint64(authenticationResponse.RES1)
+	ue.RES = res1
+	//todo send to ausf ti confirm
+	tmp := strings.Split(ue.Suci, "-")
+	var supi = "imsi-" + tmp[2] + tmp[3] + tmp[7]
+	ue.Kseaf = "a6b9b474b8028234090ae67bcd1e6de25fc34d0a694bb34c2d947e577551a606"
+	ue.Supi = supi
+	ue.UnauthenticatedSupi = false
+	AMFHandler.Logger.Debug("ue.DerivateKamf()" + ue.Kamf)
+	//AuthSuccess
+	ue.NASFSM.Event("AuthSuccess", ue, ue.NASFSM.Current())
+	return nil
 }

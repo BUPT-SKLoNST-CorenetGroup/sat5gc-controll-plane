@@ -4,6 +4,7 @@ import "C"
 import (
 	"github.com/looplab/fsm"
 	"source/skl6g/nf_services/smf/models"
+	"time"
 )
 
 //UEcontext
@@ -65,6 +66,12 @@ type AMFUe struct {
 
 	AMFRan *AMFRan
 
-	SeafData  SeafData
-
+	/*Authentication*/
+	SeafData SeafData
+	RES      uint64
+	Kseaf    string
+	Kamf     string
+	//AuthenticationCtx                 *models.UeAuthenticationCtx
+	T3560           *time.Timer
+	T3560RetryTimes int
 }
