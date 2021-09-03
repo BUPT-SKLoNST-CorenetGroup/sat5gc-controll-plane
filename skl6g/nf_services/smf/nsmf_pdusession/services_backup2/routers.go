@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"github.com/labstack/echo"
 	"net/http"
-	"strings"
 )
 
 type Route struct {
@@ -39,10 +38,10 @@ func ServicesRouterRegistration(e *echo.Group) {
 }
 
 var routes = Routes{
-	{
-		"PostSMContext",
-		strings.ToUpper("Post"),
-		"/sm-contexts",
-		PostSmContexts,
-	},
+	//{
+	//	"PostSMContext",
+	//	strings.ToUpper("Post"),
+	//	"/sm-contexts",
+	//	PostSmContexts,
+	//},
 }

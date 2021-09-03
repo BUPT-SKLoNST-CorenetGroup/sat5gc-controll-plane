@@ -1,7 +1,9 @@
 package utils
 
+/*
+#include "../nasMessage.h"
+ */
 import "C"
-import "errors"
 
 type MessageType uint8
 
@@ -52,10 +54,3 @@ const (
 	PDUSessionReleaseComplete           MessageType = 212
 	Status5GSM                          MessageType = 214
 )
-
-func GetMessageType(plainMsg C.struct_DecodeStruct) (MessageType, error) {
-	if plainMsg.messageType == nil {
-		return 0, errors.New("plain message uncompleted")
-	}
-	return MessageType(plainMsg.messageType), nil
-}

@@ -9,18 +9,19 @@ import (
 	"source/skl6g/utils/nas/utils"
 	"strconv"
 	"strings"
+	"unsafe"
 )
 
 //目前只处理RegistrationRequest中的明文IE部分，见TS 24 501 4.4.6
-func HandleRegistrationRequest(ue *models.AMFUe, accessType models.AccessType, procedureCode C.long, plainMsg C.struct_DecodeStruct) error {
+func HandleRegistrationRequest(ue *models.AMFUe, accessType models.AccessType, procedureCode unsafe.Pointer, plainMsg unsafe.Pointer) error {
 	AMFHandler.Logger.Info("[NAS]handle Registration Request")
 
 	if ue == nil {
 		AMFHandler.Logger.Error("[NAS]UE context is nil")
 		return errors.New("UE context is nil")
 	}
-
-	registrationRequest := plainMsg.paramRegistrationRequest
+	plainMsg1 := (*C.struct_DecodeStruct)(plainMsg)
+	registrationRequest := (*C.struct_ParamRegistrationRequest)(unsafe.Pointer(plainMsg1.paramRegistrationRequest))
 
 	//todo: 当registration request包含NAS container IE的时候，应该进行解密处理。见TS 24 501 8.2.6.21，TS 24 501 4.4.6
 
@@ -46,17 +47,17 @@ func HandleRegistrationRequest(ue *models.AMFUe, accessType models.AccessType, p
 
 	//获取对应的5GS mobile identity TS 24 501 9.11.3.4
 	//todo 其他mobile id的存储和使用
-	fiveGSMobileIdentityType := uint8(registrationRequest.identityType)
-	switch fiveGSMobileIdentityType {
-	case utils.FiveGSMobileIdentityNoIdentity:
+	MobileIdentityType := utils.MobileIdentity(registrationRequest.identityType)
+	switch MobileIdentityType {
+	case utils.NoIdentity:
 		AMFHandler.Logger.Error("[NAS]5GSMobileIdentityType is NoIdentity")
 		return errors.New("Not Supported 5GSMobileIdentityType")
-	case utils.FiveGSMobileIdentitySUCI: //todo 测试解析结果
+	case utils.SUCI: //todo 测试解析结果
 		// TS 24.501 9.11.3.4
 		// suci(imsi) = "suci-0-${mcc}-${mnc}-${routingIndentifier}-${protectionScheme}-${homeNetworkPublicKeyIdentifier}-${schemeOutput}"
 		// suci(nai) = "nai-${naiString}"
-		var supiFormat = uint8(registrationRequest.supiFormat)
-		if supiFormat == utils.SupiFormatNetworkSpecificIdentifier || supiFormat == utils.SupiFormatGCI || supiFormat == utils.SupiFormatGLI {
+		var supiFormat = utils.SupiFormat((uint8(registrationRequest.suciFormat)))
+		if supiFormat == utils.NetworkSpecificIdentifier || supiFormat == utils.GCI || supiFormat == utils.GLI {
 			//todo 支持其他supiFormat
 			AMFHandler.Logger.Error("[NAS]supiFormat is unsupported")
 			return errors.New("Not Supported supiFormat")
@@ -67,7 +68,7 @@ func HandleRegistrationRequest(ue *models.AMFUe, accessType models.AccessType, p
 
 			//Plmn(MCC + MNC), MCC string, MNC string
 			var mcc = uint(registrationRequest.mcc)
-			var mnc = uint(registrationRequest.nnc)
+			var mnc = uint(registrationRequest.mnc)
 			ue.PlmnId.Mcc = strconv.FormatUint(uint64(mcc), 16)
 			ue.PlmnId.Mnc = strconv.FormatUint(uint64(mnc), 16)
 
@@ -82,7 +83,7 @@ func HandleRegistrationRequest(ue *models.AMFUe, accessType models.AccessType, p
 
 			//Scheme Output
 			var schemeOutput string
-			if protectionSchemeId == strconv.Itoa(utils.ProtectionSchemeIdentifierNullScheme) {
+			if protectionSchemeId == strconv.Itoa(int(utils.NullScheme)) {
 				//获取MSIN
 				schemeOutput = hex.EncodeToString(SchemeOutput)
 			} else {
@@ -92,16 +93,16 @@ func HandleRegistrationRequest(ue *models.AMFUe, accessType models.AccessType, p
 			ue.Suci = strings.Join([]string{"suci", "0", ue.PlmnId.Mcc, ue.PlmnId.Mnc, routingIndicator, protectionSchemeId, homeNetworkPKI, schemeOutput}, "-")
 		}
 		AMFHandler.Logger.Debug("[NAS]SUCI = " + ue.Suci)
-	case utils.FiveGSMobileIdentity5GGUTI:
+	case utils.G5GUTI:
 		AMFHandler.Logger.Error("[NAS]5GSMobileIdentityType is 5G GUTI")
 		return errors.New("Not Supported 5GSMobileIdentityType")
-	case utils.FiveGSMobileIdentityIMEI:
+	case utils.IMEI:
 		AMFHandler.Logger.Error("[NAS]5GSMobileIdentityType is IMEI")
 		return errors.New("Not Supported 5GSMobileIdentityType")
-	case utils.FiveGSMobileIdentityIMEISV:
+	case utils.IMEISV:
 		AMFHandler.Logger.Error("[NAS]5GSMobileIdentityType is IMEISV")
 		return errors.New("Not Supported 5GSMobileIdentityType")
-	case utils.FiveGSMobileIdentityMACADDRESS:
+	case utils.MACADDRESS:
 		AMFHandler.Logger.Error("[NAS]5GSMobileIdentityType is MAC address")
 		return errors.New("Not Supported 5GSMobileIdentityType")
 	default:
@@ -132,34 +133,34 @@ func HandleRegistrationRequest(ue *models.AMFUe, accessType models.AccessType, p
 	}
 
 	//todo: 支持更多的注册类型
-	ue.FiveGSRegistrationType = uint8(registrationRequest.fiveGSRegistrationType)
-	switch ue.FiveGSRegistrationType {
-	case utils.FiveGSRegistrationInitialRegistration:
+	ue.RegistrationType = uint8(registrationRequest.fiveGSRegistrationType)
+	switch utils.RegistrationType(registrationRequest.fiveGSRegistrationType) {
+	case utils.InitialRegistration:
 		AMFHandler.Logger.Debug("[NAS]Registration Type = InitialRegistration")
 		if err := handleInitialRegistration(ue, accessType, procedureCode, plainMsg); err != nil {
 			return err
 		}
-	case utils.FiveGSRegistrationMobilityRegistrationUpdating:
+	case utils.MobilityRegistrationUpdating:
 		AMFHandler.Logger.Debug("[NAS]Registration Type = MobilityRegistrationUpdating")
 		return errors.New("unsupported Registration Type")
-	case utils.FiveGSRegistrationPeriodicRegistrationUpdating:
+	case utils.PeriodicRegistrationUpdating:
 		AMFHandler.Logger.Debug("[NAS]Registration Type = PeriodicRegistrationUpdating")
 		return errors.New("unsupported Registration Type")
-	case utils.FiveGSRegistrationEmergencyRegistration:
+	case utils.EmergencyRegistration:
 		AMFHandler.Logger.Debug("[NAS]Registration Type = EmergencyRegistration")
 		return errors.New("unsupported Registration Type")
-	case utils.FiveGSRegistrationReserved:
+	case utils.RReserved:
 		AMFHandler.Logger.Debug("[NAS]Registration Type = Reserved")
 		return errors.New("unsupported Registration Type")
 	default:
 		AMFHandler.Logger.Debug("[NAS]Registration Type = others, changed it to InitialRegistration ")
-		ue.FiveGSRegistrationType = utils.FiveGSRegistrationInitialRegistration
+		ue.RegistrationType = uint8(utils.InitialRegistration)
 	}
 
 	return nil
 }
 
-func handleInitialRegistration(ue *models.AMFUe, accessType models.AccessType, procedureCode C.long, plainMsg C.struct_DecodeStruct) error {
+func handleInitialRegistration(ue *models.AMFUe, accessType models.AccessType, procedureCode unsafe.Pointer, plainMsg unsafe.Pointer) error {
 	AMFHandler.Logger.Info("[NAS]handle InitialRegistration")
 
 	//TS 23 502 4.2.2.2.2 step 1:
@@ -196,18 +197,18 @@ func handleInitialRegistration(ue *models.AMFUe, accessType models.AccessType, p
 	}
 
 	//处理inital Registration中的5GMM capabilities参数，直接存储。如果没有，则报错
-	if ue.RegistrationRequest.mmCapabilityNum != nil {
-		ue.FiveGMMCapability.Length = int(ue.RegistrationRequest.mmCapabilityNum)
-		octet1 := uint8(ue.RegistrationRequest.mmCapabilitySet1)
-		octet2 := uint8(ue.RegistrationRequest.mmCapabilitySet2)
-		octet3 := uint8(ue.RegistrationRequest.mmCapabilitySet3)
-		ue.FiveGMMCapability.Octet[0] = octet1
-		ue.FiveGMMCapability.Octet[1] = octet2
-		ue.FiveGMMCapability.Octet[2] = octet3
-	} else {
-		AMFHandler.Logger.Error("[NAS]Lack of 5GMMCapability IE")
-		return errors.New("lack of 5GMMCapability IE")
-	}
+	//if ue.RegistrationRequest.mmCapabilityNum != nil {
+	//	ue.FiveGMMCapability.Length = int(ue.RegistrationRequest.mmCapabilityNum)
+	//	octet1 := uint8(ue.RegistrationRequest.mmCapabilitySet1)
+	//	octet2 := uint8(ue.RegistrationRequest.mmCapabilitySet2)
+	//	octet3 := uint8(ue.RegistrationRequest.mmCapabilitySet3)
+	//	ue.FiveGMMCapability.Octet[0] = octet1
+	//	ue.FiveGMMCapability.Octet[1] = octet2
+	//	ue.FiveGMMCapability.Octet[2] = octet3
+	//} else {
+	//	AMFHandler.Logger.Error("[NAS]Lack of 5GMMCapability IE")
+	//	return errors.New("lack of 5GMMCapability IE")
+	//}
 
 	//TS 23 502 step 10: 如果ue的AMF改变的话，则old AMF发送Namf_Communication_RegistrationCompleteNotify到new AMF
 	if ue.ServingAmfChanged {

@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io/ioutil"
 	"net/http"
+	models_amf "source/skl6g/nf_services/amf/models"
+	"source/skl6g/nf_services/smf/models"
 )
 
 func main() {
@@ -67,7 +69,7 @@ func testN1N2MessageTransfer() {
 
 func testUpdateSmContexts() {
 	SmContextUpdateData := models.SmContextUpdateData{
-		RequestType: models.RequestType(models.INITIAL_REQUEST),
+		//RequestType: models.RequestType(models.INITIAL_REQUEST),
 		N2SmInfo: models.RefToBinaryData{
 			ContentId: "12345",
 		},

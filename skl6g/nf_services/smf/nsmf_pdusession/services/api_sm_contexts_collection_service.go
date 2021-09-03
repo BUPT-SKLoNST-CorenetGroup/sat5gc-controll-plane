@@ -17,6 +17,9 @@ import (
 	"github.com/labstack/echo"
 	"io/ioutil"
 	http "net/http"
+	models_amf "source/skl6g/nf_services/amf/models"
+	"source/skl6g/nf_services/smf/models"
+	"source/skl6g/nf_services/smf/nsmf_pdusession/handler"
 	"time"
 )
 
@@ -135,7 +138,7 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error {
 				},
 			},
 		},
-		SmContextId: smContextStruct.PduSessionId[SmContextCreateData.PduSessionId],
+		SmfId: smContextStruct.PduSessionId[SmContextCreateData.PduSessionId],
 	}
 	amfAdrress := fmt.Sprintf("https://%s:%s/namf-comm/v1/ue-contexts/%s/n1-n2-messages", destIp,
 		destPort, SmContextCreateData.G5GUTI)

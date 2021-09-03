@@ -6,15 +6,17 @@ import (
 	"source/skl6g/nf_services/amf/models"
 	AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
 	"source/skl6g/utils/nas"
+	"unsafe"
 )
 
-func HandleSecurityModeComplete(ue *models.AMFUe, accessType models.AccessType, procedureCode C.long, plainMsg C.struct_DecodeStruct) error {
+func HandleSecurityModeComplete(ue *models.AMFUe, accessType models.AccessType, procedureCode unsafe.Pointer, plainMsg unsafe.Pointer) error {
 	AMFHandler.Logger.Info("[NAS]handle Security Mode Complete")
 	if ue == nil {
 		AMFHandler.Logger.Error("[NAS]AmfUe is nil")
 		return errors.New("AmfUe is nil")
 	}
-	securityModeComplete := plainMsg.paramSecureModeComplete
+	plainMsg1 := (*C.struct_DecodeStruct)(plainMsg)
+	securityModeComplete := (*C.struct_ParamSecureModeComplete)(plainMsg1.paramSecureModeComplete)
 	// TS 33.501 6.7.2
 	if securityModeComplete.IMEISV != nil {
 		AMFHandler.Logger.Debug("receieve IMEISV")

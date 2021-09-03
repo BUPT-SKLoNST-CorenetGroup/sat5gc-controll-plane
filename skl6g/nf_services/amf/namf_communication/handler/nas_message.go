@@ -64,7 +64,7 @@ func HandleNasMessage(c echo.Context) error {
 	if NasMessage.PduSessionType == models3.Initial_Request {
 		//PDU Session ID未用于任何已存在的UE的Pdu Sessions中
 		for _, y := range amfUe.SmContextList {
-			if y.PduSessionContext.PduSessionId == NasMessage.PduSessionId {
+			if y.PduSessionId == NasMessage.PduSessionId {
 				problemDetails := models3.ProblemDetails{
 					Cause: "PDU Session ID Existed",
 				}
@@ -82,9 +82,9 @@ func HandleNasMessage(c echo.Context) error {
 		NasMessage.Snssai = append(NasMessage.Snssai, GetSnssai())
 	}
 	//Pdu session id与Snssai 对应关系添加到map中
-	AMFContext.Ue[ueContextId].SmContextList[NasMessage.PduSessionId].PduSessionContext.SNssai = NasMessage.Snssai[0]
+	AMFContext.Ue[ueContextId].SmContextList[NasMessage.PduSessionId].SNssai = NasMessage.Snssai[0]
 	//Pdu session id关联Pdu session access type
-	AMFContext.Ue[ueContextId].SmContextList[NasMessage.PduSessionId].PduSessionContext.AccessType = NasMessage.AccessType
+	AMFContext.Ue[ueContextId].SmContextList[NasMessage.PduSessionId].AccessType = NasMessage.AccessType
 	/*------------------------------Pdu Session Establishment Step 3------------------------------*/
 	smfAddress := SmfSelection()
 	smContextCreateData := models2.SmContextCreateData{

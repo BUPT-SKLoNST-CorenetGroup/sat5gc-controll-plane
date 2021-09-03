@@ -22,11 +22,11 @@ import (
 	"net"
 	"os"
 	config2 "source/skl6g/config"
-	models2 "source/skl6g/nf_services/amf/models"
-	"source/skl6g/utils/nas"
+	"source/skl6g/nf_services/amf/models"
+	models2 "source/skl6g/nf_services/smf/models"
 )
 
-var AMFContext models2.AMFContext
+var AMFContext models.AMFContext
 var ChinaMCC = "460"                                        //中国的MNC
 var ChinaMobileMNC = []string{"00", "02", "04", "07", "08"} //中国移动的MNC
 var Logger *zap.Logger
@@ -73,21 +73,21 @@ func initLogger(fileName string) *zap.Logger {
 //customized
 //功能:初始化AMF
 func initAMF() {
-	AMFContext.Ue = make(map[string]*models2.AMFUe)
-	AMFContext.Ran = make(map[net.Conn]*models2.AMFRan)
+	AMFContext.Ue = make(map[string]*models.AMFUe)
+	AMFContext.Ran = make(map[net.Conn]*models.AMFRan)
 
 	AMFContext.Name = "BuptAmf"
 	initPlmnSupportList()
 	initServedGUAMIList()
 	AMFContext.RelativeCapacity = 0xff
 
-	AMFContext.AmfId = models2.AmfId{
+	AMFContext.AmfId = models.AmfId{
 		AmfRegionId: "202",
 		AmfSetId:    "1016",
 		AmfPointer:  "0",
 	}
 	AMFContext.PlmnId = generateRandomPlmnId()
-	AMFContext.AllowedNssai = make([]models2.Snssai, 1)
+	AMFContext.AllowedNssai = make([]models.Snssai, 1)
 
 	Logger.Info("[AMFContext]Initialization")
 }
@@ -95,9 +95,9 @@ func initAMF() {
 //customized
 //功能:初始化AMFContext的PlmnSupportList
 func initPlmnSupportList() {
-	AMFContext.PlmnSupportList = make([]models2.PlmnSupportItem, 0, models2.MaxNumOfPLMNs)
+	AMFContext.PlmnSupportList = make([]models.PlmnSupportItem, 0, models.MaxNumOfPLMNs)
 	//参考free5gc
-	snssai := []models2.Snssai{
+	snssai := []models.Snssai{
 		{
 			Sst: 01,
 			Sd:  "010203",
@@ -107,8 +107,8 @@ func initPlmnSupportList() {
 			Sd:  "112233",
 		},
 	}
-	plmnSupportItem := models2.PlmnSupportItem{
-		PlmnId: models2.PlmnId{
+	plmnSupportItem := models.PlmnSupportItem{
+		PlmnId: models.PlmnId{
 			Mcc: "208",
 			Mnc: "93",
 		},
@@ -116,8 +116,8 @@ func initPlmnSupportList() {
 	}
 	AMFContext.PlmnSupportList = append(AMFContext.PlmnSupportList, plmnSupportItem)
 	for i := 0; i < len(ChinaMobileMNC); i++ {
-		plmnSupportItem := models2.PlmnSupportItem{
-			PlmnId: models2.PlmnId{
+		plmnSupportItem := models.PlmnSupportItem{
+			PlmnId: models.PlmnId{
 				Mcc: ChinaMCC,
 				Mnc: ChinaMobileMNC[i],
 			},
@@ -130,9 +130,9 @@ func initPlmnSupportList() {
 //customized
 //功能:初始化ServedGUAMIList
 func initServedGUAMIList() {
-	AMFContext.ServedGUAMIList = make([]models2.Guami, 0, models2.MaxNumOfServedGuamiList)
-	guami := models2.Guami{
-		PlmnId: models2.PlmnIdNid{
+	AMFContext.ServedGUAMIList = make([]models.Guami, 0, models.MaxNumOfServedGuamiList)
+	guami := models.Guami{
+		PlmnId: models.PlmnIdNid{
 			Mcc: "208",
 			Mnc: "93",
 		},
@@ -140,8 +140,8 @@ func initServedGUAMIList() {
 	}
 	AMFContext.ServedGUAMIList = append(AMFContext.ServedGUAMIList, guami)
 	for i := 0; i < len(ChinaMobileMNC); i++ {
-		guami := models2.Guami{
-			PlmnId: models2.PlmnIdNid{
+		guami := models.Guami{
+			PlmnId: models.PlmnIdNid{
 				Mcc: ChinaMCC,
 				Mnc: ChinaMobileMNC[i],
 			},
@@ -155,30 +155,32 @@ func initServedGUAMIList() {
 //功能:初始化一个UeContext
 func initUeContext(port string) {
 	//plmn Id
-	plmnId := models2.PlmnId{
+	plmnId := models.PlmnId{
 		Mcc: "460", //中国
 		Mnc: "00",  //中国移动
 	}
 	//对应Old AMF的port,生成一个测试用的UEContext
-	supi := models2.Supi{
+	supi := models.Supi{
 		PlmnId: plmnId,
 		Msin:   "1357924680",
 	}
-	g5GUTI := models2.G5_GUTI{
+	g5GUTI := models.G5_GUTI{
 		PlmnId: plmnId,
-		AmfId: models2.AmfId{
+		AmfId: models.AmfId{
 			AmfRegionId: AMFContext.AmfId.AmfRegionId,
 			AmfSetId:    AMFContext.AmfId.AmfSetId,
 			AmfPointer:  AMFContext.AmfId.AmfPointer,
 		},
 		Tmsi: "00000000",
 	}
-	tmsi := models2.G5_S_Tmsi{
+	tmsi := models.G5_S_Tmsi{
 		AmfSetId:   AMFContext.AmfId.AmfSetId,
 		AmfPointer: AMFContext.AmfId.AmfPointer,
 		Tmsi:       "00000000",
 	}
-	ueContext := models2.AMFUe{
+	ueContext := models.AMFUe{
+		NASFSM:nil,
+
 		PlmnId:              generateRandomPlmnId(),
 		Supi:                TransferSupi(supi),
 		Suci:                "",
@@ -191,15 +193,20 @@ func initUeContext(port string) {
 		RanUeNgapId: 1, //参考free5gc
 		AmfUeNgapId: 1, //参考free5gc
 
-		Location: models2.UserLocation{},
+		Location:         models.UserLocation{},
+		RegistrationArea: make([]models2.Tai,0),
+
+		UeContextRequest:false,
+		RRCEstalishmentCause:"",
 
 		ServingAmfChanged:        false,
 		UeContextTransferReqData: nil,
 
-		AccessType:    map[models2.AccessType]bool{models2.G3PP_ACCESS: true, models2.NON_3_GPP_ACCESS: false},
-		SmContextList: make(map[int32]*models2.SmContext),
+
+		AccessType:    map[models.AccessType]bool{models.G3PP_ACCESS: true, models.NON_3_GPP_ACCESS: false},
+		SmContextList: make(map[int32]*models.SmContext),
 		AMFRan:        nil,
-		SeafData:      models2.SeafData{},
+		SeafData:      models.SeafData{},
 	}
 	if port == config2.OldAmf {
 		AMFContext.Ue[TransferG5_GUTI(g5GUTI)] = &ueContext
@@ -208,15 +215,15 @@ func initUeContext(port string) {
 
 //customized
 //功能:随机生成一个中国移动的Plmn id
-func generateRandomPlmnId() models2.PlmnId {
-	var plmnid models2.PlmnId
+func generateRandomPlmnId() models.PlmnId {
+	var plmnid models.PlmnId
 	plmnid.Mcc = "460" //代表中国
 	plmnid.Mnc = ChinaMobileMNC[rand.Intn(len(ChinaMobileMNC))]
 	return plmnid
 }
 
 //功能: 根据ranuenagapid在对应的RAN中查找ranUE
-func RANUEFindbyRANUENGAPID(ran *models2.AMFRan, ranUENGAPID int64) *models2.AMFUe {
+func RANUEFindbyRANUENGAPID(ran *models.AMFRan, ranUENGAPID int64) *models.AMFUe {
 	ue, ok := ran.RANUe[ranUENGAPID]
 	if ok {
 		return ue
@@ -227,9 +234,9 @@ func RANUEFindbyRANUENGAPID(ran *models2.AMFRan, ranUENGAPID int64) *models2.AMF
 }
 
 //功能：在对应的ran中建立一个新的ranue并进行对应的初始化
-func NewRANUE(ran *models2.AMFRan, ranuengapid int64) (*models2.AMFUe, error) {
-	ranUE := models2.AMFUe{}
-	nas.InitUEFSM(ranUE)
+func NewRANUE(ran *models.AMFRan, ranuengapid int64) (*models.AMFUe, error) {
+	ranUE := models.AMFUe{}
+
 	amfuengapid, ok := AMFUENGAPIDGenerator.ID()
 	if ok == false {
 		Logger.Error("[NGAP]Allocate AMF UE NGAP ID error")

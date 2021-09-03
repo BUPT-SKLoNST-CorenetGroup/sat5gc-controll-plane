@@ -5,11 +5,13 @@ import (
 	"source/skl6g/nf_services/amf/models"
 	AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
 	"source/skl6g/utils/nas/message"
+	"source/skl6g/utils/nas/nasfunc"
+	"source/skl6g/utils/nas/utils"
 )
 
 //这里的Common Procedure是排除了Auth和SecurityMode的，特指Registered之后的CommonProcedure
 
-func InitUEFSM(ue models.AMFUe) {
+func InitUEFSM(ue *models.AMFUe) {
 	ue.NASFSM = fsm.NewFSM(
 		"Deregistered",
 		fsm.Events{
@@ -108,7 +110,20 @@ func initRegistrationSuccess(event *fsm.Event) {
 }
 
 func commonProcedureReq(event *fsm.Event) {
-
+	ue := event.Args[0].(*models.AMFUe)
+	//oldState := event.Args[1].(string)
+	messageType := event.Args[2].(utils.MessageType)
+	switch messageType{
+		case utils.ULNASTransport:{
+			nasMessage := event.Args[3].(*nasfunc.NasMessage)
+			fiveGSMMessage := event.Args[4].(string)
+			nasfunc.CommonProcedureULNASTransport(ue,nasMessage,fiveGSMMessage)
+		}
+		case utils.DLNASTransport:{
+			N1N2MessageTransferReqData := event.Args[3].(models.N1N2MessageTransferReqData)
+			nasfunc.CommonProcedureDLNASTransport(ue,N1N2MessageTransferReqData,"5GSM")
+		}
+	}
 }
 
 func commonProcedureFail(event *fsm.Event) {

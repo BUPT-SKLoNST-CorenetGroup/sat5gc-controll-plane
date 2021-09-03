@@ -1,8 +1,11 @@
 package handler
 import "C"
-import "source/skl6g/nf_services/amf/models"
+import (
+	"source/skl6g/nf_services/amf/models"
+	"unsafe"
+)
 
-func HandleRegistrationComplete(ue *models.AMFUe, accessType models.AccessType, procedureCode C.long, plainMsg C.struct_DecodeStruct) {
+func HandleRegistrationComplete(ue *models.AMFUe, accessType models.AccessType, procedureCode unsafe.Pointer, plainMsg unsafe.Pointer) {
 
 	//todo 停止timer 3550
 }

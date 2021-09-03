@@ -1,50 +1,53 @@
 package utils
 
 // TS 24 501 9.11.3.7.1
+type RegistrationType uint8
 const (
-	FiveGSRegistrationInitialRegistration          uint8 = 0x01
-	FiveGSRegistrationMobilityRegistrationUpdating uint8 = 0x02
-	FiveGSRegistrationPeriodicRegistrationUpdating uint8 = 0x03
-	FiveGSRegistrationEmergencyRegistration        uint8 = 0x04
-	FiveGSRegistrationReserved                     uint8 = 0x05
+	InitialRegistration          RegistrationType = 0x01
+	MobilityRegistrationUpdating RegistrationType = 0x02
+	PeriodicRegistrationUpdating RegistrationType = 0x03
+	EmergencyRegistration        RegistrationType = 0x04
+	RReserved                    RegistrationType = 0x05
 )
 
 //TS 24 501 9.11.3.4.1
+type MobileIdentity uint8
 const (
-	FiveGSMobileIdentityNoIdentity uint8 = 0x00
-	FiveGSMobileIdentitySUCI       uint8 = 0x01
-	FiveGSMobileIdentity5GGUTI     uint8 = 0x02
-	FiveGSMobileIdentityIMEI       uint8 = 0x03
-	FiveGSMobileIdentity5GSTMSI    uint8 = 0x04
-	FiveGSMobileIdentityIMEISV     uint8 = 0x05
-	FiveGSMobileIdentityMACADDRESS uint8 = 0x06
+	NoIdentity MobileIdentity = 0x00
+	SUCI       MobileIdentity = 0x01
+	G5GUTI     MobileIdentity = 0x02
+	IMEI       MobileIdentity = 0x03
+	G5STMSI    MobileIdentity = 0x04
+	IMEISV     MobileIdentity = 0x05
+	MACADDRESS MobileIdentity = 0x06
 )
 
 //TS 24 501 9.11.3.4.1
+type SupiFormat uint8
 const (
-	SupiFormatIMSI                      uint8 = 0x00
-	SupiFormatNetworkSpecificIdentifier uint8 = 0x01
-	SupiFormatGCI                       uint8 = 0x02
-	SupiFormatGLI                       uint8 = 0x03
+	IMSI                      SupiFormat = 0x00
+	NetworkSpecificIdentifier SupiFormat = 0x01
+	GCI                       SupiFormat = 0x02
+	GLI                       SupiFormat = 0x03
 )
-
+type ProtectionSchemeIdentifier int
 const (
-	ProtectionSchemeIdentifierNullScheme          int = 0
-	ProtectionSchemeIdentifierECIESSchemeProfileA int = 1
-	ProtectionSchemeIdentifierECIESSchemeProfileB int = 2
+	NullScheme          ProtectionSchemeIdentifier = 0
+	ECIESSchemeProfileA ProtectionSchemeIdentifier = 1
+	ECIESSchemeProfileB ProtectionSchemeIdentifier = 2
 )
 type PayloadContainer uint8
 
 const (
-	PayloadContainerN1SMInformation PayloadContainer = 0x1
-	PayloadContainerSMS PayloadContainer = 0x2
-	PayloadContainerLPPMessageContainer PayloadContainer = 0x3
-	PayloadContainerSORTransparentContainer PayloadContainer = 0x4
-	PayloadContainerUEPolicyContainer PayloadContainer = 0x5
-	PayloadContainerUEParametersUpdateTransparentContainer PayloadContainer = 0x6
-	PayloadContainerLocationServicesMessageContainer PayloadContainer = 0x7
-	PayloadContainerCIoTUserDataContainer PayloadContainer = 0x8
-	PayloadContainerMultiplePayloads PayloadContainer = 0x15
+	N1SMInformation PayloadContainer = 0x1
+	SMS PayloadContainer = 0x2
+	LPPMessageContainer PayloadContainer = 0x3
+	SORTransparentContainer PayloadContainer = 0x4
+	UEPolicyContainer PayloadContainer = 0x5
+	UEParametersUpdateTransparentContainer PayloadContainer = 0x6
+	LocationServicesMessageContainer PayloadContainer = 0x7
+	CIoTUserDataContainer PayloadContainer = 0x8
+	MultiplePayloads PayloadContainer = 0x15
 )
 type RequestType uint8
 

@@ -47,7 +47,7 @@ func HandleSmContextCreatedData(c echo.Context) error {
 		SmfID:             smContextCreatedData.SmContextId,
 		SmfUri:            config2.SmfIp + ":" + config2.SmfPort,
 		UserLocation:      models2.UserLocation{},
-		PduSessionContext: &models2.PduSessionContext{},
+
 	}
 	AMFContext.Ue[ueContextId].SmContextList[smContextCreatedData.PduSessionId] = &smContext
 	return nil

@@ -12,6 +12,7 @@ import "C"
 import (
 	models2 "source/skl6g/nf_services/amf/models"
 	handler2 "source/skl6g/nf_services/amf/namf_communication/handler"
+	"source/skl6g/utils/nas"
 	"strconv"
 	"unsafe"
 )
@@ -39,6 +40,7 @@ func HandleInitialUEMessage(ran *models2.AMFRan, pdu unsafe.Pointer) {
 	if ranUE == nil {
 		var err error
 		ranUE, err = handler2.NewRANUE(ran, ranuengapid)
+		nas.InitUEFSM(ranUE)
 		if err != nil {
 			handler2.Logger.Error("[NGAP] newRANUE Error: "+err.Error())
 		}
