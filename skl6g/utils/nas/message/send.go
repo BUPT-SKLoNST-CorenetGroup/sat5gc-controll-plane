@@ -43,3 +43,17 @@ func SendDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ..
 	}
 	return nil
 }
+func SendAuthenticationRequest(ue *models.AMFUe) {
+	if ue == nil {
+		AMFHandler.Logger.Error("AmfUe is nil")
+		return
+	}
+	AMFHandler.Logger.Info("[NAS] Send Authentication Request")
+	nasMsg, err := BuildAuthenticationRequest(ue)
+	if err != nil {
+		AMFHandler.Logger.Error("[NAS]" + err.Error())
+		return
+	}
+	NGAPMessage.SendDLNasTransport(ue.AMFRan, ue, nasMsg)
+	//todo T3560
+}

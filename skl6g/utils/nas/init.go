@@ -65,10 +65,20 @@ func Recive5GMMMessage(event *fsm.Event) {
 }
 
 func beforeStartAuth(event *fsm.Event) {
+	//???
+	ue := event.Args[0].(*models.AMFUe)
+	//oldState := event.Args[1].(string)
+	//messageType := event.Args[2].(utils.MessageType)
+	ue.AuthFailureCauseSynchFailureTimes = 0
+	ue.NASFSM.Event("StartAuth", ue, ue.NASFSM.Current())
 
 }
 
 func startAuth(event *fsm.Event) {
+	ue := event.Args[0].(*models.AMFUe)
+	//oldState := event.Args[1].(string)
+	//messageType := event.Args[2].(utils.MessageType)
+	message.SendAuthenticationRequest(ue)
 
 }
 
@@ -86,6 +96,8 @@ func securityModeSuccess(event *fsm.Event) {
 
 func AuthSuccess(event *fsm.Event) {
 
+	var ue models.AMFUe
+	ue.NASFSM.Event("beforeStartSecurityMode", ue, ue.NASFSM.Current())
 }
 
 func initRegistrationSuccess(event *fsm.Event) {
@@ -113,15 +125,17 @@ func commonProcedureReq(event *fsm.Event) {
 	ue := event.Args[0].(*models.AMFUe)
 	//oldState := event.Args[1].(string)
 	messageType := event.Args[2].(utils.MessageType)
-	switch messageType{
-		case utils.ULNASTransport:{
+	switch messageType {
+	case utils.ULNASTransport:
+		{
 			nasMessage := event.Args[3].(*nasfunc.NasMessage)
 			fiveGSMMessage := event.Args[4].(string)
-			nasfunc.CommonProcedureULNASTransport(ue,nasMessage,fiveGSMMessage)
+			nasfunc.CommonProcedureULNASTransport(ue, nasMessage, fiveGSMMessage)
 		}
-		case utils.DLNASTransport:{
+	case utils.DLNASTransport:
+		{
 			N1N2MessageTransferReqData := event.Args[3].(models.N1N2MessageTransferReqData)
-			nasfunc.CommonProcedureDLNASTransport(ue,N1N2MessageTransferReqData,"5GSM")
+			nasfunc.CommonProcedureDLNASTransport(ue, N1N2MessageTransferReqData, "5GSM")
 		}
 	}
 }
