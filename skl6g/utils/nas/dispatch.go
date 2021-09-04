@@ -1,5 +1,7 @@
 package nas
+
 /*
+#cgo LDFLAGS: -lnas
 #include "nasMessage.h"
 #include "nasDecode.h"
 */
@@ -14,7 +16,7 @@ import (
 import "source/skl6g/utils/nas/utils"
 
 //todo: 参数可以再斟酌一下
-func HandleNAS(ue *models.AMFUe, procedureCode unsafe.Pointer, NASPDU []byte){
+func HandleNAS(ue *models.AMFUe, procedureCode unsafe.Pointer, NASPDU []byte) {
 	//解码，C.truct_DecodeStruct
 	if ue == nil {
 		AMFHandler.Logger.Error("[NAS]RanUe is nil")
@@ -29,7 +31,7 @@ func HandleNAS(ue *models.AMFUe, procedureCode unsafe.Pointer, NASPDU []byte){
 	var encodeBuffer *C.struct_EncodeBuffer
 	encodeBuffer = (*C.struct_EncodeBuffer)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_EncodeBuffer)))
 	arr := [65535]C.char{}
-	for i:=0;i < len(NASPDU) && i < 65535;i++{
+	for i := 0; i < len(NASPDU) && i < 65535; i++ {
 		arr[i] = C.char(NASPDU[i])
 	}
 	//encodeBuffer.buffer = (*C.char)(C.CBytes(NASPDU))
@@ -39,7 +41,7 @@ func HandleNAS(ue *models.AMFUe, procedureCode unsafe.Pointer, NASPDU []byte){
 
 	var decodeStruct *C.struct_DecodeStruct
 	decodeStruct = (*C.struct_DecodeStruct)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_DecodeStruct)))
-	C.nasMessageDecode(encodeBuffer,decodeStruct)
+	C.nasMessageDecode(encodeBuffer, decodeStruct)
 	var accessType string
 	if ue.AccessType["3GPP_ACCESS"] {
 		accessType = "3GPP_ACCESS"
@@ -67,7 +69,9 @@ func Dispatch(ue *models.AMFUe, accessType models.AccessType, procedureCode unsa
 	case utils.AuthenticationResponse:
 		handler.HandleAuthenticationResponse(ue, accessType, procedureCode, plainMsg)
 	case utils.SecurityModeCommand:
-		handler.HandleSecurityModeComplete(ue, accessType, procedureCode, plainMsg)
+		if err := handler.HandleSecurityModeComplete(ue, accessType, procedureCode, plainMsg); err != nil {
+			return err
+		}
 	case utils.ULNASTransport:
 		handler.HandleULNASTransport(ue, accessType, procedureCode, plainMsg)
 	case utils.RegistrationComplete:

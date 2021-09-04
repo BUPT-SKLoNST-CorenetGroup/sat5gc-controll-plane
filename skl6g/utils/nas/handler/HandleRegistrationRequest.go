@@ -1,9 +1,14 @@
 package handler
 
+/*
+#cgo LDFLAGS: -lnas
+#include "../nasMessage.h"
+*/
 import "C"
 import (
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"source/skl6g/nf_services/amf/models"
 	AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
 	"source/skl6g/utils/nas/utils"
@@ -56,7 +61,7 @@ func HandleRegistrationRequest(ue *models.AMFUe, accessType models.AccessType, p
 		// TS 24.501 9.11.3.4
 		// suci(imsi) = "suci-0-${mcc}-${mnc}-${routingIndentifier}-${protectionScheme}-${homeNetworkPublicKeyIdentifier}-${schemeOutput}"
 		// suci(nai) = "nai-${naiString}"
-		var supiFormat = utils.SupiFormat((uint8(registrationRequest.suciFormat)))
+		var supiFormat = utils.SupiFormat((uint8(registrationRequest.supiFormat)))
 		if supiFormat == utils.NetworkSpecificIdentifier || supiFormat == utils.GCI || supiFormat == utils.GLI {
 			//todo 支持其他supiFormat
 			AMFHandler.Logger.Error("[NAS]supiFormat is unsupported")
@@ -69,17 +74,17 @@ func HandleRegistrationRequest(ue *models.AMFUe, accessType models.AccessType, p
 			//Plmn(MCC + MNC), MCC string, MNC string
 			var mcc = uint(registrationRequest.mcc)
 			var mnc = uint(registrationRequest.mnc)
-			ue.PlmnId.Mcc = strconv.FormatUint(uint64(mcc), 16)
-			ue.PlmnId.Mnc = strconv.FormatUint(uint64(mnc), 16)
+			ue.PlmnId.Mcc = strconv.FormatUint(uint64(mcc), 10)
+			ue.PlmnId.Mnc = strconv.FormatUint(uint64(mnc), 10)
 
 			//Routing Indicator
-			var routingIndicator = strconv.FormatUint(uint64(registrationRequest.routingIndicator), 16)
+			var routingIndicator = strconv.FormatUint(uint64(registrationRequest.routingIndicator), 10)
 
 			//Protection Scheme Id
-			var protectionSchemeId = strconv.FormatUint(uint64(registrationRequest.protectionSchemeId), 16)
+			var protectionSchemeId = strconv.FormatUint(uint64(registrationRequest.protectionSchemeId), 10)
 
 			//Home Network Public Key Identifier
-			var homeNetworkPKI = strconv.FormatUint(uint64(registrationRequest.homeNetworkPKI), 16)
+			var homeNetworkPKI = strconv.FormatUint(uint64(registrationRequest.homeNetworkPKI), 10)
 
 			//Scheme Output
 			var schemeOutput string
@@ -130,11 +135,12 @@ func HandleRegistrationRequest(ue *models.AMFUe, accessType models.AccessType, p
 			AMFHandler.Logger.Error("[NAS]FSM error: " + err.Error())
 			return err
 		}
+		return nil
 	}
 
 	//todo: 支持更多的注册类型
-	ue.RegistrationType = uint8(registrationRequest.fiveGSRegistrationType)
-	switch utils.RegistrationType(registrationRequest.fiveGSRegistrationType) {
+	ue.RegistrationType = uint8(registrationRequest.fiveGSRegistrationType) & 0x07
+	switch utils.RegistrationType(ue.RegistrationType) {
 	case utils.InitialRegistration:
 		AMFHandler.Logger.Debug("[NAS]Registration Type = InitialRegistration")
 		if err := handleInitialRegistration(ue, accessType, procedureCode, plainMsg); err != nil {
@@ -176,7 +182,7 @@ func handleInitialRegistration(ue *models.AMFUe, accessType models.AccessType, p
 		getSubScribedNssai(ue)
 	}
 
-	//AMF解决Inital Registration中的RequestNssai问题，即向NSSF请求获取对应数据
+	//todo AMF解决Inital Registration中的RequestNssai问题，即向NSSF请求获取对应数据
 	if len(ue.RequestNssai) == 0 {
 		//选择SubscribedNssai中的default作为AllowedNssai吧
 		if ue.AllowedNssai.AccessType == accessType {
@@ -196,7 +202,7 @@ func handleInitialRegistration(ue *models.AMFUe, accessType models.AccessType, p
 		AMFHandler.Logger.Error("[NAS]Unsupported RequestNssai IE")
 	}
 
-	//处理inital Registration中的5GMM capabilities参数，直接存储。如果没有，则报错
+	//todo 处理inital Registration中的5GMM capabilities参数，直接存储。如果没有，则报错
 	//if ue.RegistrationRequest.mmCapabilityNum != nil {
 	//	ue.FiveGMMCapability.Length = int(ue.RegistrationRequest.mmCapabilityNum)
 	//	octet1 := uint8(ue.RegistrationRequest.mmCapabilitySet1)
@@ -270,8 +276,11 @@ func handleInitialRegistration(ue *models.AMFUe, accessType models.AccessType, p
 	//todo 设置各种Timer
 
 	//注册成功
-	ue.NASFSM.Event("InitRegistrationSuccess", ue, ue.NASFSM.Current())
-
+	err := ue.NASFSM.Event("InitRegistrationSuccess", ue, ue.NASFSM.Current())
+	if err != nil {
+		fmt.Printf(err.Error())
+		return err
+	}
 	return nil
 }
 

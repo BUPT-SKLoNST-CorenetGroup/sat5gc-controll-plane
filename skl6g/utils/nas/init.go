@@ -90,8 +90,8 @@ func AuthSuccess(event *fsm.Event) {
 
 func initRegistrationSuccess(event *fsm.Event) {
 	var OK bool
-	var ue models.AMFUe
-	if ue, OK = event.Args[0].(models.AMFUe); !OK {
+	var ue *models.AMFUe
+	if ue, OK = event.Args[0].(*models.AMFUe); !OK {
 		AMFHandler.Logger.Error("[NAS]FSM获取ue context错误")
 		return
 	}
@@ -113,15 +113,17 @@ func commonProcedureReq(event *fsm.Event) {
 	ue := event.Args[0].(*models.AMFUe)
 	//oldState := event.Args[1].(string)
 	messageType := event.Args[2].(utils.MessageType)
-	switch messageType{
-		case utils.ULNASTransport:{
+	switch messageType {
+	case utils.ULNASTransport:
+		{
 			nasMessage := event.Args[3].(*nasfunc.NasMessage)
 			fiveGSMMessage := event.Args[4].(string)
-			nasfunc.CommonProcedureULNASTransport(ue,nasMessage,fiveGSMMessage)
+			nasfunc.CommonProcedureULNASTransport(ue, nasMessage, fiveGSMMessage)
 		}
-		case utils.DLNASTransport:{
+	case utils.DLNASTransport:
+		{
 			N1N2MessageTransferReqData := event.Args[3].(models.N1N2MessageTransferReqData)
-			nasfunc.CommonProcedureDLNASTransport(ue,N1N2MessageTransferReqData,"5GSM")
+			nasfunc.CommonProcedureDLNASTransport(ue, N1N2MessageTransferReqData, "5GSM")
 		}
 	}
 }

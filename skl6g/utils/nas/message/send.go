@@ -9,7 +9,7 @@ import (
 )
 
 //todo 参数可以后面再斟酌一下
-func SendRegistrationAccept(ue models.AMFUe, accessType models.AccessType) {
+func SendRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) {
 	AMFHandler.Logger.Info("[NAS]Send Registration Accept")
 
 	nasMsg, msgLen, err := BuildRegistrationAccept(ue, accessType)

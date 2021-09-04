@@ -1,4 +1,8 @@
 package handler
+/*
+#cgo LDFLAGS: -lnas
+#include "../nasMessage.h"
+*/
 import "C"
 import (
 	"source/skl6g/nf_services/amf/models"

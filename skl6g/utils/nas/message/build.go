@@ -1,5 +1,10 @@
 package message
 
+/*
+#cgo LDFLAGS: -lnas
+#include "../nasMessage.h"
+#include "../nasEncode.h"
+*/
 import "C"
 import (
 	"source/skl6g/nf_services/amf/models"
@@ -8,7 +13,7 @@ import (
 	"unsafe"
 )
 
-func BuildRegistrationAccept(ue models.AMFUe, accessType models.AccessType) ([]byte, int, error) {
+func BuildRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) ([]byte, int, error) {
 	var registrationAccept *C.struct_MessageRegistrationAccept
 	registrationAccept = (*C.struct_MessageRegistrationAccept)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_MessageRegistrationAccept)))
 	registrationAccept.extendedProtocolDiscriminator = C.MOBILITY_MANAGEMENT_MESSAGES
@@ -36,12 +41,12 @@ func BuildRegistrationAccept(ue models.AMFUe, accessType models.AccessType) ([]b
 	mobileIdentity.supiFormat = C.IMSI //todo 其实是需要判断的
 	if ue.Guti.Tmsi != "" {            //if guti is not null
 		mobileIdentity.typeIdentity = C.FIVEG_GUTI
-		mobileIdentity.mcc = ue.Guti.PlmnId.Mcc                //todo 这肯定是错的,类型转换，为什么是uint16
-		mobileIdentity.mnc = ue.Guti.PlmnId.Mnc                //todo 这肯定是错的,类型转换，为什么是uint16
-		mobileIdentity.amfRegionID = ue.Guti.AmfId.AmfRegionId //todo 这肯定是错的,类型转换
-		mobileIdentity.amfSetID = ue.Guti.AmfId.AmfSetId       //todo 这肯定是错的,类型转换
-		mobileIdentity.amfPointer = ue.Guti.AmfId.AmfPointer   //todo 这肯定是错的,类型转换
-		mobileIdentity.fivegTMSI = ue.Guti.Tmsi                //todo 这肯定是错的,类型转换
+		mobileIdentity.mcc = C.uint16_t(utils.SetMCC(ue.Guti.PlmnId.Mcc, ue.Guti.PlmnId.Mnc))                        //类型转换 uint16
+		mobileIdentity.mnc = C.uint16_t(utils.SetMNC(ue.Guti.PlmnId.Mcc, ue.Guti.PlmnId.Mnc))                        //类型转换 uint16
+		mobileIdentity.amfRegionID = C.uint8_t(utils.SetAMFRegionId(ue.Guti.AmfId.AmfRegionId))                      //类型转换
+		mobileIdentity.amfSetID = C.uint16_t(utils.SetAMFSetId(ue.Guti.AmfId.AmfSetId, ue.Guti.AmfId.AmfPointer))    //类型转换
+		mobileIdentity.amfPointer = C.uint8_t(utils.SetAMFPointer(ue.Guti.AmfId.AmfPointer, ue.Guti.AmfId.AmfSetId)) //类型转换
+		mobileIdentity.fivegTMSI = C.uint32_t(utils.SetTmsi(ue.Guti.Tmsi))                                           //类型转换
 	} else {
 		AMFHandler.Logger.Error("[NAS]Unsupported build type")
 	}
@@ -57,8 +62,8 @@ func BuildRegistrationAccept(ue models.AMFUe, accessType models.AccessType) ([]b
 		taiList.ieId = C.FIVEGS_TRACKING_AREA_IDENTITY_LIST
 		taiList.listElementType = C.NON_CONSECUTIVE_TAC_LIST_FOR_ONE_PLMN_OR_SNPN
 		taiList.elementNum = 0x01
-		taiList.mcc = ue.Guti.PlmnId.Mcc //todo 这肯定是错的,类型转换，为什么是uint32
-		taiList.mnc = ue.Guti.PlmnId.Mnc //todo 这肯定是错的,类型转换，为什么是uint32
+		taiList.mcc = C.uint32_t(utils.SetMCC(ue.Guti.PlmnId.Mcc, ue.Guti.PlmnId.Mnc)) //类型转换 uint16
+		taiList.mnc = C.uint32_t(utils.SetMNC(ue.Guti.PlmnId.Mcc, ue.Guti.PlmnId.Mnc)) //类型转换 uint16
 		taiList.tai = 0x0001
 		taiList.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
 		*taiList.length = 0x05
@@ -80,7 +85,7 @@ func BuildRegistrationAccept(ue models.AMFUe, accessType models.AccessType) ([]b
 	//GPRS Timer 3 - T3512 value
 	if accessType == models.G3PP_ACCESS && ue.T3512Value != 0 {
 		//todo 目前是写死的
-		var GPRST3512Value *C.GPRSTimer2
+		var GPRST3512Value *C.struct_GPRSTimer2
 		GPRST3512Value = (*C.struct_GPRSTimer2)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_GPRSTimer2)))
 		GPRST3512Value.ieId = 0x5e
 		GPRST3512Value.val = 0x06 //十分钟为单位
@@ -92,7 +97,7 @@ func BuildRegistrationAccept(ue models.AMFUe, accessType models.AccessType) ([]b
 	//GPRS Timer 2 - T3502 value
 	if ue.T3502Value != 0 {
 		//todo 目前是写死的
-		var GPRST3502Value *C.GPRSTimer2
+		var GPRST3502Value *C.struct_GPRSTimer2
 		GPRST3502Value = (*C.struct_GPRSTimer2)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_GPRSTimer2)))
 		GPRST3502Value.ieId = 0x16
 		GPRST3502Value.val = 0x2c //1秒为单位
@@ -115,7 +120,7 @@ func BuildRegistrationAccept(ue models.AMFUe, accessType models.AccessType) ([]b
 	C.secureMessageEncode(encodeBuf, secureMessage)
 
 	var pduLen int = int(encodeBuf.len)
-	return C.GoBytes(unsafe.Pointer(encodeBuf.buffer), pduLen), pduLen, nil
+	return C.GoBytes(unsafe.Pointer(&encodeBuf.buffer), C.int(pduLen)), pduLen, nil
 
 	//tmp := []byte{0x01, 0x02}
 	//return tmp, nil
