@@ -137,3 +137,6 @@ func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args .
 	}
 	return nil, nil
 }
+func BuildAuthenticationRequest(ue *models.AMFUe) ([]byte, error) {
+
+}

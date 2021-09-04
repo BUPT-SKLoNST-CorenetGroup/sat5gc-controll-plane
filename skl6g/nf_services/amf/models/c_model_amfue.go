@@ -38,10 +38,10 @@ type AMFUe struct {
 
 	/*UE Registration*/
 	//RegistrationRequest    C.struct_ParamRegistrationRequest //根据TS 24 501, 需要将Registration Request整个消息存入uecontext中。
-	RegistrationType uint8                             //5GS注册类型
-	NgKsi                  NgKsi
-	T3512Value             int
-	T3502Value             int
+	RegistrationType uint8 //5GS注册类型
+	NgKsi            NgKsi
+	T3512Value       int
+	T3502Value       int
 
 	//Security Capability
 	SecurityCapability5GEA uint8
@@ -67,11 +67,14 @@ type AMFUe struct {
 	AMFRan *AMFRan
 
 	/*Authentication*/
-	SeafData SeafData
-	RES      uint64
-	Kseaf    string
-	Kamf     string
+	SeafData                          SeafData
+	RES                               uint64
+	Kseaf                             string
+	Kamf                              string
+	AuthFailureCauseSynchFailureTimes int
 	//AuthenticationCtx                 *models.UeAuthenticationCtx
 	T3560           *time.Timer
 	T3560RetryTimes int
+	/* Security Context */
+	SecurityContextAvailable bool
 }
