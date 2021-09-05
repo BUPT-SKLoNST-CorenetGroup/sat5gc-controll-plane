@@ -5,7 +5,6 @@ import (
 	"errors"
 	"source/skl6g/nf_services/amf/models"
 	AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
-	"source/skl6g/utils/nas"
 	"unsafe"
 )
 
@@ -28,7 +27,7 @@ func HandleSecurityModeComplete(ue *models.AMFUe, accessType models.AccessType, 
 		//AMF 应通过将包含在 NAS 消息容器 IE 中的 REGISTRATION REQUEST 消息视为触发该过程的消息来完成正在进行的注册过程。
 		//，则REGISTRATION REQUEST 消息中包含的 5GMM 能力 IE 指示“支持 S1 模式”并且 AMF 支持 N26 接口，AMF
 		//调用dispatch
-		nas.Dispatch(ue, accessType, procedureCode, plainMsg)
+		//nas.Dispatch(ue, accessType, procedureCode, plainMsg)
 	}
 	ue.NASFSM.Event("SecurityModeSuccess", ue, ue.NASFSM.Current())
 	return nil

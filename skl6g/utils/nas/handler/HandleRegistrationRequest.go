@@ -61,7 +61,7 @@ func HandleRegistrationRequest(ue *models.AMFUe, accessType models.AccessType, p
 		// TS 24.501 9.11.3.4
 		// suci(imsi) = "suci-0-${mcc}-${mnc}-${routingIndentifier}-${protectionScheme}-${homeNetworkPublicKeyIdentifier}-${schemeOutput}"
 		// suci(nai) = "nai-${naiString}"
-		var supiFormat = utils.SupiFormat((uint8(registrationRequest.supiFormat)))
+		var supiFormat = utils.SupiFormat(uint8(registrationRequest.supiFormat))
 		if supiFormat == utils.NetworkSpecificIdentifier || supiFormat == utils.GCI || supiFormat == utils.GLI {
 			//todo 支持其他supiFormat
 			AMFHandler.Logger.Error("[NAS]supiFormat is unsupported")
