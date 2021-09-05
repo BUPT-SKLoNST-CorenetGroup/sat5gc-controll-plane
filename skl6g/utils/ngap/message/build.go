@@ -9,11 +9,15 @@ package message
 */
 import "C"
 import (
+	"bytes"
+	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"source/skl6g/nf_services/amf/models"
 	"source/skl6g/nf_services/amf/namf_communication/handler"
 	"strconv"
+	"strings"
 	"unsafe"
 )
 
@@ -75,111 +79,119 @@ func BuildNGSetupResponse() ([]byte, error) {
 }
 
 //todo 构建InitialContextSetupRequest
-func BuildInitialContextSetupRequest(ue models.AMFUe, accessType models.AccessType, nasMsg []byte) ([]byte, error) {
-	//var amfUeNgapId C.longlong = C.longlong(ue.AmfUeNgapId)
-	//var ranUeNgapId C.ulonglong = C.ulonglong(ue.RanUeNgapId)
-	//
-	//var guami_plmnidentity C.ngap_PLMNIDENTITY
-	//guami_plmnidentity.MCC = C.CString(handler.AMFContext.ServedGUAMIList[0].PlmnId.Mcc)
-	//guami_plmnidentity.MCCLen = 3
-	//guami_plmnidentity.MNC = C.CString(handler.AMFContext.ServedGUAMIList[0].PlmnId.Mnc)
-	//guami_plmnidentity.MNCLen = 2
-	//
-	//var guami_amfRegionID C.int = C.int(strconv.Atoi(handler.AMFContext.AmfId.AmfRegionId))
-	//var guami_amfSetID C.int = C.int(strconv.Atoi(handler.AMFContext.AmfId.AmfSetId))
-	//var guami_amfPointer C.int = C.int(strconv.Atoi(handler.AMFContext.AmfId.AmfPointer))
-	//
-	////todo 这里应该从AMFcontext中获取,目前只获取第一个
-	//amfAllowedNssai := handler.AMFContext.AllowedNssai[0]
-	//
-	//var nssai1 C.struct_ngap_NSSAI
-	////todo : int32 转换成对应的string，当时定义的有问题……
-	//nssai1.SST = C.CString(strconv.Itoa(int(amfAllowedNssai.Sst)))
-	//nssai1.SSTLen = 2
-	//nssai1.SD = C.CString(amfAllowedNssai.Sd)
-	//nssai1.SDLen = 6
-	//var allowedNssai = [1]C.struct_ngap_NSSAI{nssai1}
-	//var allowedNssaiLen C.int = 1
-	//
-	////todo 从ue.context中获取
-	//var NEA1 C.int = 0
-	//var NEA2 C.int = 0
-	//var NEA3 C.int = 0
-	//var NIA1 C.int = 0
-	//var NIA2 C.int = 0
-	//var NIA3 C.int = 0
-	//var EEA1 C.int = 0
-	//var EEA2 C.int = 0
-	//var EEA3 C.int = 0
-	//var EIA1 C.int = 0
-	//var EIA2 C.int = 0
-	//var EIA3 C.int = 0
-	//
-	////todo 不能定死
-	//var securityKey  = [32]C.uint8_t{0xb1, 0xbc, 0x97, 0xf5, 0x7f, 0x6e, 0x5e, 0xb4, 0x0a, 0xef, 0x75, 0x2c, 0xf3, 0x48, 0xd5,
-	//	0x4f, 0x3d, 0xca, 0x4b, 0x35, 0xa1, 0x51, 0xbc, 0xfc, 0x34, 0x1c, 0x05, 0x44, 0xa0, 0xad,
-	//	0x95, 0xc7}
-	//
-	////id-MobilityRestrictionList
-	////todo 不能定死
-	//var plmnIdentity C.struct_ngap_PLMNIDENTITY
-	//if accessType == models.G3PP_ACCESS {
-	//	plmnIdentity.MCC = C.CString("208")
-	//	plmnIdentity.MCCLen = 3
-	//	plmnIdentity.MNC = C.CString("93")
-	//	plmnIdentity.MNCLen = 2
-	//}
-	//
-	////masked IMEISV TS 38 413 9.3.1.54; TS 23 003 6.2; TS 23 501 5.9.3
-	////todo 其实不是标准中必须的
-	//var maskedIMEISV C.uint64_t
-	//if ue.Pei != "" && strings.HasPrefix(ue.Pei, "imeisv") {
-	//	imeisv := strings.TrimPrefix(ue.Pei, "imeisv-")
-	//	imeisvHEX, err := hex.DecodeString(imeisv)
-	//	if err != nil {
-	//		handler.Logger.Error("[NGAP]decode IMEISV error")
-	//	}
-	//	buf := bytes.NewBuffer(imeisvHEX)
-	//	var tmp uint64
-	//	_ = binary.Read(buf, binary.BigEndian, &tmp)
-	//	maskedIMEISV  = C.uint64_t(tmp)
-	//}
-	//
-	////nas pdu
-	//var nasPdu *C.char = (*C.char)(C.CBytes(nasMsg))
-	//
-	//pdu := C.go_buildInitialContextSetupRequest(amfUeNgapId,
-	//	ranUeNgapId,
-	//	guami_plmnidentity, guami_amfRegionID, guami_amfSetID, guami_amfPointer,
-	//	allowedNssai, allowedNssaiLen,
-	//	NEA1, NEA2, NEA3, NIA1, NIA2, NIA3,
-	//	EEA1, EEA2, EEA3, EIA1, EIA2, EIA3,
-	//	securityKey,
-	//	plmnIdentity,
-	//	maskedIMEISV,
-	//	nasPdu, len(nasMsg))
-	//if pdu == nil {
-	//	return nil, errors.New("go_buildInitialContextSetupRequest error")
-	//}
-	//
-	//var length *C.long = new(C.long)
-	//
-	//buffer := C.EncodeWithLen(C.asn_DEF_NGAP_PDU, unsafe.Pointer(pdu), length)
-	//if buffer == nil {
-	//	return nil, errors.New("encode error")
-	//}
-	//fmt.Printf("%x", C.GoBytes(unsafe.Pointer(buffer), 162))
-	//
-	//msg := C.GoBytes(unsafe.Pointer(buffer), *(*C.int)(unsafe.Pointer(length)))
-	//C.free(unsafe.Pointer(buffer))
-	//return msg, nil
+func BuildInitialContextSetupRequest(ue *models.AMFUe, accessType models.AccessType, nasMsg []byte) ([]byte, error) {
+	var amfUeNgapId C.long = C.long(ue.AmfUeNgapId)
+	var ranUeNgapId C.ulong = C.ulong(ue.RanUeNgapId)
 
+	var guami_plmnidentity C.ngap_PLMNIDENTITY
+	guami_plmnidentity.MCC = C.CString(handler.AMFContext.ServedGUAMIList[0].PlmnId.Mcc)
+	guami_plmnidentity.MCCLen = 3
+	guami_plmnidentity.MNC = C.CString(handler.AMFContext.ServedGUAMIList[0].PlmnId.Mnc)
+	guami_plmnidentity.MNCLen = 2
 
-	tmp := []byte{0x01, 0x02}
-	return tmp, nil
+	tmpAmfRegionID, _ := strconv.Atoi(handler.AMFContext.AmfId.AmfRegionId)
+	tmpAmfSetID, _ := strconv.Atoi(handler.AMFContext.AmfId.AmfSetId)
+	tmpAmfPointer, _ := strconv.Atoi(handler.AMFContext.AmfId.AmfPointer)
+	var guami_amfRegionID C.int = C.int(tmpAmfRegionID)
+	var guami_amfSetID C.int = C.int(tmpAmfSetID)
+	var guami_amfPointer C.int = C.int(tmpAmfPointer)
+
+	//todo 这里应该从AMFcontext中获取,目前只获取第一个
+	amfAllowedNssai := handler.AMFContext.AllowedNssai[0]
+
+	var nssai1 C.struct_ngap_NSSAI
+	//todo : int32 转换成对应的string，当时定义的有问题……
+	tmpSST := strconv.Itoa(int(amfAllowedNssai.Sst))
+	if len(tmpSST) == 1 {
+		tmpSST = "0" + tmpSST
+	}
+	nssai1.SST = C.CString(tmpSST)
+	nssai1.SSTLen = 2
+	nssai1.SD = C.CString(amfAllowedNssai.Sd)
+	nssai1.SDLen = 6
+	var allowedNssai = [1]C.struct_ngap_NSSAI{nssai1}
+	var allowedNssaiLen C.int = 1
+
+	//todo 从ue.context中获取
+	var NEA1 C.int = 0
+	var NEA2 C.int = 0
+	var NEA3 C.int = 0
+	var NIA1 C.int = 0
+	var NIA2 C.int = 0
+	var NIA3 C.int = 0
+	var EEA1 C.int = 0
+	var EEA2 C.int = 0
+	var EEA3 C.int = 0
+	var EIA1 C.int = 0
+	var EIA2 C.int = 0
+	var EIA3 C.int = 0
+
+	//todo 暂时是定死的，但是不能定死
+	var securityKey = [32]C.uint8_t{0xb1, 0xbc, 0x97, 0xf5, 0x7f, 0x6e, 0x5e, 0xb4, 0x0a, 0xef, 0x75, 0x2c, 0xf3, 0x48, 0xd5,
+		0x4f, 0x3d, 0xca, 0x4b, 0x35, 0xa1, 0x51, 0xbc, 0xfc, 0x34, 0x1c, 0x05, 0x44, 0xa0, 0xad,
+		0x95, 0xc7}
+
+	//id-MobilityRestrictionList
+	//todo 不能定死
+	var plmnIdentity C.struct_ngap_PLMNIDENTITY
+	if accessType == models.G3PP_ACCESS {
+		plmnIdentity.MCC = C.CString("208")
+		plmnIdentity.MCCLen = 3
+		plmnIdentity.MNC = C.CString("93")
+		plmnIdentity.MNCLen = 2
+	}
+
+	//masked IMEISV TS 38 413 9.3.1.54; TS 23 003 6.2; TS 23 501 5.9.3
+	//todo 其实不是标准中必须的
+	var maskedIMEISV C.uint64_t
+	if ue.Pei != "" && strings.HasPrefix(ue.Pei, "imeisv") {
+		imeisv := strings.TrimPrefix(ue.Pei, "imeisv-")
+		imeisvHEX, err := hex.DecodeString(imeisv)
+		if err != nil {
+			handler.Logger.Error("[NGAP]decode IMEISV error")
+		}
+		buf := bytes.NewBuffer(imeisvHEX)
+		var tmp uint64
+		_ = binary.Read(buf, binary.BigEndian, &tmp)
+		maskedIMEISV = C.uint64_t(tmp)
+	}
+
+	//nas pdu
+	var nasPdu *C.char = (*C.char)(C.CBytes(nasMsg))
+
+	pdu := C.go_buildInitialContextSetupRequest(amfUeNgapId,
+		ranUeNgapId,
+		guami_plmnidentity, guami_amfRegionID, guami_amfSetID, guami_amfPointer,
+		&allowedNssai[0], allowedNssaiLen,
+		NEA1, NEA2, NEA3, NIA1, NIA2, NIA3,
+		EEA1, EEA2, EEA3, EIA1, EIA2, EIA3,
+		&securityKey[0],
+		plmnIdentity,
+		maskedIMEISV,
+		nasPdu, C.int(len(nasMsg)))
+	if pdu == nil {
+		return nil, errors.New("go_buildInitialContextSetupRequest error")
+	}
+
+	var length *C.long = new(C.long)
+
+	buffer := C.EncodeWithLen(C.asn_DEF_NGAP_PDU, unsafe.Pointer(pdu), length)
+	if buffer == nil {
+		return nil, errors.New("encode error")
+	}
+	//fmt.Printf("%x\n", C.GoBytes(unsafe.Pointer(buffer), C.int(*length)))
+	//
+	//fmt.Printf("%x", C.GoBytes(unsafe.Pointer(nasPdu), C.int(len(nasMsg))))
+
+	msg := C.GoBytes(unsafe.Pointer(buffer), *(*C.int)(unsafe.Pointer(length)))
+	C.free(unsafe.Pointer(buffer))
+	return msg, nil
+
+	//tmp := []byte{0x01, 0x02}
+	//return tmp, nil
 }
 
 // todo 构建DLNasTransport
-func BuildDLNasTransport(ue *models.AMFUe,nasMsg []byte)([]byte,error){
-	return nil,nil
+func BuildDLNasTransport(ue *models.AMFUe, nasMsg []byte) ([]byte, error) {
+	return nil, nil
 }
