@@ -82,7 +82,7 @@ func SetMCC(mcc string, mnc string) uint16 {
 	var res uint16 = 0
 	res = uint16(temp[0])
 	res = res << 8
-	res = uint16(temp[1])
+	res = res | uint16(temp[1])
 	return res
 }
 
@@ -92,6 +92,6 @@ func SetMNC(mcc string, mnc string) uint16 {
 	var res uint16 = 0
 	res = uint16(temp[1])
 	res = res << 8
-	res = uint16(temp[2])
+	res = res | uint16(temp[2])
 	return res
 }

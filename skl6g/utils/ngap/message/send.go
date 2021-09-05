@@ -18,7 +18,7 @@ func SendNGSetupResponse(ran *models.AMFRan) {
 }
 
 //发送InitialContextSetupRequest
-func SendInitialContextSetupRequest(ran *models.AMFRan, ue models.AMFUe, accessType models.AccessType, nasMsg []byte) {
+func SendInitialContextSetupRequest(ran *models.AMFRan, ue *models.AMFUe, accessType models.AccessType, nasMsg []byte) {
 	handler.Logger.Info("[NGAP]send NGSetupResponse to " + ran.Conn.RemoteAddr().String())
 	pdu, err := BuildInitialContextSetupRequest(ue, accessType, nasMsg)
 	if err != nil {
@@ -29,9 +29,9 @@ func SendInitialContextSetupRequest(ran *models.AMFRan, ue models.AMFUe, accessT
 }
 
 //发送DLNasTransport
-func SendDLNasTransport(ran *models.AMFRan,ue *models.AMFUe,nasMsg []byte){
+func SendDLNasTransport(ran *models.AMFRan, ue *models.AMFUe, nasMsg []byte) {
 	handler.Logger.Info("[NGAP]send DLNasTransport to " + ran.Conn.RemoteAddr().String())
-	pdu, err := BuildDLNasTransport(ue,nasMsg)
+	pdu, err := BuildDLNasTransport(ue, nasMsg)
 	if err != nil {
 		handler.Logger.Error("[NGAP]build DL Nas Transport err: " + err.Error())
 		return

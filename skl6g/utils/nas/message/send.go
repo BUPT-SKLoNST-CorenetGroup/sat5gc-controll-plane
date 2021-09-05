@@ -43,6 +43,7 @@ func SendDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ..
 	}
 	return nil
 }
+
 func SendAuthenticationRequest(ue *models.AMFUe) {
 	if ue == nil {
 		AMFHandler.Logger.Error("AmfUe is nil")

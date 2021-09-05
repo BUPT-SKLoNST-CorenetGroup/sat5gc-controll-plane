@@ -55,15 +55,15 @@ func BuildRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) ([]
 	registrationAccept.fiveG_GUTI = mobileIdentity
 
 	//TAI List
-	if len(ue.RegistrationArea) > 0 {
+	if len(ue.RegistrationArea) >= 0 { //todo 判断逻辑应该是>0, 使用ngap中gnb传送的loacation地址作为Registration Area
 		//todo 暂时是写死的，需要修改
 		var taiList *C.struct_FiveGSTrackingAreaIdentityList
 		taiList = (*C.struct_FiveGSTrackingAreaIdentityList)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_FiveGSTrackingAreaIdentityList)))
 		taiList.ieId = C.FIVEGS_TRACKING_AREA_IDENTITY_LIST
 		taiList.listElementType = C.NON_CONSECUTIVE_TAC_LIST_FOR_ONE_PLMN_OR_SNPN
 		taiList.elementNum = 0x01
-		taiList.mcc = C.uint32_t(utils.SetMCC(ue.Guti.PlmnId.Mcc, ue.Guti.PlmnId.Mnc)) //类型转换 uint16
-		taiList.mnc = C.uint32_t(utils.SetMNC(ue.Guti.PlmnId.Mcc, ue.Guti.PlmnId.Mnc)) //类型转换 uint16
+		taiList.mcc = C.uint32_t(utils.SetMCC(ue.Guti.PlmnId.Mcc, ue.Guti.PlmnId.Mnc)) //类型转换 uint32
+		taiList.mnc = C.uint32_t(utils.SetMNC(ue.Guti.PlmnId.Mcc, ue.Guti.PlmnId.Mnc)) //类型转换 uint32
 		taiList.tai = 0x0001
 		taiList.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
 		*taiList.length = 0x05
@@ -71,7 +71,7 @@ func BuildRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) ([]
 	}
 
 	//Allowed Nssai
-	if len(ue.AllowedNssai.AllowedSnssaiList) > 0 {
+	if len(ue.AllowedNssai.AllowedSnssaiList) > 0 { //todo 目前是写死的
 		var allowedNssai *C.struct_NSSAI
 		allowedNssai = (*C.struct_NSSAI)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_NSSAI)))
 		allowedNssai.ieId = C.ALLOWED_NSSAI
@@ -107,7 +107,9 @@ func BuildRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) ([]
 	}
 
 	var encodeBuf *C.struct_EncodeBuffer
+	encodeBuf = (*C.struct_EncodeBuffer)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_EncodeBuffer)))
 	//C.messageRegistrationAcceptEncode(encodeBuf, registrationAccept) //Encode planMsg
+	//todo 判断是否需要security header
 	//构造security protected message
 	var secureMessage *C.struct_SecureNasMessage
 	secureMessage = (*C.struct_SecureNasMessage)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_SecureNasMessage)))
@@ -137,6 +139,8 @@ func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args .
 	}
 	return nil, nil
 }
-func BuildAuthenticationRequest(ue *models.AMFUe) ([]byte, error) {
 
+func BuildAuthenticationRequest(ue *models.AMFUe) ([]byte, error) {
+	tmp := []byte{0x01, 0x02}
+	return tmp, nil
 }

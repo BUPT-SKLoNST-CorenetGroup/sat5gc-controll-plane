@@ -32,19 +32,42 @@ func transfer(str string)[]byte{
 func main() {
 	e := echo.New()
 	handler2.Init(e.Group(""), "8081")
+	handler2.AMFContext.AllowedNssai[0].Sd = "010203"
+	handler2.AMFContext.AllowedNssai[0].Sst = 1
 	ue := models.AMFUe{
 		SmContextList: make(map[int32]*models.SmContext),
 		AccessType:    map[models.AccessType]bool{models.G3PP_ACCESS: true, models.NON_3_GPP_ACCESS: false},
+		AllowedNssai: models.AllowedNssai{
+			AllowedSnssaiList: make([]models.AllowedSnssai, 0),
+			AccessType: models.G3PP_ACCESS,
+		},
+		Guti: models.G5_GUTI{
+			PlmnId: models.PlmnId{
+				Mnc: "93",
+				Mcc: "208",
+			},
+			AmfId: models.AmfId{
+				AmfSetId: "1016",
+				AmfPointer: "0",
+				AmfRegionId: "202",
+			},
+			Tmsi: "1",
+		},
+		T3512Value: 60,
+		T3502Value: 60,
+		UeContextRequest: true,
+		Pei: "imeisv-4370816125ffff51",
 	}
 	nas.InitUEFSM(&ue)
+	ue.NASFSM.SetState("CommonProcedureInitiated")
 	if ue.NASFSM == nil{
 		fmt.Println("ue.NASFSM is nil")
 		return
 	}
 	fmt.Println(ue.NASFSM.Current())
-	str1 := "7e02bf790734027e00670100152e0101c1ffff91a12801007b000780000a00000d00120181220401010203250908696e7465726e6574"
+	//str1 := "7e02bf790734027e00670100152e0101c1ffff91a12801007b000780000a00000d00120181220401010203250908696e7465726e6574" //ULNASTransport
+	str1 :=  "7e004179000d0102f8390000000000000000501001002e04f0f0f0f02f050401010203530100" //registration request
 	str := transfer(str1)
 	x := C.long(1)
 	nas.HandleNAS(&ue,unsafe.Pointer(&x),str)
 }
-
