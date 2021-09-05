@@ -1149,7 +1149,7 @@ go_buildInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ng
                                                                securityKey,
                                                                servingPLMN,
                                                                maskedIMEISV,
-                                                               nasPdu, 0);
+                                                               nasPdu, nasLen);
     return initialContextSetupRequest;
 }
 
