@@ -31,14 +31,14 @@ func SendRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) {
 
 func SendDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ...interface{}) error {
 	switch messageType {
-	case utils.DLNASTransport:
+	case utils.PDUSessionEstablishmentAccept:
 		{
-			nasMsg, err := BuildDLNasTransport(ue, messageType, args)
+			nasMsg, msgLen, err := BuildDLNasTransport(ue, messageType, args)
 			if err != nil {
 				AMFHandler.Logger.Error("[NAS]Send DL Nas Transport err", zap.Error(err))
 				return err
 			}
-			NGAPMessage.SendDLNasTransport(ue.AMFRan, ue, nasMsg)
+			NGAPMessage.SendDLNasTransport(ue.AMFRan, ue, nasMsg[0:msgLen])
 		}
 	}
 	return nil

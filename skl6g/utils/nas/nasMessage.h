@@ -748,6 +748,7 @@ struct DNN{
 
 struct PDUSessionEstablishmentAccept{
     enum ExtendedProtocolDiscriminator extendedProtocolDiscriminator;
+    
     uint8_t pduSessionID;
     uint8_t pti;
     enum MessageType messageType;
@@ -760,7 +761,7 @@ struct PDUSessionEstablishmentAccept{
 
     struct QoSRules *qosRules;
     struct SessionAMBR *sessionAMBR;
-    struct FiveGSMCau *fivegsmcause;
+    struct FiveGSMCause *fivegsmcause;
     struct PDUAddress *pduAddress;
     struct SNSSAI *snssai;
     struct QoSFlowDescription *qosFlowDescription;
