@@ -7,6 +7,7 @@ package message
 */
 import "C"
 import (
+	"errors"
 	"source/skl6g/nf_services/amf/models"
 	AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
 	"source/skl6g/utils/nas/utils"
@@ -259,7 +260,79 @@ func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args .
 	return nil, 0, nil
 }
 
-func BuildAuthenticationRequest(ue *models.AMFUe) ([]byte, error) {
-	tmp := []byte{0x01, 0x02}
-	return tmp, nil
+func BuildDownLinkNasTransport(ue *models.AMFUe, accessType models.AccessType, nasMsg []byte) ([]byte, error) {
+	var amfUeNgapId C.long = C.long(ue.AmfUeNgapId)
+	var ranUeNgapId C.ulong = C.ulong(ue.RanUeNgapId)
+	//nas pdu
+	var nasPdu *C.char = (*C.char)(C.CBytes(nasMsg))
+	pdu := C.go_buildDownlinkNASTransport(amfUeNgapId,
+		ranUeNgapId,
+		nasPdu, C.int(len(nasMsg)))
+	if pdu == nil {
+		return nil, errors.New("go_buildDownlinkNASTransport error")
+	}
+
+	var length *C.long = new(C.long)
+	buffer := C.EncodeWithLen(C.asn_DEF_NGAP_PDU, unsafe.Pointer(pdu), length)
+	if buffer == nil {
+		return nil, errors.New("encode error")
+	}
+	msg := C.GoBytes(unsafe.Pointer(buffer), *(*C.int)(unsafe.Pointer(length)))
+	C.free(unsafe.Pointer(buffer))
+	return msg, nil
+
+}
+
+func BuildAuthenticationRequest(ue *models.AMFUe, accessType models.AccessType) ([]byte, int, error) {
+	var authenticationRequest *C.struct_AuthenticationRequest
+	authenticationRequest = (*C.struct_AuthenticationRequest)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_AuthenticationRequest)))
+	authenticationRequest.extendedProtocolDiscriminator = C.MOBILITY_MANAGEMENT_MESSAGES
+	authenticationRequest.securityHeaderType = C.NOT_PROTECTED
+	authenticationRequest.messageType = C.AUTHENTICATION_REQUEST
+	authenticationRequest.ngKSI = 0x00
+
+	//abba
+	var abba *C.struct_ABBA
+	abba = (*C.struct_ABBA)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_ABBA)))
+	abba.ieId = 0x00 //?值具体是多少
+	abba.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
+	*(abba.length) = 0x02
+	abba.abba = 0x0000
+	authenticationRequest.abba = abba
+
+	//authenticationParameterRAND
+	var authenticationParameterRAND *C.struct_AuthenticationParameterRAND
+	authenticationParameterRAND = (*C.struct_AuthenticationParameterRAND)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_AuthenticationParameterRAND)))
+	authenticationParameterRAND.ieId = C.AUTHENTICATION_PARAMETER_RAND
+	authenticationParameterRAND.rand1 = C.uint64_t() //修改
+	authenticationParameterRAND.rand2 = C.uint64_t() //修改
+	authenticationRequest.authenticationParameterRAND = authenticationParameterRAND
+
+	//authenticationParameterAUTN
+	var authenticationParameterAUTN *C.struct_AuthenticationParameterAUTN
+	authenticationParameterAUTN = (*C.struct_AuthenticationParameterAUTN)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_AuthenticationParameterAUTN)))
+	authenticationParameterAUTN.ieId = C.AUTHENTICATION_PARAMETER_AUTN
+	authenticationParameterAUTN.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
+	*authenticationParameterAUTN.length = 0x10
+	authenticationParameterAUTN.sqnXorAk = C.uint64_t() //修改
+	authenticationParameterAUTN.amf = C.uint16_t()      //修改
+	authenticationParameterAUTN.mac = C.uint64_t()      //修改
+	authenticationRequest.authenticationParameterAUTN = authenticationParameterAUTN
+
+	//eapMessage
+
+	var encodeBuf *C.struct_EncodeBuffer
+	encodeBuf = (*C.struct_EncodeBuffer)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_EncodeBuffer)))
+	var pduLen = int(encodeBuf.len)
+	return C.GoBytes(unsafe.Pointer(&encodeBuf.buffer), C.int(pduLen)), pduLen, nil
+
+}
+func BuildSecurityModeCommand(ue *models.AMFUe, accessType models.AccessType) ([]byte, int, error) {
+	var securityModeCommand *C.struct_SecurityModeCommand
+	securityModeCommand = (*C.struct_SecurityModeCommand)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_SecurityModeCommand)))
+	securityModeCommand.extendedProtocolDiscriminator = C.MOBILITY_MANAGEMENT_MESSAGES
+	securityModeCommand.securityHeaderType = C.INTEGRITY_PROTECTED_AND_CIPHERED_WITH_NEW_SECURITY_CONTEXT
+	securityModeCommand.messageType = C.SECURITY_MODE_COMMAND
+
+	return nil, 0, nil
 }

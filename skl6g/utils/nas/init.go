@@ -78,20 +78,43 @@ func startAuth(event *fsm.Event) {
 	ue := event.Args[0].(*models.AMFUe)
 	//oldState := event.Args[1].(string)
 	//messageType := event.Args[2].(utils.MessageType)
-	message.SendAuthenticationRequest(ue)
-
+	// Check whether UE has SUCI and SUPI
+	if ue.Supi != "" || len(ue.Suci) != 0 {
+		AMFHandler.Logger.Debug("UE has SUCI / SUPI")
+		if ue.SecurityContextIsValid() {
+			AMFHandler.Logger.Debug("UE has a valid security context - skip the authentication procedure")
+		}
+	} else {
+		// Request UE's SUCI by sending identity request
+	}
+	//
+	ue.ABBA = []uint8{0x00, 0x00} // set ABBA value as described at TS 33.501 Annex A.7.1
+	if ue.AccessType[models.G3PP_ACCESS] {
+		message.SendAuthenticationRequest(ue, models.G3PP_ACCESS)
+	}
 }
 
 func beforeStartSecurityMode(event *fsm.Event) {
-
+	ue := event.Args[0].(*models.AMFUe)
+	ue.NASFSM.Event("startSecurityMode", ue, ue.NASFSM.Current())
 }
 
 func startSecurityMode(event *fsm.Event) {
-
+	ue := event.Args[0].(*models.AMFUe)
+	if ue.SecurityContextIsValid() {
+		AMFHandler.Logger.Debug("UE has a valid security context - skip security mode control procedure")
+		ue.NASFSM.Event("securityModeSuccess", ue, ue.NASFSM.Current())
+	} else {
+		// Select enc/int algorithm based on ue security capability & amf's policy,
+		// Generate KnasEnc, KnasInt
+		if ue.AccessType[models.G3PP_ACCESS] {
+			message.SendSecurityModeCommand(ue, models.G3PP_ACCESS)
+		}
+	}
 }
 
 func securityModeSuccess(event *fsm.Event) {
-
+	AMFHandler.Logger.Debug("securityModeSuccess")
 }
 
 func AuthSuccess(event *fsm.Event) {

@@ -77,4 +77,10 @@ type AMFUe struct {
 	T3560RetryTimes int
 	/* Security Context */
 	SecurityContextAvailable bool
+	MacFailed                bool
+	ABBA                     []uint8
+}
+
+func (ue *AMFUe) SecurityContextIsValid() bool {
+	return ue.SecurityContextAvailable && ue.NgKsi.Ksi != 0x07 && !ue.MacFailed
 }
