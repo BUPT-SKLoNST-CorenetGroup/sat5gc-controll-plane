@@ -8,8 +8,8 @@
 // 7e004179000d0102f8390000000000000000501001002e04f0f0f0f02f050401010203530100
 
 int main(){
-    // struct EncodeBuffer *encodeBuffer;
-    // encodeBuffer = calloc(1, sizeof(struct EncodeBuffer));
+     struct EncodeBuffer *encodeBuffer;
+     encodeBuffer = calloc(1, sizeof(struct EncodeBuffer));
     
     /**
      * registration request encode 
@@ -310,7 +310,8 @@ int main(){
    free(messageRegistrationAccpet);
    free(secureMessage);
    free(encodeBuffer); */
-
+   
+/*
     struct EncodeBuffer encodebuffer;
     encodebuffer.loc = &encodebuffer;
     char *head = &encodebuffer;
@@ -448,4 +449,198 @@ int main(){
     //     printf("%.2lx", (uint8_t)encodebuffer.buffer[i]);
     nasMessageDecode(&encodebuffer,&decodeResult);
     return 0;
+    */
+
+
+   /**
+    * PDU Session Establishment Accept
+    * 7e02331fd6b9027e00680100452e0101c211000901000631310101ff09060103e80103e859322905013c3c00012204010102037900060920410101097b000880000d0408080808250908696e7465726e65741201
+    * 7e02331fd6b9027e00680100452e0101c211000901000631310101ff09060103e80103e859322905013c3c00012204010102037900060920410101097b000880000d0408080808250908696e7465726e65741201
+    */
+   struct SecureNasMessage *secureMessage;
+   secureMessage = calloc(1,sizeof(struct SecureNasMessage));
+   secureMessage->extendedProtocolDiscriminator = MOBILITY_MANAGEMENT_MESSAGES;
+   secureMessage->securityHeaderType = INTEGRITY_PROTECTED_AND_CIPHERED;
+   secureMessage->sequenceNumber = 0x02;
+   secureMessage->messageType = PDU_SESSION_ESTABLISHMENT_ACCEPT;
+   
+
+   struct MessagePDUSessionEstablishmentAccept *messagePDUSessionEstablishmentAccept;
+   messagePDUSessionEstablishmentAccept = calloc(1,sizeof(struct MessagePDUSessionEstablishmentAccept));
+   messagePDUSessionEstablishmentAccept->extendedProtocolDiscriminator = MOBILITY_MANAGEMENT_MESSAGES;
+   messagePDUSessionEstablishmentAccept->securityHeaderType = NOT_PROTECTED;
+   messagePDUSessionEstablishmentAccept->messageType = DL_NAS_TRANSPORT;
+   messagePDUSessionEstablishmentAccept->payloadContainerType = N1_SM_INFORMATION;
+  
+   struct PayloadContainer *payloadContainer;
+   payloadContainer = calloc(1,sizeof(struct PayloadContainer));
+   payloadContainer->length = 0x45;
+    printf("log out payloadContainer\n");
+
+   struct ContainerPDUSessionEstablishmentAccept *containerPDUSessionEstablishmentAccept;
+   containerPDUSessionEstablishmentAccept = calloc(1,sizeof(struct ContainerPDUSessionEstablishmentAccept));
+   containerPDUSessionEstablishmentAccept->extendedProtocolDiscriminator = SESSION_MANAGEMENT_MESSAGES;
+   containerPDUSessionEstablishmentAccept->pduSessionID = 0x01;
+   containerPDUSessionEstablishmentAccept->pti = 0x01;
+   containerPDUSessionEstablishmentAccept->messageType = PDU_SESSION_ESTABLISHMENT_ACCEPT;
+   containerPDUSessionEstablishmentAccept->sscModeValue = SSC1;
+     printf("log out containerPDUSessionEstablishmentAccept\n");
+
+   struct PDUSessionType *pduSessionType;
+   pduSessionType = calloc(1,sizeof(struct PDUSessionType));
+   pduSessionType->pduSessionTypeValue = IPV4;
+    printf("log out pduSessionType\n");
+
+   struct AuthorizedQoSRules *authorizedQoSRules;
+   authorizedQoSRules = calloc(1,sizeof(struct AuthorizedQoSRules));
+   authorizedQoSRules->length = 0x09;
+   printf("log out authorizedQoSRules\n");
+
+   struct QoSRules *qosRules;
+   qosRules = calloc(1,sizeof(struct QoSRules));
+   qosRules->qosRuleIdentifier = 0x01;
+   qosRules->length = 0x06;
+   qosRules->ruleOperationCode = CREATE_NEW_QoS_RULE;
+   qosRules->dqr = THE_DEFAULT_QoS_RULE;
+   qosRules->numberPacketFilters = 0x01;
+   qosRules->QoSRulePrecedence = 0xff;
+   qosRules->segeretion = SEGERETION_NOT_REQUESTED;
+   qosRules->qfi = QFI9;
+    printf("log out qosRules\n");
+
+   struct PacketFilter *packetfilter;
+   packetfilter = calloc(1,sizeof(struct PacketFilter));
+   packetfilter->packetFilterDirection = BIDIRECTIONAL;
+   packetfilter->packetFilterIdentifier = 0x01;
+   packetfilter->length = 0x01;
+   packetfilter->packetFilterComponent = MATCH_ALL_TYPE;
+   
+   qosRules->packetfilter = packetfilter;
+   authorizedQoSRules->qosRules = qosRules;
+    printf("log out qosRulesEND\n");
+
+   struct SessionAMBR *sessionAMBR;
+   sessionAMBR = calloc(1,sizeof(struct SessionAMBR));
+   sessionAMBR->length = 0x06;
+   sessionAMBR->unitDownlink = VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_1KBPS;
+   sessionAMBR->sessionAMBRDownlink = 0x03e8;
+   sessionAMBR->unitUplink = VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_1KBPS;
+   sessionAMBR->sessionAMBRUplink = 0x03e8;
+    printf("log out sessionAMBR\n");
+
+   struct FiveGSMCause *fivegsmcause;
+   fivegsmcause = calloc(1,sizeof(struct FiveGSMCause));
+   fivegsmcause->fiveGSMCIEI = 0x59;
+   fivegsmcause->fiveG_SMCause = SMC_PDU_SESSION_TYPE_IPV4_ONLY_ALLOWED;
+    printf("log out fivegsmcause\n");
+
+   struct PDUAddress *pduAddress;
+   pduAddress = calloc(1,sizeof(struct PDUAddress));
+   pduAddress->pduAddressIEI = 0x29;
+   pduAddress->length = 0x05;
+   pduAddress->pduSessionType = IPV4;
+   pduAddress->pduAddressInformation = 0x3c3c0001;
+     printf("log out pduAddress\n");
+
+   struct SNSSAI *snssai;
+   snssai = calloc(1,sizeof(struct SNSSAI));
+   snssai->snssaiIEI = 0x22;
+   snssai->lengthofSNNASI = 0x04;
+   snssai->sstValue = 0x01010203;
+  
+    printf("log out snssai\n");
+
+   struct QoSFlowDescription *qosFlowDescription;
+   qosFlowDescription = calloc(1,sizeof(struct QoSFlowDescription));
+   qosFlowDescription->qosFlowDescriptionIEI = 0x79;
+   qosFlowDescription->length = 0x0006;
+     printf("log out qosFlowDescription\n");
+
+   struct QoSFlowDescriptionUnit *qosFlowDescriptionUnit;
+   qosFlowDescriptionUnit = calloc(1,sizeof(struct QoSFlowDescriptionUnit));
+   qosFlowDescriptionUnit->qfi = QFI9;
+   qosFlowDescriptionUnit->operationcode = CREATE_NEW_QoS_FLOW_DESCRIPTION;
+   qosFlowDescriptionUnit->evalue = INCLUDED_OR_NOT_INCLUDED_IN_CREATE_AND_DELETE_OR_REPLACEMENT_IN_MODIFY;
+   qosFlowDescriptionUnit->parameterNumber = 0x01;
+    printf("log out qosFlowDescriptionUnit\n");
+
+   struct ParameterList *parameterList;
+   parameterList = calloc(1,sizeof(struct ParameterList));
+   parameterList->parameterIdentifier = 0x01;
+   parameterList->length = 0x01;
+   parameterList->parameterContent = calloc(parameterList->length,sizeof(uint8_t));
+   *(parameterList->parameterContent) = 0x09;
+    printf("log out parameterList\n");
+
+   qosFlowDescriptionUnit->parameterList = parameterList;
+   qosFlowDescription->qosFlowDescriptionUnit = qosFlowDescriptionUnit;
+
+   struct ExtendedProtocolConfigurationOptions *protocolConfigurationOptions;
+   protocolConfigurationOptions = calloc(1,sizeof(struct ExtendedProtocolConfigurationOptions));
+   protocolConfigurationOptions->IEI = 0x7b;
+   protocolConfigurationOptions->length = 0x0008;
+   protocolConfigurationOptions->configurationProtocol = FOR_USE_WITH_IP;
+   protocolConfigurationOptions->protocolID = 0x000d;
+   protocolConfigurationOptions->idLength = 0x04;
+   protocolConfigurationOptions->idContent = 0x08080808;
+
+   printf("log out protocolConfigurationOptions\n");
+
+   struct DNN *dnn;
+   dnn = calloc(1,sizeof(struct DNN));
+   dnn->DNNIEI = 0x25;
+   dnn->DNNLength = 0x09;
+   dnn->DNNValue = 0x08696e7465726e65;
+   dnn->DNNValueLast = 0x74;
+     printf("log out dnn\n");
+
+   containerPDUSessionEstablishmentAccept->pduSessionType = pduSessionType;
+   containerPDUSessionEstablishmentAccept->authorizedQoSRules = authorizedQoSRules;
+   containerPDUSessionEstablishmentAccept->sessionAMBR = sessionAMBR;
+   containerPDUSessionEstablishmentAccept->fivegsmcause = fivegsmcause;
+   containerPDUSessionEstablishmentAccept->pduAddress = pduAddress;
+   containerPDUSessionEstablishmentAccept->snssai = snssai;
+   containerPDUSessionEstablishmentAccept->qosFlowDescription = qosFlowDescription;
+   containerPDUSessionEstablishmentAccept->protocolConfigurationOptions = protocolConfigurationOptions;
+   containerPDUSessionEstablishmentAccept->dnn = dnn;
+
+   payloadContainer->containerPDUSessionEstablishmentAccept = containerPDUSessionEstablishmentAccept;
+    printf("log out payloadContainerEND\n");
+    
+   struct PDUSessionIdentity *pduSessionIdentity;
+   pduSessionIdentity = calloc(1,sizeof(struct PDUSessionIdentity));
+   pduSessionIdentity->PDUSessionIEI = 0x12;
+   pduSessionIdentity->PDUSessionValue = 0x01;
+
+   messagePDUSessionEstablishmentAccept->payloadContainer = payloadContainer;
+   messagePDUSessionEstablishmentAccept->pduSessionIdentity = pduSessionIdentity;
+    printf("log out 2!\n");
+   secureMessage->plainNasMessage = messagePDUSessionEstablishmentAccept;
+   secureMessageEncode(encodeBuffer, secureMessage);
+
+   fprintf(stderr, "%lu\n", encodeBuffer->len);
+   for(int i=0;i<encodeBuffer->len;i++){
+       printf("%.2lx",(uint8_t)encodeBuffer->buffer[i]);
+   }
+
+   free(pduSessionIdentity);
+   free(dnn);
+   free(protocolConfigurationOptions);
+   free(parameterList);
+   free(qosFlowDescriptionUnit);
+   free(qosFlowDescription);
+   free(snssai);
+   free(pduAddress);
+   free(fivegsmcause);
+   free(sessionAMBR);
+   free(packetfilter);
+   free(qosRules);
+   free(authorizedQoSRules);
+   free(pduSessionType);
+   free(containerPDUSessionEstablishmentAccept);
+   free(payloadContainer);
+   free(messagePDUSessionEstablishmentAccept);
+   free(secureMessage);
+   free(encodeBuffer);
+   return 0;
 }

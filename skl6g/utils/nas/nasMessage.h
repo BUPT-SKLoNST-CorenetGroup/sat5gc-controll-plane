@@ -403,7 +403,6 @@ struct NSSAI{
 struct FiveGSUpdateType{
     uint8_t ieId;
     uint8_t *length;
-
     // Spare	Spare	EPS-PNB-CIoT	5GS-PNB-CIoT	NG-RAN-RCU	SMS requested
     uint8_t typeSet;
 };
@@ -411,13 +410,11 @@ struct FiveGSUpdateType{
 struct ABBA{
     uint8_t ieId;
     uint8_t *length;
-
     uint16_t abba;
 };
 
 struct AuthenticationParameterRAND{
     uint8_t ieId;
-
     uint64_t rand1;
     uint64_t rand2;
 };
@@ -425,7 +422,6 @@ struct AuthenticationParameterRAND{
 struct AuthenticationParameterAUTN{
     uint8_t ieId;
     uint8_t *length;
-
     uint64_t sqnXorAk;
     uint16_t amf;
     uint64_t mac;
@@ -446,7 +442,6 @@ struct NasSecurityAlgorithms{
 // IMEISV request
 struct IMEISVRequest{
     uint8_t ieId;
-
     uint8_t requestContent;
 };
     
@@ -454,7 +449,6 @@ struct IMEISVRequest{
 struct Additional5gSecurityInformation{
     uint8_t ieId;
     uint8_t *length;
-
     uint8_t RinmrAndHdp;
 };
 
@@ -592,6 +586,7 @@ enum DQR{
 };
 enum RuleOperationCode{
     //RESERVED = 0b000,
+    RULE_OPERATION_CODE_RESERVED = 0b000,
     CREATE_NEW_QoS_RULE = 0b001,
     DELETE_EXISTING_QoS_RULE = 0b010,
     MODIFY_EXISTING_QoS_RULE_AND_ADD_PACKET_FILTERS = 0b011,
@@ -607,6 +602,7 @@ enum OperationCode{
 };
 enum PacketFilterDirection{
     //RESERVED = 0b00,
+    PACKET_FILTER_DIRECTION_RESERVED = 0b00,
     DOWNLINK_ONLY = 0b01,
     UPLINK_ONLY = 0b10,
     BIDIRECTIONAL = 0b11,
@@ -672,14 +668,32 @@ enum EValue{
     RESERVED_IN_CREATE_AND_DELETE_OR_EXTENSION_IN_MODIFY = 0b0,
     INCLUDED_OR_NOT_INCLUDED_IN_CREATE_AND_DELETE_OR_REPLACEMENT_IN_MODIFY = 0b1,
 };
+enum PayloadContainerType{
+    N1_SM_INFORMATION = 0b0001,
+    SMS = 0b0010,
+    LTE_POSITIONING_PROTOCOL_MESSAGE_CONTAINER = 0b0011,
+    SOR_TRANSPARENT_CONTAINER = 0b0100,
+    UE_POLICY_CONTAINER = 0b0101,
+    UE_PARAMETERS_UPDATE_TRANSPARENT_CONTAINER = 0b0110,
+    MULTIPLE_PAYLOADS = 0b1111,
+
+};
 struct PacketFilter{
     enum PacketFilterDirection packetFilterDirection;
     uint8_t packetFilterIdentifier;
+    uint8_t length;
+    enum PacketFilterComponent packetFilterComponent;
 };
+struct AuthorizedQoSRules
+{
+    uint8_t length;
+    struct QoSRules *qosRules;
+};
+
 struct QoSRules{
     //u=m+2类型
     uint8_t qosRuleIdentifier;
-    uint8_t *length;
+    uint8_t length;
     enum RuleOperationCode ruleOperationCode;
     enum DQR dqr;
     uint8_t numberPacketFilters;
@@ -691,6 +705,7 @@ struct QoSRules{
 
 struct SessionAMBR{
     uint8_t sessionAMBRIEI;
+    uint8_t length;
     enum UNITforAMBR unitDownlink;
     uint16_t sessionAMBRDownlink;
     enum UNITforAMBR unitUplink;
@@ -705,7 +720,7 @@ struct FiveGSMCause{
 //PDU Address
 struct PDUAddress{
     uint8_t pduAddressIEI;
-    uint8_t *length;
+    uint8_t length;
     enum PduSessionTypeValue pduSessionType;
     uint32_t pduAddressInformation;
 };
@@ -713,53 +728,85 @@ struct PDUAddress{
 //S-NSSAI
 struct SNSSAI{
     uint8_t snssaiIEI;
-    enum LengthOfSNNASI lengthofSNNASI;
-    uint8_t sst;
-    uint16_t sd;
-    uint8_t hsst;
-    uint16_t hsd;
+    uint8_t lengthofSNNASI;
+    uint32_t sstValue;
+   
+};
+struct ParameterList{
+    uint8_t parameterIdentifier;
+    uint8_t length;
+    uint8_t *parameterContent;
 };
 struct QoSFlowDescriptionUnit{
     enum QFI qfi;
     enum OperationCode operationcode;
     enum EValue evalue;
     uint8_t parameterNumber;
-    uint8_t *parameterList;
+    struct ParameterList *parameterList;
 };
 struct QoSFlowDescription{
     uint8_t qosFlowDescriptionIEI;
-    uint8_t *length;
+    uint16_t length;
     struct QoSFlowDescriptionUnit *qosFlowDescriptionUnit;
 };
 
 //不准确，需要参考24.008
+enum ConfigurationProtocol{
+    FOR_USE_WITH_IP = 0b000,
+    FOR_USE_WITH_OSP = 0b001,
+};
 struct ExtendedProtocolConfigurationOptions{
     uint8_t IEI;
-    uint8_t *length;
-    uint8_t linkdirection;
-    uint16_t containerID;
+    uint16_t length;
+    enum ConfigurationProtocol configurationProtocol;
+    uint16_t protocolID;
+    uint8_t idLength;
+    uint32_t idContent;
 };
 
 struct DNN{
     uint8_t DNNIEI;
-    uint8_t *DNNLength;
-    uint8_t *DNNValue;
+    uint8_t DNNLength;
+    uint64_t DNNValue;
+    uint8_t DNNValueLast;
 };
 
-struct PDUSessionEstablishmentAccept{
+struct PayloadContainer
+{
+    uint8_t IEI;
+    uint8_t length;
+    struct ContainerPDUSessionEstablishmentAccept *containerPDUSessionEstablishmentAccept;
+};
+struct PDUSessionIdentity{
+    uint8_t PDUSessionIEI;
+    uint8_t PDUSessionValue;
+};
+struct PDUSessionType{
+    uint8_t pduSessionTypeIEI;
+    enum PduSessionTypeValue pduSessionTypeValue;
+};
+
+
+struct MessagePDUSessionEstablishmentAccept
+{
+    enum ExtendedProtocolDiscriminator extendedProtocolDiscriminator;
+    enum SecurityHeaderType securityHeaderType;
+    enum MessageType messageType;
+    enum PayloadContainerType payloadContainerType;
+    struct PayloadContainer *payloadContainer;
+    struct PDUSessionIdentity *pduSessionIdentity;
+};
+
+struct ContainerPDUSessionEstablishmentAccept{
     enum ExtendedProtocolDiscriminator extendedProtocolDiscriminator;
     
     uint8_t pduSessionID;
     uint8_t pti;
     enum MessageType messageType;
-
-    uint8_t pduSessionTypeIEI;
-    enum PduSessionTypeValue pduSessionTypeValue;
-
-    uint8_t sscIEI;
     enum SSCModeValue sscModeValue;
 
-    struct QoSRules *qosRules;
+    struct PDUSessionType *pduSessionType;
+    struct AuthorizedQoSRules *authorizedQoSRules;
     struct SessionAMBR *sessionAMBR;
     struct FiveGSMCause *fivegsmcause;
     struct PDUAddress *pduAddress;
@@ -767,7 +814,6 @@ struct PDUSessionEstablishmentAccept{
     struct QoSFlowDescription *qosFlowDescription;
     struct ExtendedProtocolConfigurationOptions *protocolConfigurationOptions;
     struct DNN *dnn;
-
 };
 
 struct MessageRegistrationRequest{

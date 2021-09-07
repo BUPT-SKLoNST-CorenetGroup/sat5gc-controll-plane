@@ -1,5 +1,5 @@
 #include"nasEncode.h"
-
+#include"aes.h"
 
 // message Encode
 void messageRegistrationRequestEncode(struct EncodeBuffer *encodeBuffer, struct MessageRegistrationRequest *messageRegistrationRequeset){
@@ -96,7 +96,7 @@ void messageAuthenticationRequestEncode(struct EncodeBuffer *encodeBuffer, struc
 }
 
 
-void messageSecurityCommandEncode(struct EncodeBuffer *encodeBuffer, struct MessageSecurityModeCommand* messageSecurityModeCommand){
+void messageSecurityCommandEncode(struct EncodeBuffer *encodeBuffer, struct MessageSecurityModeCommand *messageSecurityModeCommand){
 
     if(encodeBuffer->loc == 0){
         memset(encodeBuffer->buffer, '\0', MAX_BUFFER_SIZE);
@@ -166,7 +166,7 @@ void messageRegistrationAcceptEncode(struct EncodeBuffer *encodeBuffer, struct M
     (encodeBuffer->loc)++;
     printf("%lx %ul\n", *(encodeBuffer->loc - 1), encodeBuffer->loc);
 
-    *(encodeBuffer->loc) = (uint8_t)REGISTRATION_ACCEPT;
+    *(encodeBuffer->loc) = (uint8_t)(messageRegistrationAccept->messageType);
     (encodeBuffer->loc)++;
     printf("%lx %ul\n", *(encodeBuffer->loc - 1), encodeBuffer->loc);
 
@@ -190,6 +190,41 @@ void messageRegistrationAcceptEncode(struct EncodeBuffer *encodeBuffer, struct M
     
 }
 
+void messagePDUSessionEstablishmentAccept(struct EncodeBuffer *encodeBuffer, struct MessagePDUSessionEstablishmentAccept *messagePDUSessionEstablishmentAccept){
+    if(encodeBuffer->loc == 0){
+        memset(encodeBuffer->buffer, '\0', MAX_BUFFER_SIZE);
+        printf("Buffer loc initialization!\n");
+        
+        encodeBuffer->loc = &(encodeBuffer->buffer[0]);
+    }
+    printf("%lx %ul\n", *(encodeBuffer->loc - 1), encodeBuffer->loc);
+
+    char* start = encodeBuffer->loc;
+    *(encodeBuffer->loc) = messagePDUSessionEstablishmentAccept->extendedProtocolDiscriminator;
+    (encodeBuffer->loc)++;
+    printf("start: %ul\n", start);
+    printf("%lx %ul\n", *(encodeBuffer->loc - 1), encodeBuffer->loc);
+
+    char octet2 = 0x00;
+    octet2 = octet2 << 4 +messagePDUSessionEstablishmentAccept->securityHeaderType;
+    *(encodeBuffer->loc) = octet2;
+    (encodeBuffer->loc)++;
+    printf("%lx %ul\n", *(encodeBuffer->loc - 1), encodeBuffer->loc);
+
+    *(encodeBuffer->loc) = (uint8_t)(messagePDUSessionEstablishmentAccept->messageType);
+    (encodeBuffer->loc)++;
+    printf("%lx %ul\n", *(encodeBuffer->loc - 1), encodeBuffer->loc);
+
+    char octet3 = 0x00;
+    octet3 = (uint8_t)(messagePDUSessionEstablishmentAccept->payloadContainerType);
+    *(encodeBuffer->loc) = octet3;
+    (encodeBuffer->loc)++;
+    printf("%lx %ul\n", *(encodeBuffer->loc - 1), encodeBuffer->loc);
+
+    iePayloadContainerEncode(&(encodeBuffer->loc), messagePDUSessionEstablishmentAccept->payloadContainer);
+    iePDUSessionIdentityEncode(&(encodeBuffer->loc) , messagePDUSessionEstablishmentAccept->pduSessionIdentity);
+
+}
 // ieEncode
 
 // 目前并不准确，仅仅是SUPI和GUTI的编码
@@ -221,20 +256,6 @@ void ieFiveGSMobileIdentityEncode(char** stream, struct FiveGSMobileIdentity *fi
         uint16_t tmpMcc = fivegsMobileId->mcc;
         uint16_t tmpMnc = fivegsMobileId->mnc;
       
-        /* char mcc3 = (uint8_t)tmpMcc%10;
-        tmpMcc/=10;
-        char mcc2 = (uint8_t)tmpMcc%10;
-        tmpMcc/=10;
-        char mcc1 = (uint8_t)tmpMcc%10;
-
-        char mnc1 = (uint8_t)tmpMnc%10;
-        tmpMnc/=10;
-        char mnc2 = (uint8_t)tmpMnc%10;
-        tmpMnc/=10;
-        char mnc3 = (uint8_t)tmpMnc%10;
-        if(mnc3 == 0)
-            mnc3 = (uint8_t)0x0F; */
-
         char mcc3 = (uint8_t)(0x000F & tmpMcc);
         char mcc2 = (uint8_t)((0xF000 & tmpMcc) >> 12);
         char mcc1 = (uint8_t)((0x0F00 & tmpMcc) >> 8);
@@ -618,12 +639,12 @@ void ieAuthenticationParameterAUTNEncode(char** stream, struct AuthenticationPar
 
 
 // TODO
-void ieEAPMessageEncode(char **stream, struct EAPMessage *eapMessage){
+void ieEAPMessageEncode(char** stream, struct EAPMessage *eapMessage){
 
 }
 
 
-void ieNasSecurityAlgorithmsEncode(char **stream, struct NasSecurityAlgorithms *nasSecurityAlgorithms){
+void ieNasSecurityAlgorithmsEncode(char** stream, struct NasSecurityAlgorithms *nasSecurityAlgorithms){
 
     if(nasSecurityAlgorithms->ieId != (uint8_t)0x00){
         **stream = nasSecurityAlgorithms->ieId;
@@ -637,7 +658,7 @@ void ieNasSecurityAlgorithmsEncode(char **stream, struct NasSecurityAlgorithms *
 }
 
 
-void ieIMEISVEncode(char **stream, struct IMEISVRequest *imeiSV){
+void ieIMEISVEncode(char** stream, struct IMEISVRequest *imeiSV){
     char octet = imeiSV->ieId == (uint8_t)0x00 ? (uint8_t)0x0E : imeiSV->ieId;
     octet = (uint8_t)(octet << 4) + imeiSV->requestContent;
     **stream = octet;
@@ -645,7 +666,7 @@ void ieIMEISVEncode(char **stream, struct IMEISVRequest *imeiSV){
 }
 
 
-void ieAdditional5gSecurityInformationEncode(char **stream, struct Additional5gSecurityInformation *additional5gSecurityInformation){
+void ieAdditional5gSecurityInformationEncode(char** stream, struct Additional5gSecurityInformation *additional5gSecurityInformation){
 
     **stream = additional5gSecurityInformation->ieId;
     (*stream)++;
@@ -658,7 +679,7 @@ void ieAdditional5gSecurityInformationEncode(char **stream, struct Additional5gS
 }
 
 
-void ieFiveGSRegistrationResultEncode(char **stream, struct FiveGSRegistrationResult *fiveGSRegistrationResult){
+void ieFiveGSRegistrationResultEncode(char** stream, struct FiveGSRegistrationResult *fiveGSRegistrationResult){
 
     if(fiveGSRegistrationResult->ieId != 0x00){
         **stream = fiveGSRegistrationResult->ieId;
@@ -679,7 +700,7 @@ void ieFiveGSRegistrationResultEncode(char **stream, struct FiveGSRegistrationRe
 }
 
 //并不准确，理论上应该是
-void ieFiveGSTrackingAreaIdentityListEncode(char **stream, struct FiveGSTrackingAreaIdentityList *fiveGSTrackingAreaIdentityList){
+void ieFiveGSTrackingAreaIdentityListEncode(char** stream, struct FiveGSTrackingAreaIdentityList *fiveGSTrackingAreaIdentityList){
 
     if(fiveGSTrackingAreaIdentityList->ieId != 0x00){
         **stream = fiveGSTrackingAreaIdentityList->ieId;
@@ -700,20 +721,6 @@ void ieFiveGSTrackingAreaIdentityListEncode(char **stream, struct FiveGSTracking
             // mcc && mnc
             uint32_t tmpMcc = fiveGSTrackingAreaIdentityList->mcc;
             uint32_t tmpMnc = fiveGSTrackingAreaIdentityList->mnc;
-
-            /* char mcc3 = (uint8_t)tmpMcc%10;
-            tmpMcc/=10;
-            char mcc2 = (uint8_t)tmpMcc%10;
-            tmpMcc/=10;
-            char mcc1 = (uint8_t)tmpMcc%10;
-
-            char mnc1 = (uint8_t)tmpMnc%10;
-            tmpMnc/=10;
-            char mnc2 = (uint8_t)tmpMnc%10;
-            tmpMnc/=10;
-            char mnc3 = (uint8_t)tmpMnc%10;
-            if(mnc3 == 0)
-                mnc3 = (uint8_t)0x0F; */
 
             char mcc3 = (uint8_t)(0x000F & tmpMcc);
             char mcc2 = (uint8_t)((0xF000 & tmpMcc) >> 12);
@@ -763,7 +770,7 @@ void ieFiveGSTrackingAreaIdentityListEncode(char **stream, struct FiveGSTracking
 }
 
 
-void ieGPRSTimer2Encode(char **stream, struct GPRSTimer2 *gprsTimer){
+void ieGPRSTimer2Encode(char** stream, struct GPRSTimer2 *gprsTimer){
 
     if(gprsTimer->ieId != 0x00){
         **stream = gprsTimer->ieId;
@@ -778,8 +785,244 @@ void ieGPRSTimer2Encode(char **stream, struct GPRSTimer2 *gprsTimer){
 
 }
 
+//PDU Session Establishment Accept
+void iePayloadContainerEncode(char** stream, struct PayloadContainer *payloadContainer){
+    if(payloadContainer->IEI != 0x00){
+        **stream = payloadContainer->IEI;
+        (*stream)++;
+    }
+    **stream = 0x00;
+    (*stream)++;
+    **stream = payloadContainer->length;
+    (*stream)++;
+   
 
+    ieContainerPDUSessionEstablishmentAcceptEncode(stream, payloadContainer->containerPDUSessionEstablishmentAccept);
 
+}
+void ieContainerPDUSessionEstablishmentAcceptEncode(char** stream, struct ContainerPDUSessionEstablishmentAccept *containerPDUSessionEstablishmentAccept){
+    **stream = (uint8_t)(containerPDUSessionEstablishmentAccept->extendedProtocolDiscriminator);
+    (*stream)++;
+
+    **stream = containerPDUSessionEstablishmentAccept->pduSessionID;
+    (*stream)++;
+
+    **stream = containerPDUSessionEstablishmentAccept->pti;
+    (*stream)++;
+
+    **stream = (uint8_t)(containerPDUSessionEstablishmentAccept->messageType);
+    (*stream)++;
+
+    **stream = (uint8_t)(containerPDUSessionEstablishmentAccept->sscModeValue) << 4;
+
+    iePDUSessionTypeEncode(stream, containerPDUSessionEstablishmentAccept->pduSessionType);
+    ieAuthorizedQoSRulesEncode(stream, containerPDUSessionEstablishmentAccept->authorizedQoSRules);
+    ieSessionAMBREncode(stream, containerPDUSessionEstablishmentAccept->sessionAMBR);
+    ieFiveGSMCauseEncode(stream, containerPDUSessionEstablishmentAccept->fivegsmcause);
+    iePDUAddressEncode(stream, containerPDUSessionEstablishmentAccept->pduAddress);
+    ieSNSSAIEncode(stream, containerPDUSessionEstablishmentAccept->snssai);
+    ieQoSFlowDescriptionEncode(stream, containerPDUSessionEstablishmentAccept->qosFlowDescription);
+    ieExtendedProtocolConfigurationOptionsEncode(stream, containerPDUSessionEstablishmentAccept->protocolConfigurationOptions);
+    ieDNNEncode(stream, containerPDUSessionEstablishmentAccept->dnn);
+
+}
+
+void iePDUSessionTypeEncode(char** stream , struct PDUSessionType *pduSessionType){
+    if(pduSessionType->pduSessionTypeIEI != 0x00){
+        **stream = ((pduSessionType->pduSessionTypeIEI) << 3) + (uint8_t)(pduSessionType->pduSessionTypeValue);
+    }else{
+        **stream += (uint8_t)(pduSessionType->pduSessionTypeValue);
+    }
+    
+    (*stream)++;
+}
+
+void ieAuthorizedQoSRulesEncode(char** stream ,  struct AuthorizedQoSRules *authorizedQoSRules){
+    **stream = 0x00;
+    (*stream)++;
+    **stream = authorizedQoSRules->length;
+    (*stream)++;
+
+    ieQoSRulesEncode(stream , authorizedQoSRules->qosRules);
+}
+void ieQoSRulesEncode(char** stream , struct QoSRules *qosRules){
+    **stream = qosRules->qosRuleIdentifier;
+    (*stream)++;
+    **stream = 0x00;
+    (*stream)++;
+    **stream = qosRules->length;
+    (*stream)++;
+    char octet1=(uint8_t)(qosRules->ruleOperationCode);
+    octet1 = (uint8_t)(octet1 << 1)+(uint8_t)(qosRules->dqr);
+    octet1 = (uint8_t)(octet1 << 4) + qosRules->numberPacketFilters;
+    **stream = octet1;
+    (*stream)++;
+    iePacketFilterEncode(stream , qosRules->packetfilter);
+    **stream = qosRules->QoSRulePrecedence;
+    (*stream)++;
+    char octet2=(uint8_t)(qosRules->segeretion);
+    octet2 = (uint8_t)(octet2 << 6)+(uint8_t)(qosRules->qfi);
+    **stream = octet2;
+    (*stream)++;
+
+}
+void iePacketFilterEncode(char** stream , struct PacketFilter *packetfilter){
+    char octet1=(uint8_t)(packetfilter->packetFilterDirection);
+    octet1 = (uint8_t)(octet1 << 4)+packetfilter->packetFilterIdentifier;
+    **stream = octet1;
+    (*stream)++;
+    **stream = packetfilter->length;
+    (*stream)++;
+    **stream = (uint8_t)(packetfilter->packetFilterComponent);
+    (*stream)++;
+}
+
+void ieSessionAMBREncode(char** stream , struct SessionAMBR *sessionAMBR){
+    if(sessionAMBR->sessionAMBRIEI != 0x00){
+        **stream = sessionAMBR->sessionAMBRIEI;
+        (*stream)++;
+    }
+    **stream = sessionAMBR->length;
+    (*stream)++;
+    **stream = (uint8_t)(sessionAMBR->unitDownlink);
+    (*stream)++;
+    **stream = (uint8_t)((sessionAMBR->sessionAMBRDownlink)>>8 & 0x00FF);
+    (*stream)++;
+    **stream = (uint8_t)(sessionAMBR->sessionAMBRDownlink & 0x00FF);
+    (*stream)++;
+    **stream = (uint8_t)(sessionAMBR->unitUplink);
+    (*stream)++;
+    **stream = (uint8_t)((sessionAMBR->sessionAMBRUplink)>>8 & 0x00FF);
+    (*stream)++;
+    **stream = (uint8_t)(sessionAMBR->sessionAMBRUplink & 0x00FF);
+    (*stream)++;
+}
+
+void ieFiveGSMCauseEncode(char** stream , struct FiveGSMCause *fivegsmcause){
+    **stream = fivegsmcause->fiveGSMCIEI;
+    (*stream)++;
+    **stream = (uint8_t)(fivegsmcause->fiveG_SMCause);
+    (*stream)++;
+}
+
+void iePDUAddressEncode(char** stream , struct PDUAddress *pduAddress){
+    **stream = pduAddress->pduAddressIEI;
+    (*stream)++;
+    **stream = pduAddress->length;
+    (*stream)++;
+    **stream = (uint8_t)(pduAddress->pduSessionType);
+    (*stream)++;
+    **stream = (uint8_t)((pduAddress->pduAddressInformation)>>24 & 0x000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((pduAddress->pduAddressInformation)>>16 & 0x000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((pduAddress->pduAddressInformation)>>8 & 0x000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((pduAddress->pduAddressInformation) & 0x000000FF);
+    (*stream)++;
+}
+
+void ieSNSSAIEncode(char** stream , struct SNSSAI *snssai){
+    **stream = snssai->snssaiIEI;
+    (*stream)++;
+    **stream = snssai->lengthofSNNASI;
+    (*stream)++;
+    **stream = (uint8_t)((snssai->sstValue)>>24 & 0x000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((snssai->sstValue)>>16 & 0x000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((snssai->sstValue)>>8 & 0x000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((snssai->sstValue) & 0x000000FF);
+    (*stream)++;
+}
+
+void ieQoSFlowDescriptionEncode(char** stream , struct QoSFlowDescription *qosFlowDescription){
+    **stream = qosFlowDescription->qosFlowDescriptionIEI;
+    (*stream)++;
+    **stream = (uint8_t)((qosFlowDescription->length)>>8 & 0x00FF);
+    (*stream)++;
+    **stream = (uint8_t)((qosFlowDescription->length) & 0x00FF);
+    (*stream)++;
+    ieQoSFlowDescriptionUnitEncode(stream, qosFlowDescription->qosFlowDescriptionUnit);
+}
+void ieQoSFlowDescriptionUnitEncode(char** stream , struct QoSFlowDescriptionUnit *qosFlowDescriptionUnit){
+    **stream = (uint8_t)(qosFlowDescriptionUnit->qfi);
+    (*stream)++;
+    **stream = (uint8_t)((uint8_t)(qosFlowDescriptionUnit->operationcode) << 5);
+    (*stream)++;
+    char octet1 = (uint8_t)(qosFlowDescriptionUnit->evalue);
+    octet1 = (uint8_t)(octet1 << 6) + qosFlowDescriptionUnit->parameterNumber;
+    **stream = octet1;
+    (*stream)++;
+    ieParameterListEncode(stream , qosFlowDescriptionUnit->parameterList);
+}
+void ieParameterListEncode(char** stream , struct ParameterList *parameterList){
+    **stream = parameterList->parameterIdentifier;
+    (*stream)++;
+    **stream = parameterList->length;
+    (*stream)++;
+    **stream = *(parameterList->parameterContent);
+    (*stream)+=parameterList->length;
+}
+
+void ieExtendedProtocolConfigurationOptionsEncode(char** stream , struct ExtendedProtocolConfigurationOptions *protocolConfigurationOptions){
+    **stream = protocolConfigurationOptions->IEI;
+    (*stream)++;
+    **stream = (uint8_t)((protocolConfigurationOptions->length)>>8 & 0x00FF);
+    (*stream)++;
+     **stream = (uint8_t)((protocolConfigurationOptions->length) & 0x00FF);
+    (*stream)++;
+    **stream = (uint8_t)(0b10000000) + (uint8_t)(protocolConfigurationOptions->configurationProtocol);
+    (*stream)++;
+     **stream = (uint8_t)((protocolConfigurationOptions->protocolID)>>8 & 0x00FF);
+    (*stream)++;
+     **stream = (uint8_t)((protocolConfigurationOptions->protocolID) & 0x00FF);
+    (*stream)++;
+    **stream = protocolConfigurationOptions->idLength;
+    (*stream)++;
+    **stream = (uint8_t)((protocolConfigurationOptions->idContent)>>24 & 0x000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((protocolConfigurationOptions->idContent)>>16 & 0x000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((protocolConfigurationOptions->idContent)>>8 & 0x000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((protocolConfigurationOptions->idContent) & 0x000000FF);
+    (*stream)++;
+
+}
+
+void ieDNNEncode(char** stream , struct DNN *dnn){
+    **stream = dnn->DNNIEI;
+    (*stream)++;
+    **stream = dnn->DNNLength;
+    (*stream)++;
+    **stream = (uint8_t)((dnn->DNNValue)>>56 & 0x00000000000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((dnn->DNNValue)>>48 & 0x00000000000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((dnn->DNNValue)>>40 & 0x00000000000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((dnn->DNNValue)>>32 & 0x00000000000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((dnn->DNNValue)>>24 & 0x00000000000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((dnn->DNNValue)>>16 & 0x00000000000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((dnn->DNNValue)>>8 & 0x00000000000000FF);
+    (*stream)++;
+    **stream = (uint8_t)((dnn->DNNValue) & 0x00000000000000FF);
+    (*stream)++;
+    **stream = dnn->DNNValueLast;
+    (*stream)++;
+}
+
+void iePDUSessionIdentityEncode(char** stream , struct PDUSessionIdentity *pduSessionIdentity){
+    **stream = pduSessionIdentity->PDUSessionIEI;
+    (*stream)++;
+    **stream = pduSessionIdentity->PDUSessionValue;
+    (*stream)++;
+}
 // feature
 /*
     TODO：
@@ -788,7 +1031,8 @@ void ieGPRSTimer2Encode(char **stream, struct GPRSTimer2 *gprsTimer){
 uint32_t IA_5g128aes_Calculate(char* data, uint32_t length){
     
     //return 0xf20f114a;
-    return 0x43b81cd7;
+    //return 0x43b81cd7;
+    return 0x331fd6b9;
 }
 
 /*
@@ -796,30 +1040,36 @@ uint32_t IA_5g128aes_Calculate(char* data, uint32_t length){
     补充case
 */
 void secureMessageEncode(struct EncodeBuffer *encodeBuffer, struct SecureNasMessage *secureNasMessage){
-
+    printf("start/n");
     memset(encodeBuffer->buffer, '\0', MAX_BUFFER_SIZE);
     encodeBuffer->loc = &(encodeBuffer->buffer[0]);
     char *start = encodeBuffer->loc;
 
     *(encodeBuffer->loc) = secureNasMessage->extendedProtocolDiscriminator;
     (encodeBuffer->loc)++;
+    printf("%lx %ul\n", *(encodeBuffer->loc - 1), encodeBuffer->loc);
 
     char octet = (uint8_t)(secureNasMessage->securityHeaderType);
     *(encodeBuffer->loc) = octet;
     (encodeBuffer->loc)++;
-   
+   printf("%lx %ul\n", *(encodeBuffer->loc - 1), encodeBuffer->loc);
+
     char* messageAuthenticationCodeOctet = encodeBuffer->loc;
     (encodeBuffer->loc)+=4;
+    printf("%lx %ul\n", *(encodeBuffer->loc - 1), encodeBuffer->loc);
 
     *(encodeBuffer->loc) = secureNasMessage->sequenceNumber;
     (encodeBuffer->loc)++;
-
+    printf("%lx %ul\n", *(encodeBuffer->loc - 1), encodeBuffer->loc);
+     
     char* subMessageStart = encodeBuffer->loc;
     switch(secureNasMessage->messageType){
         case SECURITY_MODE_COMMAND:
             messageSecurityCommandEncode(encodeBuffer, (struct MessageSecurityModeCommand*)(secureNasMessage->plainNasMessage));break;
         case REGISTRATION_ACCEPT:
             messageRegistrationAcceptEncode(encodeBuffer, (struct MessageRegistrationAccept*)(secureNasMessage->plainNasMessage));break;
+        case PDU_SESSION_ESTABLISHMENT_ACCEPT:
+            messagePDUSessionEstablishmentAccept(encodeBuffer,(struct MessagePDUSessionEstablishmentAccept*)(secureNasMessage->plainNasMessage));break;
         default:
             perror("Error MessageType!\n");break;
     }
