@@ -38,3 +38,14 @@ func SendDLNasTransport(ran *models.AMFRan, ue *models.AMFUe, nasMsg []byte) {
 	}
 	service.Send2RAN(ran, pdu)
 }
+
+//发送DLNasTransport
+func SendPDUSessionResourceSetupRequest(ran *models.AMFRan, ue *models.AMFUe, nasMsg []byte) {
+	handler.Logger.Info("[NGAP]send PDUSessionResourceSetupRequest to " + ran.Conn.RemoteAddr().String())
+	pdu, err := BuildDLNasTransport(ue, nasMsg)
+	if err != nil {
+		handler.Logger.Error("[NGAP]build DL Nas Transport err: " + err.Error())
+		return
+	}
+	service.Send2RAN(ran, pdu)
+}

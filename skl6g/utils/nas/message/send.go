@@ -38,7 +38,7 @@ func SendDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ..
 				AMFHandler.Logger.Error("[NAS]Send DL Nas Transport err", zap.Error(err))
 				return err
 			}
-			NGAPMessage.SendDLNasTransport(ue.AMFRan, ue, nasMsg[0:msgLen])
+			NGAPMessage.SendPDUSessionResourceSetupRequest(ue.AMFRan, ue, nasMsg[0:msgLen])
 		}
 	}
 	return nil
