@@ -7,7 +7,6 @@ package message
 */
 import "C"
 import (
-	"errors"
 	"source/skl6g/nf_services/amf/models"
 	AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
 	"source/skl6g/utils/nas/utils"
@@ -260,32 +259,9 @@ func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args .
 	return nil, 0, nil
 }
 
-func BuildDownLinkNasTransport(ue *models.AMFUe, accessType models.AccessType, nasMsg []byte) ([]byte, error) {
-	var amfUeNgapId C.long = C.long(ue.AmfUeNgapId)
-	var ranUeNgapId C.ulong = C.ulong(ue.RanUeNgapId)
-	//nas pdu
-	var nasPdu *C.char = (*C.char)(C.CBytes(nasMsg))
-	pdu := C.go_buildDownlinkNASTransport(amfUeNgapId,
-		ranUeNgapId,
-		nasPdu, C.int(len(nasMsg)))
-	if pdu == nil {
-		return nil, errors.New("go_buildDownlinkNASTransport error")
-	}
-
-	var length *C.long = new(C.long)
-	buffer := C.EncodeWithLen(C.asn_DEF_NGAP_PDU, unsafe.Pointer(pdu), length)
-	if buffer == nil {
-		return nil, errors.New("encode error")
-	}
-	msg := C.GoBytes(unsafe.Pointer(buffer), *(*C.int)(unsafe.Pointer(length)))
-	C.free(unsafe.Pointer(buffer))
-	return msg, nil
-
-}
-
 func BuildAuthenticationRequest(ue *models.AMFUe, accessType models.AccessType) ([]byte, int, error) {
-	var authenticationRequest *C.struct_AuthenticationRequest
-	authenticationRequest = (*C.struct_AuthenticationRequest)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_AuthenticationRequest)))
+	var authenticationRequest *C.struct_MessageAuthenticationRequest
+	authenticationRequest = (*C.struct_MessageAuthenticationRequest)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_MessageAuthenticationRequest)))
 	authenticationRequest.extendedProtocolDiscriminator = C.MOBILITY_MANAGEMENT_MESSAGES
 	authenticationRequest.securityHeaderType = C.NOT_PROTECTED
 	authenticationRequest.messageType = C.AUTHENTICATION_REQUEST
@@ -328,8 +304,8 @@ func BuildAuthenticationRequest(ue *models.AMFUe, accessType models.AccessType) 
 
 }
 func BuildSecurityModeCommand(ue *models.AMFUe, accessType models.AccessType) ([]byte, int, error) {
-	var securityModeCommand *C.struct_SecurityModeCommand
-	securityModeCommand = (*C.struct_SecurityModeCommand)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_SecurityModeCommand)))
+	var securityModeCommand *C.struct_MessageSecurityModeCommand
+	securityModeCommand = (*C.struct_MessageSecurityModeCommand)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_MessageSecurityModeCommand)))
 	securityModeCommand.extendedProtocolDiscriminator = C.MOBILITY_MANAGEMENT_MESSAGES
 	securityModeCommand.securityHeaderType = C.INTEGRITY_PROTECTED_AND_CIPHERED_WITH_NEW_SECURITY_CONTEXT
 	securityModeCommand.messageType = C.SECURITY_MODE_COMMAND
@@ -364,7 +340,7 @@ func BuildSecurityModeCommand(ue *models.AMFUe, accessType models.AccessType) ([
 	imeisv.requestContent = 0x01
 	securityModeCommand.imeisvRequest = imeisv
 
-	var addtionalSecurityInformation = *C.struct_Additional5gSecurityInformation
+	var addtionalSecurityInformation *C.struct_Additional5gSecurityInformation
 	addtionalSecurityInformation = (*C.struct_Additional5gSecurityInformation)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_Additional5gSecurityInformation)))
 	addtionalSecurityInformation.ieId = C.ADDITIONAL_5G_SECURITY_INFORMATION
 	addtionalSecurityInformation.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))

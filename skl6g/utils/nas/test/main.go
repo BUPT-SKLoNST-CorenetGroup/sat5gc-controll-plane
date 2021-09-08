@@ -66,7 +66,8 @@ func main() {
 	}
 	fmt.Println(ue.NASFSM.Current())
 	//str1 := "7e02bf790734027e00670100152e0101c1ffff91a12801007b000780000a00000d00120181220401010203250908696e7465726e6574" //ULNASTransport
-	str1 :=  "7e004179000d0102f8390000000000000000501001002e04f0f0f0f02f050401010203530100" //registration request
+	//str1 :=  "7e004179000d0102f8390000000000000000501001002e04f0f0f0f02f050401010203530100" //registration request
+	str1 := "7e00572d1024d63ca4b368300f8f731601042cb439" // authentication response
 	str := transfer(str1)
 	x := C.long(1)
 	nas.HandleNAS(&ue,unsafe.Pointer(&x),str)
