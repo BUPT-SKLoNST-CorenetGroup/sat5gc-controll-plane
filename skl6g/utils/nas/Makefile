@@ -1,5 +1,5 @@
-test : nasDecode.o test.o
-	gcc -o test test.o nasDecode.o
+test.out : nasDecode.o test.o
+	gcc -o test.out test.o nasDecode.o
 test.o: test.c
 	gcc -c test.c
 nasDecode.o: nasDecode.c

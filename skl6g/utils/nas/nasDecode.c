@@ -410,12 +410,32 @@ void ieFiveGSMobileIdentityDecode(char** stream, struct DecodeStruct *decodeBuff
                 case IMSI:{
                     (*stream)++;
                     len--;
-                    //MCC stands for the country code, we ignore it now
+                    decodeBuffer->paramRegistrationRequest->mcc = **stream & 0x0F;
+                    decodeBuffer->paramRegistrationRequest->mcc = decodeBuffer->paramRegistrationRequest->mcc << 4 | ( (**stream & 0xF0) >> 4);
                     (*stream)++;
                     len--;
-                    //MNC stands for mobile network code, we ignore it too
+                    decodeBuffer->paramRegistrationRequest->mcc = decodeBuffer->paramRegistrationRequest->mcc << 4 | (**stream & 0x0F);
+                    int mcc;
+                    mcc = (int)decodeBuffer->paramRegistrationRequest->mcc & 0x0F;
+                    
+                    mcc = (int)((decodeBuffer->paramRegistrationRequest->mcc >> 4) & 0x0F )* 10 + mcc;
+                    mcc = (decodeBuffer->paramRegistrationRequest->mcc >> 8) * 100 + mcc;
+                    decodeBuffer->paramRegistrationRequest->mcc = mcc;
+                    uint8_t mncjdg = (**stream) & 0xF0;
+                    
                     (*stream)++;
                     len--;
+                    
+                    decodeBuffer->paramRegistrationRequest->mnc = **stream & 0x0F;
+                    decodeBuffer->paramRegistrationRequest->mnc = decodeBuffer->paramRegistrationRequest->mnc << 4 | ( (**stream & 0xF0) >> 4);
+                    if(mncjdg != 0xF0)
+                        decodeBuffer->paramRegistrationRequest->mnc = decodeBuffer->paramRegistrationRequest->mnc << 4 | (mncjdg >> 4);
+                    
+                    int mnc;
+                    mnc = (int)decodeBuffer->paramRegistrationRequest->mnc & 0x0F;
+                    mnc = (int)((decodeBuffer->paramRegistrationRequest->mnc >> 4) & 0x0F )* 10 + mnc;
+                    if(mncjdg != 0xF0)
+                        mnc = mnc * 10 + (int)(mncjdg >> 4);
                     //Routing indicator digit
                     (*stream)++;
                     len--;
@@ -431,13 +451,17 @@ void ieFiveGSMobileIdentityDecode(char** stream, struct DecodeStruct *decodeBuff
                     (*stream)++;
                     len--;
                     decodeBuffer->paramRegistrationRequest->homeNetworkPKI = **stream;
-                    //msin
+                    //msin     
+                    uint8_t msintemp;
                     (*stream)++;
+                    decodeBuffer->paramRegistrationRequest->MSIN = 0x0;
                     while(len != 0){
+                        msintemp = **stream & 0x0F;
+                        msintemp = msintemp << 4 | ( (**stream & 0xF0) >> 4);
+                        decodeBuffer->paramRegistrationRequest->MSIN = decodeBuffer->paramRegistrationRequest->MSIN << 8 | msintemp;
                         (*stream)++;
                         len--;
                     }
-                    
                 }break;
                 case NETWORK_SPECIFIC_IDENTIFIER:
                 case GCI:

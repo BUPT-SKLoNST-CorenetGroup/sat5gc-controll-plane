@@ -942,10 +942,11 @@ struct ParamRegistrationRequest{
     uint8_t ngKSI;
     
     // struct FiveGSMobileIdentity *fivegsMobileId; 这里似乎有问题，suciFormat? SchemeOutput?
-    uint8_t suciFormat;
+    uint8_t supiFormat;
     uint8_t identityType;
     uint32_t mcc;
     uint32_t mnc;
+    uint64_t MSIN;
     uint64_t imeiSV;
 
     uint32_t routingIndicator;
