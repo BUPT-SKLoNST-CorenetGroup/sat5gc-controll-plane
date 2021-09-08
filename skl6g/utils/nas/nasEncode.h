@@ -17,7 +17,7 @@ void messageRegistrationRequestEncode(struct EncodeBuffer *encodeBuffer, struct 
 void messageAuthenticationRequestEncode(struct EncodeBuffer *encodeBuffer, struct MessageAuthenticationRequest *messageAuthenticationRequest);
 void messageSecurityCommandEncode(struct EncodeBuffer *encodeBuffer, struct MessageSecurityModeCommand *messageSecurityModeCommand);
 void messageRegistrationAcceptEncode(struct EncodeBuffer *encodeBuffer, struct MessageRegistrationAccept *messageRegistrationAccept);
-void messagePDUSessionEstablishmentAccept(struct EncodeBuffer *encodeBuffer, struct MessagePDUSessionEstablishmentAccept *messagePDUSessionEstablishmentAccept);
+void messagePDUSessionEstablishmentAccept(struct EncodeBuffer *encodeBuffer, struct MessageDLNASTransport *messagePDUSessionEstablishmentAccept);
 // SecurityMessageEncode
 // TODO
 // 同上
@@ -47,7 +47,7 @@ void ieGPRSTimer2Encode(char** stream, struct GPRSTimer2 *gprsTimer);
 
 //PDU Session Establishment Accept
 void iePayloadContainerEncode(char** stream, struct PayloadContainer *payloadContainer);
-void ieContainerPDUSessionEstablishmentAcceptEncode(char** stream, struct ContainerPDUSessionEstablishmentAccept *containerPDUSessionEstablishmentAccept);
+void ieContainerPDUSessionEstablishmentAcceptEncode(char** stream, struct MessagePDUSessionEstablishmentAccept *containerPDUSessionEstablishmentAccept);
 void iePDUSessionTypeEncode(char** stream , struct PDUSessionType *pduSessionType);
 void ieAuthorizedQoSRulesEncode(char** stream ,  struct AuthorizedQoSRules *authorizedQoSRules);
 void ieQoSRulesEncode(char** stream , struct QoSRules *qosRules);
