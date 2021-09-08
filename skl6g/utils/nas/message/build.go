@@ -294,18 +294,18 @@ func BuildAuthenticationRequest(ue *models.AMFUe, accessType models.AccessType) 
 	//abba
 	var abba *C.struct_ABBA
 	abba = (*C.struct_ABBA)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_ABBA)))
-	abba.ieId = 0x00 //?值具体是多少
+	abba.ieId = 0x00 //
 	abba.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
 	*(abba.length) = 0x02
-	abba.abba = 0x0000
+	abba.abba = 0x0000 //?C.uint8_t(ue.ABBA)
 	authenticationRequest.abba = abba
 
 	//authenticationParameterRAND
 	var authenticationParameterRAND *C.struct_AuthenticationParameterRAND
 	authenticationParameterRAND = (*C.struct_AuthenticationParameterRAND)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_AuthenticationParameterRAND)))
 	authenticationParameterRAND.ieId = C.AUTHENTICATION_PARAMETER_RAND
-	authenticationParameterRAND.rand1 = C.uint64_t() //修改
-	authenticationParameterRAND.rand2 = C.uint64_t() //修改
+	authenticationParameterRAND.rand1 = 0xa78e3f8e04feaa84 //修改0xa78e3f8e04feaa84
+	authenticationParameterRAND.rand2 = 0x723299f140bc56d3 //修改0x723299f140bc56d3
 	authenticationRequest.authenticationParameterRAND = authenticationParameterRAND
 
 	//authenticationParameterAUTN
@@ -314,9 +314,9 @@ func BuildAuthenticationRequest(ue *models.AMFUe, accessType models.AccessType) 
 	authenticationParameterAUTN.ieId = C.AUTHENTICATION_PARAMETER_AUTN
 	authenticationParameterAUTN.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
 	*authenticationParameterAUTN.length = 0x10
-	authenticationParameterAUTN.sqnXorAk = C.uint64_t() //修改
-	authenticationParameterAUTN.amf = C.uint16_t()      //修改
-	authenticationParameterAUTN.mac = C.uint64_t()      //修改
+	authenticationParameterAUTN.sqnXorAk = 0xe880178ec357 //修改 0xe880178ec357
+	authenticationParameterAUTN.amf = 0x8000              //修改 0x8000
+	authenticationParameterAUTN.mac = 0x1f6869dd87f7479e  //修改 0x1f6869dd87f7479e
 	authenticationRequest.authenticationParameterAUTN = authenticationParameterAUTN
 
 	//eapMessage
@@ -334,5 +334,59 @@ func BuildSecurityModeCommand(ue *models.AMFUe, accessType models.AccessType) ([
 	securityModeCommand.securityHeaderType = C.INTEGRITY_PROTECTED_AND_CIPHERED_WITH_NEW_SECURITY_CONTEXT
 	securityModeCommand.messageType = C.SECURITY_MODE_COMMAND
 
+	var nasSecurityAlgorithms *C.struct_NasSecurityAlgorithms
+	nasSecurityAlgorithms = (*C.struct_NasSecurityAlgorithms)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_NasSecurityAlgorithms)))
+	nasSecurityAlgorithms.ieId = 0x00
+	nasSecurityAlgorithms.caAlgorithm = 0x00 //C.uint8_t(ue.CipheringAlg)
+	nasSecurityAlgorithms.iaAlgorithm = 0x02 //.uint8_t(ue.IntegrityAlg)
+	securityModeCommand.selectedNasSecurityAlgorithm = nasSecurityAlgorithms
+
+	securityModeCommand.ngSKI = ue.NgKsi
+
+	var replayedUESecurityCapability *C.struct_UESecurityCapability
+	replayedUESecurityCapability = (*C.struct_UESecurityCapability)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_UESecurityCapability)))
+	replayedUESecurityCapability.ieId = 0x00
+	replayedUESecurityCapability.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
+	*replayedUESecurityCapability.length = 0x04
+	// 5G-EA0	128-5G-EA1	128-5G-EA2	128-5G-EA3	5G-EA4	5G-EA5	5G-EA6	5G-EA7
+	replayedUESecurityCapability.capabilitySet1 = 0xf0 //0xF0  C.uint8_t(ue.SecurityCapability5GEA)
+	// 5G-IA0	128-5G-IA1	128-5G-IA2	128-5G-IA3	5G-IA4	5G-IA5	5G-IA6	5G-IA7
+	replayedUESecurityCapability.capabilitySet2 = 0xf0 //C.uint8_t(ue.SecurityCapability5GIA)
+	// EEA0	128-EEA1	128-EEA2	128-EEA3	EEA4	EEA5	EEA6	EEA7
+	replayedUESecurityCapability.capabilitySet3 = 0xf0 //C.uint8_t(ue.SecurityCapabilityEEA)
+	// EIA0	128-EIA1	128-EIA2	128-EIA3	EIA4	EIA5	EIA6	EIA7
+	replayedUESecurityCapability.capabilitySet4 = 0xf0 //C.uint8_t(ue.SecurityCapabilityEIA)
+	securityModeCommand.replayedUESecurityCapability = replayedUESecurityCapability
+
+	var imeisv *C.struct_IMEISVRequest
+	imeisv = (*C.struct_IMEISVRequest)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_IMEISVRequest)))
+	imeisv.ieId = C.IMEISV_REQUEST
+	imeisv.requestContent = 0x01
+	securityModeCommand.imeisvRequest = imeisv
+
+	var addtionalSecurityInformation = *C.struct_Additional5gSecurityInformation
+	addtionalSecurityInformation = (*C.struct_Additional5gSecurityInformation)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_Additional5gSecurityInformation)))
+	addtionalSecurityInformation.ieId = C.ADDITIONAL_5G_SECURITY_INFORMATION
+	addtionalSecurityInformation.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
+	*addtionalSecurityInformation.length = 0x01
+	addtionalSecurityInformation.RinmrAndHdp = 0x00
+	securityModeCommand.additional5gSecurityInformation = addtionalSecurityInformation
+
+	var encodeBuf *C.struct_EncodeBuffer
+	encodeBuf = (*C.struct_EncodeBuffer)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_EncodeBuffer)))
+
+	//构造security protected message
+	var secureMessage *C.struct_SecureNasMessage
+	secureMessage = (*C.struct_SecureNasMessage)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_SecureNasMessage)))
+	secureMessage.extendedProtocolDiscriminator = C.MOBILITY_MANAGEMENT_MESSAGES
+	secureMessage.securityHeaderType = C.INTEGRITY_PROTECTED_WITH_NEW_SECURITY_CONTEXT
+	secureMessage.sequenceNumber = 0x00
+	secureMessage.messageAuthenticationCode = 0xf20f114a
+	secureMessage.messageType = C.SECURITY_MODE_COMMAND
+	secureMessage.plainNasMessage = unsafe.Pointer(securityModeCommand)
+	C.secureMessageEncode(encodeBuf, secureMessage)
+
+	var pduLen = int(encodeBuf.len)
+	return C.GoBytes(unsafe.Pointer(&encodeBuf.buffer), C.int(pduLen)), pduLen, nil
 	return nil, 0, nil
 }
