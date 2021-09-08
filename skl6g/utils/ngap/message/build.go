@@ -5,6 +5,7 @@ package message
 #include "../asn/NGAP-PDU.h"
 #include "../ngapIE.h"
 #include "../ngapMsg.h"
+#include "../asn/OCTET_STRING.h"
 #include <stdlib.h>
 */
 import "C"
@@ -191,15 +192,33 @@ func BuildInitialContextSetupRequest(ue *models.AMFUe, accessType models.AccessT
 	//return tmp, nil
 }
 
-// todo 构建DLNasTransport
-func BuildDLNasTransport(ue *models.AMFUe, nasMsg []byte) ([]byte, error) {
-	return nil, nil
+//DownLink Nas Transport
+func BuildDownLinkNasTransport(ue *models.AMFUe, nasMsg []byte) ([]byte, error) {
+	var amfUeNgapId C.long = C.long(ue.AmfUeNgapId)
+	var ranUeNgapId C.ulong = C.ulong(ue.RanUeNgapId)
+	//nas pdu
+	var nasPdu *C.char = (*C.char)(C.CBytes(nasMsg))
+	pdu := C.go_buildDownlinkNASTransport(amfUeNgapId,
+		ranUeNgapId,
+		nasPdu, C.int(len(nasMsg)))
+	if pdu == nil {
+		return nil, errors.New("go_buildDownlinkNASTransport error")
+	}
+
+	var length *C.long = new(C.long)
+	buffer := C.EncodeWithLen(C.asn_DEF_NGAP_PDU, unsafe.Pointer(pdu), length)
+	if buffer == nil {
+		return nil, errors.New("encode error")
+	}
+	msg := C.GoBytes(unsafe.Pointer(buffer), *(*C.int)(unsafe.Pointer(length)))
+	C.free(unsafe.Pointer(buffer))
+	return msg, nil
 }
 
 // todo 构建PDUSessionResourceSetupRequest
 func BuildPDUSessionResourceSetupRequest(ue *models.AMFUe, nasMsg []byte) ([]byte, error) {
-	var result *C.struct_OCTET_STRING_t
-	result = (*C.struct_OCTET_STRING_t)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_OCTET_STRING_t)))
+	var result *C.OCTET_STRING_t
+	result = (*C.OCTET_STRING_t)(unsafe.Pointer(C.calloc(1, C.sizeof_OCTET_STRING_t)))
 	var transportLayerAddress = [4]C.uint8_t{0x7f, 0x00, 0x00, 0x08} //const
 	var gtpTEID = [4]C.uint8_t{0, 0, 0, 1}
 
@@ -272,4 +291,7 @@ func BuildPDUSessionResourceSetupRequest(ue *models.AMFUe, nasMsg []byte) ([]byt
 	msg := C.GoBytes(unsafe.Pointer(buffer), *(*C.int)(unsafe.Pointer(length)))
 	C.free(unsafe.Pointer(buffer))
 	return msg, nil
+
+	//tmp := []byte{0x01, 0x02}
+	//return tmp, nil
 }

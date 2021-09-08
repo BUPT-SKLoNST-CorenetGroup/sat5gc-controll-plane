@@ -775,7 +775,7 @@ struct PayloadContainer
 {
     uint8_t IEI;
     uint8_t length;
-    struct ContainerPDUSessionEstablishmentAccept *containerPDUSessionEstablishmentAccept;
+    struct MessagePDUSessionEstablishmentAccept *containerPDUSessionEstablishmentAccept;
 };
 struct PDUSessionIdentity{
     uint8_t PDUSessionIEI;
@@ -787,7 +787,7 @@ struct PDUSessionType{
 };
 
 
-struct MessagePDUSessionEstablishmentAccept
+struct MessageDLNASTransport
 {
     enum ExtendedProtocolDiscriminator extendedProtocolDiscriminator;
     enum SecurityHeaderType securityHeaderType;
@@ -797,7 +797,7 @@ struct MessagePDUSessionEstablishmentAccept
     struct PDUSessionIdentity *pduSessionIdentity;
 };
 
-struct ContainerPDUSessionEstablishmentAccept{
+struct MessagePDUSessionEstablishmentAccept{
     enum ExtendedProtocolDiscriminator extendedProtocolDiscriminator;
     
     uint8_t pduSessionID;

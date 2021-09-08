@@ -1,5 +1,6 @@
 //#include"nasEncode.h"
 #include"nasDecode.h"
+#include "nasEncode.h"
 #include<stdio.h>
 #include<stdlib.h>
 #include<unistd.h>
@@ -465,8 +466,8 @@ int main(){
    secureMessage->messageType = PDU_SESSION_ESTABLISHMENT_ACCEPT;
    
 
-   struct MessagePDUSessionEstablishmentAccept *messagePDUSessionEstablishmentAccept;
-   messagePDUSessionEstablishmentAccept = calloc(1,sizeof(struct MessagePDUSessionEstablishmentAccept));
+   struct MessageDLNASTransport *messagePDUSessionEstablishmentAccept;
+   messagePDUSessionEstablishmentAccept = calloc(1,sizeof(struct MessageDLNASTransport));
    messagePDUSessionEstablishmentAccept->extendedProtocolDiscriminator = MOBILITY_MANAGEMENT_MESSAGES;
    messagePDUSessionEstablishmentAccept->securityHeaderType = NOT_PROTECTED;
    messagePDUSessionEstablishmentAccept->messageType = DL_NAS_TRANSPORT;
@@ -477,8 +478,8 @@ int main(){
    payloadContainer->length = 0x45;
     printf("log out payloadContainer\n");
 
-   struct ContainerPDUSessionEstablishmentAccept *containerPDUSessionEstablishmentAccept;
-   containerPDUSessionEstablishmentAccept = calloc(1,sizeof(struct ContainerPDUSessionEstablishmentAccept));
+   struct MessagePDUSessionEstablishmentAccept *containerPDUSessionEstablishmentAccept;
+   containerPDUSessionEstablishmentAccept = calloc(1,sizeof(struct MessagePDUSessionEstablishmentAccept));
    containerPDUSessionEstablishmentAccept->extendedProtocolDiscriminator = SESSION_MANAGEMENT_MESSAGES;
    containerPDUSessionEstablishmentAccept->pduSessionID = 0x01;
    containerPDUSessionEstablishmentAccept->pti = 0x01;

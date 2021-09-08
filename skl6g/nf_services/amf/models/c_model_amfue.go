@@ -79,6 +79,8 @@ type AMFUe struct {
 	SecurityContextAvailable bool
 	MacFailed                bool
 	ABBA                     []uint8
+	CipheringAlg             uint8
+	IntegrityAlg             uint8
 }
 
 func (ue *AMFUe) SecurityContextIsValid() bool {

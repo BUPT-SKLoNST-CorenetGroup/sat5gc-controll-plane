@@ -28,21 +28,21 @@ func SendInitialContextSetupRequest(ran *models.AMFRan, ue *models.AMFUe, access
 	service.Send2RAN(ran, pdu)
 }
 
-//发送DLNasTransport
-func SendDLNasTransport(ran *models.AMFRan, ue *models.AMFUe, nasMsg []byte) {
-	handler.Logger.Info("[NGAP]send DLNasTransport to " + ran.Conn.RemoteAddr().String())
-	pdu, err := BuildDLNasTransport(ue, nasMsg)
+//发送DownLinkNASTransport
+func SendDownLinkNASTransport(ran *models.AMFRan, ue *models.AMFUe, nasMsg []byte) {
+	handler.Logger.Info("[NGAP]send DownLink NAS Transport to " + ran.Conn.RemoteAddr().String())
+	pdu, err := BuildDownLinkNasTransport(ue, nasMsg)
 	if err != nil {
-		handler.Logger.Error("[NGAP]build DL Nas Transport err: " + err.Error())
+		handler.Logger.Error("[NGAP]build DownLink NAS Transport err: " + err.Error())
 		return
 	}
 	service.Send2RAN(ran, pdu)
 }
 
-//发送DLNasTransport
+//发送PDUSessionResourceSetupRequest
 func SendPDUSessionResourceSetupRequest(ran *models.AMFRan, ue *models.AMFUe, nasMsg []byte) {
 	handler.Logger.Info("[NGAP]send PDUSessionResourceSetupRequest to " + ran.Conn.RemoteAddr().String())
-	pdu, err := BuildDLNasTransport(ue, nasMsg)
+	pdu, err := BuildPDUSessionResourceSetupRequest(ue, nasMsg)
 	if err != nil {
 		handler.Logger.Error("[NGAP]build DL Nas Transport err: " + err.Error())
 		return

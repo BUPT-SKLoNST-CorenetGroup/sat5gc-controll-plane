@@ -190,7 +190,7 @@ void messageRegistrationAcceptEncode(struct EncodeBuffer *encodeBuffer, struct M
     
 }
 
-void messagePDUSessionEstablishmentAccept(struct EncodeBuffer *encodeBuffer, struct MessagePDUSessionEstablishmentAccept *messagePDUSessionEstablishmentAccept){
+void messagePDUSessionEstablishmentAccept(struct EncodeBuffer *encodeBuffer, struct MessageDLNASTransport *messagePDUSessionEstablishmentAccept){
     if(encodeBuffer->loc == 0){
         memset(encodeBuffer->buffer, '\0', MAX_BUFFER_SIZE);
         printf("Buffer loc initialization!\n");
@@ -800,7 +800,7 @@ void iePayloadContainerEncode(char** stream, struct PayloadContainer *payloadCon
     ieContainerPDUSessionEstablishmentAcceptEncode(stream, payloadContainer->containerPDUSessionEstablishmentAccept);
 
 }
-void ieContainerPDUSessionEstablishmentAcceptEncode(char** stream, struct ContainerPDUSessionEstablishmentAccept *containerPDUSessionEstablishmentAccept){
+void ieContainerPDUSessionEstablishmentAcceptEncode(char** stream, struct MessagePDUSessionEstablishmentAccept *containerPDUSessionEstablishmentAccept){
     **stream = (uint8_t)(containerPDUSessionEstablishmentAccept->extendedProtocolDiscriminator);
     (*stream)++;
 
@@ -1069,7 +1069,7 @@ void secureMessageEncode(struct EncodeBuffer *encodeBuffer, struct SecureNasMess
         case REGISTRATION_ACCEPT:
             messageRegistrationAcceptEncode(encodeBuffer, (struct MessageRegistrationAccept*)(secureNasMessage->plainNasMessage));break;
         case PDU_SESSION_ESTABLISHMENT_ACCEPT:
-            messagePDUSessionEstablishmentAccept(encodeBuffer,(struct MessagePDUSessionEstablishmentAccept*)(secureNasMessage->plainNasMessage));break;
+            messagePDUSessionEstablishmentAccept(encodeBuffer,(struct MessageDLNASTransport*)(secureNasMessage->plainNasMessage));break;
         default:
             perror("Error MessageType!\n");break;
     }
