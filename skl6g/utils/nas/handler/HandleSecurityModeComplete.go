@@ -1,5 +1,9 @@
 package handler
 
+/*
+#cgo LDFLAGS: -lnas
+#include "../nasMessage.h"
+*/
 import "C"
 import (
 	"encoding/hex"
@@ -17,13 +21,13 @@ func HandleSecurityModeComplete(ue *models.AMFUe, accessType models.AccessType, 
 		return errors.New("AmfUe is nil")
 	}
 	plainMsg1 := (*C.struct_DecodeStruct)(plainMsg)
-	securityModeComplete := (*C.struct_ParamSecureModeComplete)(plainMsg1.paramSecureModeComplete)
+	securityModeComplete := (*C.struct_ParamSecureModeComplete)(unsafe.Pointer(plainMsg1.paramSecureModeComplete))
 	// TS 33.501 6.7.2
 	if ue.SecurityContextIsValid() {
 		// update Kgnb/Kn3iwf
 	}
-	if securityModeComplete.IMEISV != nil {
-		ue.Pei = PeiToString(securityModeComplete.IMEISV.Octet[:])
+	if securityModeComplete.imeiSV != nil {
+		ue.Pei = PeiToString(securityModeComplete.imeiSV.Octet[:])
 	}
 	// TODO: AMF shall set the NAS COUNTs to zero if horizontal derivation of KAMF is performed
 	if securityModeComplete.NASMessageContainer != nil {
@@ -31,8 +35,8 @@ func HandleSecurityModeComplete(ue *models.AMFUe, accessType models.AccessType, 
 		//，则REGISTRATION REQUEST 消息中包含的 5GMM 能力 IE 指示“支持 S1 模式”并且 AMF 支持 N26 接口，AMF
 		//调用dispatch
 		//nas.Dispatch(ue, accessType, procedureCode, plainMsg)
-		plainMsg1 := (*C.struct_DecodeStruct)(plainMsg)
-		msgType := utils.MessageType(plainMsg1.messageType)
+		plainMsg2 := (*C.struct_DecodeStruct)(plainMsg)
+		msgType := utils.MessageType(plainMsg2.messageType)
 
 		//todo 根据ue的状态调用对应的handler，如果ue在错误的状态遇到了错误的报文，那么要报错
 		// 在ueNAS状态机中设置一个新的event——RecivedGMMMsg，在这个函数中进行判断当前ue的状态是否正确并根据msg type执行不同操作。
@@ -43,7 +47,7 @@ func HandleSecurityModeComplete(ue *models.AMFUe, accessType models.AccessType, 
 			}
 		case utils.AuthenticationResponse:
 			HandleAuthenticationResponse(ue, accessType, procedureCode, plainMsg)
-		case utils.SecurityModeCommand:
+		case utils.SecurityModeComplete:
 			if err := HandleSecurityModeComplete(ue, accessType, procedureCode, plainMsg); err != nil {
 				return err
 			}

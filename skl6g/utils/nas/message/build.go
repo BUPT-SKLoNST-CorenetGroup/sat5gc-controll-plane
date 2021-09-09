@@ -304,8 +304,8 @@ func BuildAuthenticationRequest(ue *models.AMFUe, accessType models.AccessType) 
 
 }
 func BuildSecurityModeCommand(ue *models.AMFUe, accessType models.AccessType) ([]byte, int, error) {
-	var securityModeCommand *C.struct_MessageSecurityModeCommand
-	securityModeCommand = (*C.struct_MessageSecurityModeCommand)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_MessageSecurityModeCommand)))
+	var securityModeCommand *C.struct_
+	securityModeCommand = (*C.struct_MMessageSecurityModeCommandessageSecurityModeCommand)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_MessageSecurityModeCommand)))
 	securityModeCommand.extendedProtocolDiscriminator = C.MOBILITY_MANAGEMENT_MESSAGES
 	securityModeCommand.securityHeaderType = C.INTEGRITY_PROTECTED_AND_CIPHERED_WITH_NEW_SECURITY_CONTEXT
 	securityModeCommand.messageType = C.SECURITY_MODE_COMMAND
@@ -317,7 +317,7 @@ func BuildSecurityModeCommand(ue *models.AMFUe, accessType models.AccessType) ([
 	nasSecurityAlgorithms.iaAlgorithm = 0x02 //.uint8_t(ue.IntegrityAlg)
 	securityModeCommand.selectedNasSecurityAlgorithm = nasSecurityAlgorithms
 
-	securityModeCommand.ngSKI = ue.NgKsi
+	securityModeCommand.ngSKI = 0x00
 
 	var replayedUESecurityCapability *C.struct_UESecurityCapability
 	replayedUESecurityCapability = (*C.struct_UESecurityCapability)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_UESecurityCapability)))
@@ -364,5 +364,4 @@ func BuildSecurityModeCommand(ue *models.AMFUe, accessType models.AccessType) ([
 
 	var pduLen = int(encodeBuf.len)
 	return C.GoBytes(unsafe.Pointer(&encodeBuf.buffer), C.int(pduLen)), pduLen, nil
-	return nil, 0, nil
 }
