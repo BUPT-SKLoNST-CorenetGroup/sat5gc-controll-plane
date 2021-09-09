@@ -218,10 +218,12 @@ void messageSecurityModeCompleteDecode(struct EncodeBuffer *encodeBuffer, struct
     // InsideContainer
     if(*(encodeBuffer->loc) != (uint8_t)0x71){
         fprintf(stderr, "unexpected ieId for Nas Message Container of SECURITY_MODE_COMPLETE - %.2lx\n", ieId);
+        decodeBuffer->paramSecureModeComplete->hascontainer = false;
         return;
     }
     else{
         (encodeBuffer->loc)++;
+        decodeBuffer->paramSecureModeComplete->hascontainer = true;
     }
 
     uint16_t containerLen = *(encodeBuffer->loc);
