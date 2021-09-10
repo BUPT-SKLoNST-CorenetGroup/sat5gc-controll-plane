@@ -342,6 +342,7 @@ func BuildAuthenticationRequest(ue *models.AMFUe, accessType models.AccessType) 
 
 	var encodeBuf *C.struct_EncodeBuffer
 	encodeBuf = (*C.struct_EncodeBuffer)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_EncodeBuffer)))
+	C.messageAuthenticationRequestEncode(encodeBuf, authenticationRequest)
 	var pduLen = int(encodeBuf.len)
 	return C.GoBytes(unsafe.Pointer(&encodeBuf.buffer), C.int(pduLen)), pduLen, nil
 
