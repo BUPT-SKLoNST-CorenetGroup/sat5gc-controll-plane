@@ -1,5 +1,9 @@
 package handler
 
+/*
+#cgo LDFLAGS: -lnas
+#include "../nasMessage.h"
+*/
 import "C"
 import (
 	"errors"

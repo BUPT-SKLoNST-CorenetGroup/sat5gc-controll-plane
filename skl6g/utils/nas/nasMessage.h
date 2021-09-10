@@ -991,6 +991,7 @@ struct ParamSecureModeComplete{
     uint8_t messageType;
 
     uint64_t imeiSV;
+    bool hascontainer;
 };
 
 

@@ -1,7 +1,7 @@
-test.out : nasDecode.o test.o
-	gcc -o test.out test.o nasDecode.o
-test.o: test.c
-	gcc -c test.c
+testD.out : nasDecode.o testD.o
+	gcc -o testD.out testD.o nasDecode.o
+testD.o: testD.c
+	gcc -c testD.c
 nasDecode.o: nasDecode.c
 	gcc -c nasDecode.c
 clean:
