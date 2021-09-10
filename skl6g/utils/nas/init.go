@@ -65,12 +65,8 @@ func Recive5GMMMessage(event *fsm.Event) {
 }
 
 func beforeStartAuth(event *fsm.Event) {
-	//???
-	ue := event.Args[0].(*models.AMFUe)
-	//oldState := event.Args[1].(string)
-	//messageType := event.Args[2].(utils.MessageType)
-	ue.AuthFailureCauseSynchFailureTimes = 0
-	ue.NASFSM.Event("StartAuth", ue, ue.NASFSM.Current())
+
+	//ue := event.Args[0].(*models.AMFUe)
 
 }
 
@@ -95,8 +91,6 @@ func startAuth(event *fsm.Event) {
 }
 
 func beforeStartSecurityMode(event *fsm.Event) {
-	ue := event.Args[0].(*models.AMFUe)
-	ue.NASFSM.Event("startSecurityMode", ue, ue.NASFSM.Current())
 }
 
 func startSecurityMode(event *fsm.Event) {
@@ -115,12 +109,13 @@ func startSecurityMode(event *fsm.Event) {
 
 func securityModeSuccess(event *fsm.Event) {
 	AMFHandler.Logger.Debug("securityModeSuccess")
+
 }
 
 func AuthSuccess(event *fsm.Event) {
-
-	var ue models.AMFUe
-	ue.NASFSM.Event("beforeStartSecurityMode", ue, ue.NASFSM.Current())
+	ue := event.Args[0].(*models.AMFUe)
+	AMFHandler.Logger.Debug("AuthSuccess")
+	ue.NASFSM.Event("StartSecurityMode", ue, ue.NASFSM.Current())
 }
 
 func initRegistrationSuccess(event *fsm.Event) {

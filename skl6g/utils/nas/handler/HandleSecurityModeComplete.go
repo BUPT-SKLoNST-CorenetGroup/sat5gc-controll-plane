@@ -6,6 +6,8 @@ package handler
 */
 import "C"
 import (
+	"bytes"
+	"encoding/binary"
 	"encoding/hex"
 	"errors"
 	"source/skl6g/nf_services/amf/models"
@@ -23,16 +25,18 @@ func HandleSecurityModeComplete(ue *models.AMFUe, accessType models.AccessType, 
 		return errors.New("AmfUe is nil")
 	}
 	plainMsg1 := (*C.struct_DecodeStruct)(plainMsg)
-	securityModeComplete := (*C.struct_ParamSecureModeComplete)(unsafe.Pointer(plainMsg1.paramSecureModeComplete))
+	securityModeComplete := (*C.struct_ParamSecureModeComplete)(plainMsg1.paramSecureModeComplete)
 	// TS 33.501 6.7.2
 	if ue.SecurityContextIsValid() {
 		// update Kgnb/Kn3iwf
 	}
-	if securityModeComplete.imeiSV != nil {
-		ue.Pei = PeiToString(securityModeComplete.imeiSV.Octet[:])
+	//0 is empty
+	if securityModeComplete.imeiSV != 0 {
+		newimeiSV := InToByte(uint64(securityModeComplete.imeiSV))
+		ue.Pei = PeiToString(newimeiSV)
 	}
 	//TODO: AMF shall set the NAS COUNTs to zero if horizontal derivation of KAMF is performed
-	if securityModeComplete.NASMessageContainer != nil {
+	if securityModeComplete.hascontainer != false {
 		//AMF 应通过将包含在 NAS 消息容器 IE 中的 REGISTRATION REQUEST 消息视为触发该过程的消息来完成正在进行的注册过程。
 		//，则REGISTRATION REQUEST 消息中包含的 5GMM 能力 IE 指示“支持 S1 模式”并且 AMF 支持 N26 接口，AMF
 		//调用dispatch
@@ -101,4 +105,10 @@ func PeiToString(buf []byte) string {
 	}
 
 	return prefix + digitStr
+}
+func InToByte(n uint64) []byte {
+	x := uint64(n)
+	bytesBuffer := bytes.NewBuffer([]byte{})
+	binary.Write(bytesBuffer, binary.BigEndian, x)
+	return bytesBuffer.Bytes()
 }

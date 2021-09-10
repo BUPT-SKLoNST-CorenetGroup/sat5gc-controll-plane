@@ -72,10 +72,17 @@ func main() {
 			},
 			Tmsi: "1",
 		},
-		T3512Value:       60,
-		T3502Value:       60,
-		UeContextRequest: true,
-		Pei:              "imeisv-4370816125ffff51",
+		T3512Value:               60,
+		T3502Value:               60,
+		UeContextRequest:         true,
+		Pei:                      "imeisv-4370816125ffff51",
+		Suci:                     "suci-0-274-012-0001-0-01-00012080f6",
+		SecurityContextAvailable: true,
+		NgKsi: models.NgKsi{
+			Tsc: "0",
+			Ksi: 0x07,
+		},
+		MacFailed: true,
 	}
 	nas.InitUEFSM(&ue)
 	//testGetNasMessage(&ue)
