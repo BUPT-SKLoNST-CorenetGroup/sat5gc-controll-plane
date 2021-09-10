@@ -4,11 +4,11 @@
 #include "encode.h"
 #include "ngapIE.h"
 #include "ngapMsg.h"
-#include "./utils/utils.h"
+#include "utils/utils.h"
 #include <S-NSSAI.h>
 #include <aper_encoder.h>
 #include <malloc.h>
-#include "./utils/test.h"
+#include "utils/test.h"
 #include "asn/SupportedTAItem.h"
 #include "asn/TAC.h"
 #include "asn/PLMNIdentity.h"
@@ -26,7 +26,8 @@ uint8_t* transfer(uint8_t* str, int len){
     return result;
 }
 
-//int main() {
+int main() {
+    test_go_buildPDUSessionResourceSetupRequest();
 //    test()
 //    return 0;
 //}
@@ -97,4 +98,4 @@ uint8_t* transfer(uint8_t* str, int len){
 //
 //    ASN_STRUCT_FREE(asn_DEF_NGAP_PDU, pdu);
 //
-//}
+}

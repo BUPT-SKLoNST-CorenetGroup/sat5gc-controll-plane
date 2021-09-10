@@ -1040,7 +1040,7 @@ uint32_t IA_5g128aes_Calculate(char* data, uint32_t length){
     补充case
 */
 void secureMessageEncode(struct EncodeBuffer *encodeBuffer, struct SecureNasMessage *secureNasMessage){
-    printf("start/n");
+    printf("start\n");
     memset(encodeBuffer->buffer, '\0', MAX_BUFFER_SIZE);
     encodeBuffer->loc = &(encodeBuffer->buffer[0]);
     char *start = encodeBuffer->loc;
@@ -1056,7 +1056,7 @@ void secureMessageEncode(struct EncodeBuffer *encodeBuffer, struct SecureNasMess
 
     char* messageAuthenticationCodeOctet = encodeBuffer->loc;
     (encodeBuffer->loc)+=4;
-    printf("%lx %ul\n", *(encodeBuffer->loc - 1), encodeBuffer->loc);
+    printf("%lx %ul\n", *(encodeBuffer->loc - 4), encodeBuffer->loc);
 
     *(encodeBuffer->loc) = secureNasMessage->sequenceNumber;
     (encodeBuffer->loc)++;

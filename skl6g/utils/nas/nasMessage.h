@@ -1008,6 +1008,7 @@ struct ParamULNasTransport{
     uint8_t containerType;
 
     uint8_t pduSessionId;
+    uint8_t pduSessionId2;
     uint8_t requestType;
 
     // S-NSSAI

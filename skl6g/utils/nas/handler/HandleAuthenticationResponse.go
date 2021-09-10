@@ -23,7 +23,7 @@ func HandleAuthenticationResponse(ue *models.AMFUe, accessType models.AccessType
 	}
 	ue.T3560RetryTimes = 0
 	plainMsg1 := (*C.struct_DecodeStruct)(plainMsg)
-	authenticationResponse := (*C.struct_ParamSecureModeComplete)(plainMsg1.paramAuthenticationResponse)
+	authenticationResponse := (*C.struct_ParamAuthenticationResponse)(unsafe.Pointer(plainMsg1.paramAuthenticationResponse))
 	//检查RES正确性
 	var res1 uint64 = uint64(authenticationResponse.RES1)
 	ue.RES = res1

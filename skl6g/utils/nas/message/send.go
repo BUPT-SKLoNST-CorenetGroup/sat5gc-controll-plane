@@ -39,6 +39,7 @@ func SendDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ..
 				return err
 			}
 			NGAPMessage.SendPDUSessionResourceSetupRequest(ue.AMFRan, ue, nasMsg[0:msgLen])
+			//测试通过！！
 		}
 	}
 	return nil

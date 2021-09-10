@@ -132,26 +132,46 @@ func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args .
 	switch messageType {
 	case utils.PDUSessionEstablishmentAccept:
 		{
-			pduSessionId := args[0].(int32)
+			pduSessionId := 1
 			//payloadContainerType := args[1].(utils.PayloadContainer)
 			//n1MessageContainer := args[2].(models.N1MessageContainer)
+			var messagePDUSessionEstablishmentAccept *C.struct_MessageDLNASTransport
+			messagePDUSessionEstablishmentAccept = (*C.struct_MessageDLNASTransport)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_MessageDLNASTransport)))
+			messagePDUSessionEstablishmentAccept.extendedProtocolDiscriminator = C.MOBILITY_MANAGEMENT_MESSAGES
+			messagePDUSessionEstablishmentAccept.securityHeaderType = C.NOT_PROTECTED
+			messagePDUSessionEstablishmentAccept.messageType = C.DL_NAS_TRANSPORT
+			messagePDUSessionEstablishmentAccept.payloadContainerType = C.N1_SM_INFORMATION
 
-			var pDUSessionEstablishmentAccept *C.struct_PDUSessionEstablishmentAccept
-			pDUSessionEstablishmentAccept = (*C.struct_PDUSessionEstablishmentAccept)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_PDUSessionEstablishmentAccept)))
-			pDUSessionEstablishmentAccept.extendedProtocolDiscriminator = C.SESSION_MANAGEMENT_MESSAGES
-			pDUSessionEstablishmentAccept.pduSessionID = C.uint8_t(pduSessionId)
-			pDUSessionEstablishmentAccept.pti = 0x01
-			pDUSessionEstablishmentAccept.messageType = C.DL_NAS_TRANSPORT
-			pDUSessionEstablishmentAccept.sscModeValue = C.SSC1
+			var payloadContainer *C.struct_PayloadContainer
+			payloadContainer = (*C.struct_PayloadContainer)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_PayloadContainer)))
+			payloadContainer.length = 0x45
 
-			pDUSessionEstablishmentAccept.pduSessionTypeValue = C.IPV4
+			var containerPDUSessionEstablishmentAccept *C.struct_MessagePDUSessionEstablishmentAccept
+			containerPDUSessionEstablishmentAccept = (*C.struct_MessagePDUSessionEstablishmentAccept)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_MessagePDUSessionEstablishmentAccept)))
+			containerPDUSessionEstablishmentAccept.extendedProtocolDiscriminator = C.SESSION_MANAGEMENT_MESSAGES
+			containerPDUSessionEstablishmentAccept.pduSessionID = C.uint8_t(pduSessionId)
+			containerPDUSessionEstablishmentAccept.pti = 0x01
+			containerPDUSessionEstablishmentAccept.messageType = C.PDU_SESSION_ESTABLISHMENT_ACCEPT
+			containerPDUSessionEstablishmentAccept.sscModeValue = C.SSC1
+
+			//pduSessionType
+			var pduSessionType *C.struct_PDUSessionType
+			pduSessionType = (*C.struct_PDUSessionType)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_PDUSessionType)))
+
+			//pduSessionType.pduSessionTypeIEI = 134//不能直接用IEI，包里面没有，所以要填0
+			pduSessionType.pduSessionTypeIEI = 0x00
+			pduSessionType.pduSessionTypeValue = C.IPV4
+
+			//authorizedQoSRules
+			var authorizedQoSRules *C.struct_AuthorizedQoSRules
+			authorizedQoSRules = (*C.struct_AuthorizedQoSRules)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_AuthorizedQoSRules)))
+			authorizedQoSRules.length = 0x09 //写死
 
 			//qosRules
 			var qosRules *C.struct_QoSRules
 			qosRules = (*C.struct_QoSRules)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_QoSRules)))
-			pDUSessionEstablishmentAccept.qosRules = qosRules
+			authorizedQoSRules.qosRules = qosRules
 			qosRules.qosRuleIdentifier = 0x01
-			qosRules.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
 			qosRules.length = 0x06
 			qosRules.ruleOperationCode = C.CREATE_NEW_QoS_RULE
 			qosRules.dqr = C.THE_DEFAULT_QoS_RULE
@@ -161,8 +181,9 @@ func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args .
 			packetFilter = (*C.struct_PacketFilter)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_PacketFilter)))
 			packetFilter.packetFilterDirection = C.BIDIRECTIONAL
 			packetFilter.packetFilterIdentifier = 0x01
-			qosRules.PacketFilter = packetFilter
-
+			packetFilter.length = 0x01
+			packetFilter.packetFilterComponent = C.MATCH_ALL_TYPE
+			qosRules.packetfilter = packetFilter
 			qosRules.QoSRulePrecedence = 0xff
 			qosRules.segeretion = C.SEGERETION_NOT_REQUESTED
 			qosRules.qfi = C.QFI9
@@ -170,46 +191,41 @@ func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args .
 			//sessionAMBR
 			var sessionAMBR *C.struct_SessionAMBR
 			sessionAMBR = (*C.struct_SessionAMBR)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_SessionAMBR)))
-			pDUSessionEstablishmentAccept.sessionAMBR = sessionAMBR
-			sessionAMBR.sessionAMBRIEI = 0x06 //这里用的是长度，不知道对不对
+			sessionAMBR.sessionAMBRIEI = 0x00 //这里不用IEI，因为包里面不存在，故置为0
+			sessionAMBR.length = 0x06
 			sessionAMBR.unitDownlink = C.VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_1KBPS
 			sessionAMBR.sessionAMBRDownlink = 0x03e8
-			sessionAMBR.UNITforAMBR = C.VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_1KBPS
+			sessionAMBR.unitUplink = C.VALUE_IS_INCREMENTED_IN_MULTIPLES_OF_1KBPS
 			sessionAMBR.sessionAMBRUplink = 0x03e8
 
 			//fivegsmcause
-			var fivegsmcause *C.struct_Fivegsmcause
-			fivegsmcause = (*C.struct_Fivegsmcause)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_Fivegsmcause)))
-			pDUSessionEstablishmentAccept.fivegsmcause = fivegsmcause
-			fivegsmcause.fiveGSMCIEI = 0x32
+			var fivegsmcause *C.struct_FiveGSMCause
+			fivegsmcause = (*C.struct_FiveGSMCause)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_FiveGSMCause)))
+			fivegsmcause.fiveGSMCIEI = 0x59
 			fivegsmcause.fiveG_SMCause = C.SMC_PDU_SESSION_TYPE_IPV4_ONLY_ALLOWED
 
+			//pduAddress
 			var pduAddress *C.struct_PDUAddress
 			pduAddress = (*C.struct_PDUAddress)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_PDUAddress)))
-			pDUSessionEstablishmentAccept.pduAddress = pduAddress
 			pduAddress.pduAddressIEI = 0x29
-			pduAddress.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
 			pduAddress.length = 0x05
 			pduAddress.pduSessionType = C.IPV4
 			pduAddress.pduAddressInformation = 0x3c3c0001
 
+			//snssai
 			var snssai *C.struct_SNSSAI
 			snssai = (*C.struct_SNSSAI)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_SNSSAI)))
-			pDUSessionEstablishmentAccept.snssai = snssai
 			snssai.snssaiIEI = 0x22
 			snssai.lengthofSNNASI = C.SST_AND_SD
-			snssai.sst = 0x01    //写死了
-			snssai.sd = 0x010203 //写死了
-			snssai.hsst = 0x0    //补充
-			snssai.hsd = 0x0     //补充
+			snssai.sstValue = 0x01010203
 
+			//qosFlowDescription
 			var qosFlowDescription *C.struct_QoSFlowDescription
 			qosFlowDescription = (*C.struct_QoSFlowDescription)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_QoSFlowDescription)))
-			pDUSessionEstablishmentAccept.qosFlowDescription = qosFlowDescription
 			qosFlowDescription.qosFlowDescriptionIEI = 0x79
-			qosFlowDescription.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
-			qosFlowDescription.length = 0x06
+			qosFlowDescription.length = 0x0006
 
+			//qosFlowDescriptionUnit
 			var qosFlowDescriptionUnit *C.struct_QoSFlowDescriptionUnit
 			qosFlowDescriptionUnit = (*C.struct_QoSFlowDescriptionUnit)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_QoSFlowDescriptionUnit)))
 			qosFlowDescription.qosFlowDescriptionUnit = qosFlowDescriptionUnit
@@ -217,25 +233,52 @@ func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args .
 			qosFlowDescriptionUnit.operationcode = C.CREATE_NEW_QoS_FLOW_DESCRIPTION
 			qosFlowDescriptionUnit.evalue = C.INCLUDED_OR_NOT_INCLUDED_IN_CREATE_AND_DELETE_OR_REPLACEMENT_IN_MODIFY
 			qosFlowDescriptionUnit.parameterNumber = 0x01
-			qosFlowDescriptionUnit.parameterList = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
-			qosFlowDescriptionUnit.parameterList = 0x09
 
+			var parameterList *C.struct_ParameterList
+			parameterList = (*C.struct_ParameterList)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_ParameterList)))
+			qosFlowDescriptionUnit.parameterList = parameterList
+			parameterList.parameterIdentifier = 0x01
+			parameterList.length = 0x01
+			var parameterContent C.uint8_t = 0x09
+			parameterList.parameterContent = &parameterContent
+
+			//protocolConfigurationOptions
 			var protocolConfigurationOptions *C.struct_ExtendedProtocolConfigurationOptions
 			protocolConfigurationOptions = (*C.struct_ExtendedProtocolConfigurationOptions)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_ExtendedProtocolConfigurationOptions)))
-			pDUSessionEstablishmentAccept.protocolConfigurationOptions = protocolConfigurationOptions
 			protocolConfigurationOptions.IEI = 0x7b
-			protocolConfigurationOptions.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
-			protocolConfigurationOptions.length = 0x08
-			protocolConfigurationOptions.linkdirection = 0x00 //不知道怎么写
-			protocolConfigurationOptions.containerId = 0x000d
+			protocolConfigurationOptions.length = 0x0008
+			protocolConfigurationOptions.configurationProtocol = C.FOR_USE_WITH_IP
+			protocolConfigurationOptions.protocolID = 0x000d
+			protocolConfigurationOptions.idLength = 0x04
+			protocolConfigurationOptions.idContent = 0x08080808
 
+			//dnn
 			var dnn *C.struct_DNN
 			dnn = (*C.struct_DNN)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_DNN)))
-			pDUSessionEstablishmentAccept.dnn = dnn
 			dnn.DNNIEI = 0x25
-			dnn.DNNLength = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
 			dnn.DNNLength = 0x09
-			dnn.DNNValue = C.CString("internet")
+			dnn.DNNValue = 0x08696e7465726e65
+			dnn.DNNValueLast = 0x74
+
+			containerPDUSessionEstablishmentAccept.pduSessionType = pduSessionType
+			containerPDUSessionEstablishmentAccept.authorizedQoSRules = authorizedQoSRules
+			containerPDUSessionEstablishmentAccept.sessionAMBR = sessionAMBR
+			containerPDUSessionEstablishmentAccept.fivegsmcause = fivegsmcause
+			containerPDUSessionEstablishmentAccept.pduAddress = pduAddress
+			containerPDUSessionEstablishmentAccept.snssai = snssai
+			containerPDUSessionEstablishmentAccept.qosFlowDescription = qosFlowDescription
+			containerPDUSessionEstablishmentAccept.protocolConfigurationOptions = protocolConfigurationOptions
+			containerPDUSessionEstablishmentAccept.dnn = dnn
+
+			payloadContainer.containerPDUSessionEstablishmentAccept = containerPDUSessionEstablishmentAccept
+
+			var pduSessionIdentity *C.struct_PDUSessionIdentity
+			pduSessionIdentity = (*C.struct_PDUSessionIdentity)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_PDUSessionIdentity)))
+			pduSessionIdentity.PDUSessionIEI = 0x12
+			pduSessionIdentity.PDUSessionValue = 0x01
+
+			messagePDUSessionEstablishmentAccept.payloadContainer = payloadContainer
+			messagePDUSessionEstablishmentAccept.pduSessionIdentity = pduSessionIdentity
 
 			var encodeBuf *C.struct_EncodeBuffer
 			encodeBuf = (*C.struct_EncodeBuffer)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_EncodeBuffer)))
@@ -249,7 +292,7 @@ func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args .
 			secureMessage.sequenceNumber = 0x02
 			secureMessage.messageAuthenticationCode = 0x331fd6b9
 			secureMessage.messageType = C.PDU_SESSION_ESTABLISHMENT_ACCEPT
-			secureMessage.plainNasMessage = unsafe.Pointer(pDUSessionEstablishmentAccept)
+			secureMessage.plainNasMessage = unsafe.Pointer(messagePDUSessionEstablishmentAccept)
 			C.secureMessageEncode(encodeBuf, secureMessage)
 
 			pduLen := int(encodeBuf.len)
@@ -317,7 +360,7 @@ func BuildSecurityModeCommand(ue *models.AMFUe, accessType models.AccessType) ([
 	nasSecurityAlgorithms.iaAlgorithm = 0x02 //.uint8_t(ue.IntegrityAlg)
 	securityModeCommand.selectedNasSecurityAlgorithm = nasSecurityAlgorithms
 
-	securityModeCommand.ngSKI = ue.NgKsi
+	//securityModeCommand.ngSKI = ue.NgKsi
 
 	var replayedUESecurityCapability *C.struct_UESecurityCapability
 	replayedUESecurityCapability = (*C.struct_UESecurityCapability)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_UESecurityCapability)))

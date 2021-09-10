@@ -7,6 +7,9 @@ package message
 #include "../ngapMsg.h"
 #include "../asn/OCTET_STRING.h"
 #include <stdlib.h>
+long ** allocLongArray(int ln) { return (long**) malloc(ln * sizeof(long*)); }
+uint8_t ** allocUint8Array(int ln) { return (uint8_t**) malloc(ln * sizeof(uint8_t*)); }
+
 */
 import "C"
 import (
@@ -217,65 +220,75 @@ func BuildDownLinkNasTransport(ue *models.AMFUe, nasMsg []byte) ([]byte, error) 
 
 // todo 构建PDUSessionResourceSetupRequest
 func BuildPDUSessionResourceSetupRequest(ue *models.AMFUe, nasMsg []byte) ([]byte, error) {
+	fmt.Println("I am in BuildPDUSessionResourceSetupRequest")
 	var result *C.OCTET_STRING_t
 	result = (*C.OCTET_STRING_t)(unsafe.Pointer(C.calloc(1, C.sizeof_OCTET_STRING_t)))
 	var transportLayerAddress = [4]C.uint8_t{0x7f, 0x00, 0x00, 0x08} //const
 	var gtpTEID = [4]C.uint8_t{0, 0, 0, 1}
 
-	var pduSesssionType C.struct_PDUSessionType_t = 0
-	var qosFlowIdentifier [1]C.struct_QosFlowIdentifier_t
+	var pduSesssionType C.PDUSessionType_t = 0
+	var qosFlowIdentifier [1]C.QosFlowIdentifier_t
 	qosFlowIdentifier[0] = 0
-	var fiveQi [1]C.struct_FiveQI_t
+	var fiveQi [1]C.FiveQI_t
 	fiveQi[0] = 9
-	var priorityLevelArp [1]C.struct_PriorityLevelARP_t
+	var priorityLevelArp [1]C.PriorityLevelARP_t
 	priorityLevelArp[0] = 15
-	var preEmptionCapability [1]C.struct_Pre_emptionCapability_t
+	var preEmptionCapability [1]C.Pre_emptionCapability_t
 	preEmptionCapability[0] = 0
-	var preEmptionVulnerability [1]C.struct_Pre_emptionVulnerability_t
+	var preEmptionVulnerability [1]C.Pre_emptionVulnerability_t
 	preEmptionVulnerability[0] = 0
-	C.buildPDUSessionResourceSetupRequestTransfer(result, transportLayerAddress, gtpTEID, pduSesssionType, qosFlowIdentifier, fiveQi, priorityLevelArp, preEmptionCapability, preEmptionVulnerability, 1)
+	if C.buildPDUSessionResourceSetupRequestTransfer(result, &transportLayerAddress[0], &gtpTEID[0], pduSesssionType,
+		&qosFlowIdentifier[0], &fiveQi[0], &priorityLevelArp[0], &preEmptionCapability[0], &preEmptionVulnerability[0], 1) < 0 {
+		fmt.Println("error")
+	}
 
 	var amfUeNgapId C.long = 1
 	var ranUeNgapId C.ulong = 1
 	var pduSessionId [1]C.long
 	pduSessionId[0] = 1
 	pDUSessionNAS_PDU := [1]*C.char{} //const
-	pDUSessionNAS_PDU[0] = C.CString("123456789")
+	pDUSessionNAS_PDU[0] = (*C.char)(C.CBytes(nasMsg))
 	var nasLen [1]C.int
-	nasLen[0] = 9
-	var nssai1 C.struct_ngap_NSSAI
+	nasLen[0] = C.int(len(nasMsg))
+	var nssai1 *C.struct_ngap_NSSAI
 	nssai1 = (*C.struct_ngap_NSSAI)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_ngap_NSSAI)))
 	nssai1.SST = C.CString("01")
 	nssai1.SSTLen = 2
 	nssai1.SD = C.CString("010203")
 	nssai1.SDLen = 6
 	var snssai [1]C.struct_ngap_NSSAI
-	snssai[0] = nssai1
-	var array_transportLayerAddress [1]*C.uint8_t
-	array_transportLayerAddress[0] = &transportLayerAddress
-	var array_gtpTEID [1]*C.uint8_t
-	array_gtpTEID[0] = &gtpTEID
+	snssai[0] = *nssai1
+	var array_transportLayerAddress = C.allocUint8Array(1)
+	*array_transportLayerAddress = &transportLayerAddress[0]
+	//var array_gtpTEID [1]*C.uint8_t
+	var array_gtpTEID = C.allocUint8Array(1)
+	*array_gtpTEID = &gtpTEID[0]
 	var array_pduSessionType [1]C.long
 	array_pduSessionType[0] = pduSesssionType
-	var array_qosFlowIdentifier [1]*C.long
-	array_qosFlowIdentifier[0] = (*C.long)(qosFlowIdentifier)
-	var array_fiveQI [1]*C.long
-	array_fiveQI[0] = (*C.long)(fiveQi)
-	var array_priorityLevelArp [1]*C.long
-	array_priorityLevelArp[0] = (*C.long)(priorityLevelArp)
-	var array_preEmptionCapability [1]*C.long
-	array_preEmptionCapability[0] = (*C.long)(preEmptionCapability)
-	var array_preEmptionVulnerability [1]*C.long
-	array_preEmptionVulnerability[0] = (*C.long)(preEmptionVulnerability)
+	//var array_qosFlowIdentifier [1]*C.long
+	var array_qosFlowIdentifier = C.allocLongArray(1)
+	*array_qosFlowIdentifier = &qosFlowIdentifier[0]
+	//var array_fiveQI [1]*C.long
+	var array_fiveQI = C.allocLongArray(1)
+	*array_fiveQI = &fiveQi[0]
+	//var array_priorityLevelArp [1]*C.long
+	var array_priorityLevelArp = C.allocLongArray(1)
+	*array_priorityLevelArp = &priorityLevelArp[0]
+	//var array_preEmptionCapability [1]*C.long
+	var array_preEmptionCapability = C.allocLongArray(1)
+	*array_preEmptionCapability = &preEmptionCapability[0]
+	//var array_preEmptionVulnerability [1]*C.long
+	var array_preEmptionVulnerability = C.allocLongArray(1)
+	*array_preEmptionVulnerability = &preEmptionVulnerability[0]
 	var qosFlowSetupRequestLen C.int = 1
 	var array_qosFlowSetupRequestLen [1]C.int
 	array_qosFlowSetupRequestLen[0] = qosFlowSetupRequestLen
 
-	pdu := C.go_buildPDUSessionResourceSetupRequest(amfUeNgapId, ranUeNgapId, pduSessionId, pDUSessionNAS_PDU, nasLen,
-		snssai, array_transportLayerAddress, array_gtpTEID,
-		array_pduSessionType, array_qosFlowIdentifier, array_fiveQI,
+	pdu := C.go_buildPDUSessionResourceSetupRequest(amfUeNgapId, ranUeNgapId, &pduSessionId[0], &pDUSessionNAS_PDU[0], &nasLen[0],
+		&snssai[0], array_transportLayerAddress, array_gtpTEID,
+		&array_pduSessionType[0], array_qosFlowIdentifier, array_fiveQI,
 		array_priorityLevelArp, array_preEmptionCapability,
-		array_preEmptionVulnerability, array_qosFlowSetupRequestLen, 1)
+		array_preEmptionVulnerability, &array_qosFlowSetupRequestLen[0], 1)
 	if pdu == nil {
 		return nil, errors.New("go_buildPDUSessionResourceSetupRequest error")
 	}
