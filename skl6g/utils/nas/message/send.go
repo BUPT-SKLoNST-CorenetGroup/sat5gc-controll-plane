@@ -33,7 +33,8 @@ func SendDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ..
 	switch messageType {
 	case utils.PDUSessionEstablishmentAccept:
 		{
-			nasMsg, msgLen, err := BuildDLNasTransport(ue, messageType, args)
+			p := args[0].(int)
+			nasMsg, msgLen, err := BuildDLNasTransport(ue, messageType, p)
 			if err != nil {
 				AMFHandler.Logger.Error("[NAS]Send DL Nas Transport err", zap.Error(err))
 				return err
