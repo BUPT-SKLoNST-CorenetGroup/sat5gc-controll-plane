@@ -1095,7 +1095,7 @@ NGAP_PDU_t *go_buildNGSetupResponse(const char *amfName,
 NGAP_PDU_t *
 go_buildDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu, int nasLen) {
     NGAP_PDU_t *downlinkNasTransport;
-    downlinkNasTransport = newDownlinkNASTransport(amfUeNgapId, ranUeNgapId, nasPdu, 0);
+    downlinkNasTransport = newDownlinkNASTransport(amfUeNgapId, ranUeNgapId, nasPdu, nasLen);
     return downlinkNasTransport;
 }
 
