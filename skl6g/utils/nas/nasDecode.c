@@ -414,11 +414,11 @@ void ieFiveGSMobileIdentityDecode(char** stream, struct DecodeStruct *decodeBuff
     len--;
 
     uint8_t typeIdentity = (**stream) & 0x0F;
-    
+    decodeBuffer->paramRegistrationRequest->identityType = typeIdentity;
     switch(typeIdentity){
         case SUCI:{
             uint8_t supiFormat = (**stream) & 0xF0;
-            
+            decodeBuffer->paramRegistrationRequest->supiFormat = supiFormat;
             switch (supiFormat)
             {
                 case IMSI:{
@@ -450,6 +450,7 @@ void ieFiveGSMobileIdentityDecode(char** stream, struct DecodeStruct *decodeBuff
                     mnc = (int)((decodeBuffer->paramRegistrationRequest->mnc >> 4) & 0x0F )* 10 + mnc;
                     if(mncjdg != 0xF0)
                         mnc = mnc * 10 + (int)(mncjdg >> 4);
+                    decodeBuffer->paramRegistrationRequest->mnc = mnc;
                     //Routing indicator digit
                     (*stream)++;
                     len--;
