@@ -1,4 +1,4 @@
-//#include"nasEncode.h"
+#include"nasEncode.h"
 #include"nasDecode.h"
 #include "nasEncode.h"
 #include<stdio.h>
@@ -457,6 +457,7 @@ int main(){
     * PDU Session Establishment Accept
     * 7e02331fd6b9027e00680100452e0101c211000901000631310101ff09060103e80103e859322905013c3c00012204010102037900060920410101097b000880000d0408080808250908696e7465726e65741201
     * 7e02331fd6b9027e00680100452e0101c211000901000631310101ff09060103e80103e859322905013c3c00012204010102037900060920410101097b000880000d0408080808250908696e7465726e65741201
+    * 7e02331fd6b9027e00680100452e0101c211000901000631310101ff09060103e80103e859322905013c3c00012204010102037900060920410101097b000880000d0408080808250908696e7465726e65741201
     */
    struct SecureNasMessage *secureMessage;
    secureMessage = calloc(1,sizeof(struct SecureNasMessage));
@@ -617,8 +618,7 @@ int main(){
    messagePDUSessionEstablishmentAccept->pduSessionIdentity = pduSessionIdentity;
     printf("log out 2!\n");
    secureMessage->plainNasMessage = messagePDUSessionEstablishmentAccept;
-   secureMessageEncode(encodeBuffer, secureMessage);
-
+   secureMessageEncode(encodeBuffer,secureMessage);
    fprintf(stderr, "%lu\n", encodeBuffer->len);
    for(int i=0;i<encodeBuffer->len;i++){
        printf("%.2lx",(uint8_t)encodeBuffer->buffer[i]);
