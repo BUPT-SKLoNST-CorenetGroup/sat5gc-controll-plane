@@ -94,9 +94,11 @@ func beforeStartSecurityMode(event *fsm.Event) {
 }
 
 func startSecurityMode(event *fsm.Event) {
+	AMFHandler.Logger.Debug("[NAS]start security mode")
 	ue := event.Args[0].(*models.AMFUe)
 	if ue.SecurityContextIsValid() {
 		AMFHandler.Logger.Debug("UE has a valid security context - skip security mode control procedure")
+		// todo 这是错的
 		ue.NASFSM.Event("securityModeSuccess", ue, ue.NASFSM.Current())
 	} else {
 		// Select enc/int algorithm based on ue security capability & amf's policy,
@@ -113,9 +115,8 @@ func securityModeSuccess(event *fsm.Event) {
 }
 
 func AuthSuccess(event *fsm.Event) {
-	ue := event.Args[0].(*models.AMFUe)
-	AMFHandler.Logger.Debug("AuthSuccess")
-	ue.NASFSM.Event("StartSecurityMode", ue, ue.NASFSM.Current())
+	//ue := event.Args[0].(*models.AMFUe)
+	AMFHandler.Logger.Debug("[NAS]AuthSuccess")
 }
 
 func initRegistrationSuccess(event *fsm.Event) {

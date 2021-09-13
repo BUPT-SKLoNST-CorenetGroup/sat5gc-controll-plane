@@ -24,14 +24,16 @@ import (
 	config2 "source/skl6g/config"
 	"source/skl6g/nf_services/amf/models"
 	models2 "source/skl6g/nf_services/smf/models"
+	"strconv"
 )
 
 var AMFContext models.AMFContext
 var ChinaMCC = "460"                                        //中国的MNC
 var ChinaMobileMNC = []string{"00", "02", "04", "07", "08"} //中国移动的MNC
 var Logger *zap.Logger
-var FilePath = "../log/" //Log文件路径
-var AMFUENGAPIDGenerator = autoinc.New(0, 1, 1)
+var FilePath = "../../../log/" //Log文件路径
+var AMFUENGAPIDGenerator = autoinc.New(1, 1, 1)
+var TMSIGenerator = autoinc.New(1, 1, 1)
 
 //Init customized
 //功能:初始化AMF相关数据结构和功能
@@ -62,7 +64,8 @@ func getEncoder() zapcore.Encoder {
 //功能:初始化logger
 func initLogger(fileName string) *zap.Logger {
 	encoder := getEncoder()
-	file, _ := os.Create(FilePath + fileName)
+	//file, _ := os.Create(FilePath + fileName)
+	file, _ := os.Create(fileName)
 	writeSyncer := zapcore.AddSync(file)
 	core := zapcore.NewCore(encoder, writeSyncer, zapcore.DebugLevel)
 	logger := zap.New(core, zap.AddCaller())
@@ -179,7 +182,7 @@ func initUeContext(port string) {
 		Tmsi:       "00000000",
 	}
 	ueContext := models.AMFUe{
-		NASFSM:nil,
+		NASFSM: nil,
 
 		PlmnId:              generateRandomPlmnId(),
 		Supi:                TransferSupi(supi),
@@ -194,14 +197,13 @@ func initUeContext(port string) {
 		AmfUeNgapId: 1, //参考free5gc
 
 		Location:         models.UserLocation{},
-		RegistrationArea: make([]models2.Tai,0),
+		RegistrationArea: make([]models2.Tai, 0),
 
-		UeContextRequest:false,
-		RRCEstalishmentCause:"",
+		UeContextRequest:     false,
+		RRCEstalishmentCause: "",
 
 		ServingAmfChanged:        false,
 		UeContextTransferReqData: nil,
-
 
 		AccessType:    map[models.AccessType]bool{models.G3PP_ACCESS: true, models.NON_3_GPP_ACCESS: false},
 		SmContextList: make(map[int32]*models.SmContext),
@@ -235,7 +237,9 @@ func RANUEFindbyRANUENGAPID(ran *models.AMFRan, ranUENGAPID int64) *models.AMFUe
 
 //功能：在对应的ran中建立一个新的ranue并进行对应的初始化
 func NewRANUE(ran *models.AMFRan, ranuengapid int64) (*models.AMFUe, error) {
-	ranUE := models.AMFUe{}
+	ranUE := models.AMFUe{
+		AccessType: map[models.AccessType]bool{models.G3PP_ACCESS: true, models.NON_3_GPP_ACCESS: false}, //默认方式都是3gpp access
+	}
 
 	amfuengapid, ok := AMFUENGAPIDGenerator.ID()
 	if ok == false {
@@ -246,5 +250,22 @@ func NewRANUE(ran *models.AMFRan, ranuengapid int64) (*models.AMFUe, error) {
 	ranUE.AmfUeNgapId = amfuengapid
 	ranUE.AMFRan = ran
 	ran.RANUe[ranuengapid] = &ranUE //这里函数返回后会不会自动释放ranUE呢？
+
+	//set ue.GUTI
+	ranUE.Guti.AmfId.AmfSetId = AMFContext.AmfId.AmfSetId
+	ranUE.Guti.AmfId.AmfPointer = AMFContext.AmfId.AmfPointer
+	ranUE.Guti.AmfId.AmfRegionId = AMFContext.AmfId.AmfRegionId
+	//暂时定死吧
+	ranUE.Guti.PlmnId.Mcc = "208"
+	ranUE.Guti.PlmnId.Mnc = "93"
+	//ranUE.Guti.PlmnId.Mnc = AMFContext.ServedGUAMIList[0].PlmnId.Mnc
+	//ranUE.Guti.PlmnId.Mcc = AMFContext.ServedGUAMIList[0].PlmnId.Mcc
+	tmsi, ok := TMSIGenerator.ID()
+	if ok == false {
+		Logger.Error("[NGAP]Allocate AMF UE NGAP ID error")
+		return nil, errors.New("Allocate AMF UE NGAP ID error")
+	}
+	ranUE.Guti.Tmsi = strconv.FormatInt(tmsi, 10)
+
 	return &ranUE, nil
 }

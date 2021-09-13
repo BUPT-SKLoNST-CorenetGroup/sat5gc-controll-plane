@@ -75,7 +75,7 @@ func BuildNGSetupResponse() ([]byte, error) {
 	if buffer == nil {
 		return nil, errors.New("encode error")
 	}
-	fmt.Printf("%x", C.GoBytes(unsafe.Pointer(buffer), 53))
+	//fmt.Printf("%x", C.GoBytes(unsafe.Pointer(buffer), 53))
 
 	msg := C.GoBytes(unsafe.Pointer(buffer), *(*C.int)(unsafe.Pointer(length)))
 	C.free(unsafe.Pointer(buffer))
@@ -299,7 +299,7 @@ func BuildPDUSessionResourceSetupRequest(ue *models.AMFUe, nasMsg []byte) ([]byt
 	if buffer == nil {
 		return nil, errors.New("encode error")
 	}
-	fmt.Printf("%x", C.GoBytes(unsafe.Pointer(buffer), 53))
+	//fmt.Printf("%x", C.GoBytes(unsafe.Pointer(buffer), 53))
 
 	msg := C.GoBytes(unsafe.Pointer(buffer), *(*C.int)(unsafe.Pointer(length)))
 	C.free(unsafe.Pointer(buffer))

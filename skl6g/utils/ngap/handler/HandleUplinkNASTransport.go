@@ -56,5 +56,5 @@ func HandleUplinkNASTransport(ran *models2.AMFRan, pdu unsafe.Pointer) {
 
 	//todo: 调用handleNAS函数，进行nas pdu的处理
 	var procedureCode C.int = 46
-	nas.HandleNAS(ranUE, unsafe.Pointer(procedureCode), C.GoBytes(unsafe.Pointer(nASPDU.buf), C.int(nASPDU.size)))
+	nas.HandleNAS(ranUE, unsafe.Pointer(&procedureCode), C.GoBytes(unsafe.Pointer(nASPDU.buf), C.int(nASPDU.size)))
 }

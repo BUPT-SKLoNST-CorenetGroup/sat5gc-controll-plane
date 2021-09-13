@@ -40,5 +40,6 @@ func HandleAuthenticationResponse(ue *models.AMFUe, accessType models.AccessType
 	AMFHandler.Logger.Debug("ue.DerivateKamf()" + ue.Kamf)
 	//AuthSuccess
 	ue.NASFSM.Event("AuthSuccess", ue, ue.NASFSM.Current())
+	ue.NASFSM.Event("StartSecurityMode", ue, ue.NASFSM.Current())
 	return nil
 }

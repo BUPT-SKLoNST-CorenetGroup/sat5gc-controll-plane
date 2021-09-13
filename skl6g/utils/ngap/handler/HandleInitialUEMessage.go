@@ -67,12 +67,14 @@ func HandleInitialUEMessage(ran *models2.AMFRan, pdu unsafe.Pointer) {
 
 	//todo: 也许需要存储对应的intialUEMESSAGE
 
+
+
 	nASPDU := C.getInitialUEMessage_NAS_PDU(msg)
 	if nASPDU == nil {
 		handler2.Logger.Error("[NGAP]Initial UE Message: lack of NAS PDU")
 	} else {
 		//todo: handle NAS 提供参数（ranUE，ngap_TYPE C.long, nasPDU）
 		var procedureCode C.int = 15
-		nas.HandleNAS(ranUE, unsafe.Pointer(procedureCode), C.GoBytes(unsafe.Pointer(nASPDU.buf), C.int(nASPDU.size)))
+		nas.HandleNAS(ranUE, unsafe.Pointer(&procedureCode), C.GoBytes(unsafe.Pointer(nASPDU.buf), C.int(nASPDU.size)))
 	}
 }
