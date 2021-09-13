@@ -659,7 +659,7 @@ void ieNasSecurityAlgorithmsEncode(char** stream, struct NasSecurityAlgorithms *
 
 
 void ieIMEISVEncode(char** stream, struct IMEISVRequest *imeiSV){
-    char octet = imeiSV->ieId == (uint8_t)0x00 ? (uint8_t)0x0E : imeiSV->ieId;
+    char octet = IMEISV_REQUEST==0x0E ? IMEISV_REQUEST: 0x0E;
     octet = (uint8_t)(octet << 4) + imeiSV->requestContent;
     **stream = octet;
     (*stream)++;
