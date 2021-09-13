@@ -40,6 +40,7 @@ void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *de
         case AUTHENTICATION_RESPONSE:messageAuthenticationResponseDecode(encodeBuffer,decodebuffer);break;
         case SECURITY_MODE_COMPLETE:messageSecurityModeCompleteDecode(encodeBuffer,decodebuffer);break;
         case REGISTRATION_COMPLETE:messageRegistrationCompleteDecode(encodeBuffer,decodebuffer);break;
+        case UL_NAS_TRANSPORT:messageULNasTransportDecode(encodeBuffer,decodebuffer);break;
         default: fprintf(stderr, "MessageType Error!\n");break;
         //default: printf("%u", (uint8_t)decodebuffer->messageType);break;
     }
@@ -260,14 +261,14 @@ void messageULNasTransportDecode(struct EncodeBuffer *encodeBuffer, struct Decod
     if(decodeBuffer->paramULNasTransport== NULL){
         decodeBuffer->paramULNasTransport = (struct ParamULNasTransport *)calloc(1, sizeof(struct ParamULNasTransport));
     }
-
+    
     decodeBuffer->paramULNasTransport->extendedProtocolDiscriminator = decodeBuffer->extendedProtocolDiscriminator;
 
     uint8_t securityType = decodeBuffer->securityHeader;
 
     uint8_t messageType = *(encodeBuffer->loc);
-    if(messageType != REGISTRATION_COMPLETE){
-        fprintf(stderr, "Incompatible message type for REGISTRATION_COMPLETE - %.2lx\n", messageType);
+    if(messageType != UL_NAS_TRANSPORT){
+        fprintf(stderr, "Incompatible message type for UL_NAS_TRANSPORT - %.2lx\n", messageType);
         return;
     }
     else{
@@ -277,9 +278,11 @@ void messageULNasTransportDecode(struct EncodeBuffer *encodeBuffer, struct Decod
     decodeBuffer->paramULNasTransport->messageType = messageType;
 
     decodeBuffer->paramULNasTransport->containerType = *(encodeBuffer->loc);
-    if(decodeBuffer->paramULNasTransport->containerType){
-
-    }
+    // if(decodeBuffer->paramULNasTransport->containerType){
+        
+    // }
+    
+    (encodeBuffer->loc)++;
 
     messagePDUSessionEstablishmentDecode(encodeBuffer, decodeBuffer);
 
@@ -291,9 +294,11 @@ void messageULNasTransportDecode(struct EncodeBuffer *encodeBuffer, struct Decod
 
 void messagePDUSessionEstablishmentDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
     
-    uint8_t len = *(encodeBuffer->loc);
+    uint16_t len = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
-
+    len = len << 8 | *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+    
     char *start = encodeBuffer->loc;
     if(decodeBuffer->paramPDUSessionEstablishmentRequst == NULL){
         decodeBuffer->paramPDUSessionEstablishmentRequst = (struct ParamPDUSessionEstablishmentRequst *)calloc(1, sizeof(struct ParamPDUSessionEstablishmentRequst));
@@ -301,20 +306,30 @@ void messagePDUSessionEstablishmentDecode(struct EncodeBuffer *encodeBuffer, str
 
     decodeBuffer->paramPDUSessionEstablishmentRequst->extendedProtocolDiscriminator = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
-
+    
     decodeBuffer->paramPDUSessionEstablishmentRequst->pduSessionId = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
-
+    
     decodeBuffer->paramPDUSessionEstablishmentRequst->pti = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
 
+
+    uint8_t messageType = *(encodeBuffer->loc);
+    if(messageType != PDU_SESSION_ESTABLISHMENT_REQUEST){
+        fprintf(stderr, "Incompatible message type for PDU_SESSION_ESTABLISHMENT_REQUEST - %.2lx\n", messageType);
+        return;
+    }
+    else{
+        (encodeBuffer->loc)++;
+    }
+    
     decodeBuffer->paramPDUSessionEstablishmentRequst->integrityProtectionMaximumDataRateforUplink = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
-
+    
     decodeBuffer->paramPDUSessionEstablishmentRequst->integrityProtectionMaximumDataRateforDownlink = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
     
-    while((encodeBuffer->loc) - start < len ){
+    while(encodeBuffer->loc - start < len){
         ieDecode(&(encodeBuffer->loc), decodeBuffer);
     }
 }
@@ -322,7 +337,6 @@ void messagePDUSessionEstablishmentDecode(struct EncodeBuffer *encodeBuffer, str
 
 int ieDecode(char** stream, struct DecodeStruct *decodeBuffer){
     uint8_t ieType = **stream;
-
     switch((uint8_t)ieType){
         case (uint8_t)0x77:
             ieFiveGSMobileIdentityDecode(stream, decodeBuffer);break;
@@ -600,13 +614,10 @@ void ieNSSAIDecode(char** stream, struct DecodeStruct *decodeBuffer){
             uint32_t sd = **stream;
             (*stream)++;
 
-            sd = sd << 8 + **stream;
+            sd = sd << 8 | **stream;
             (*stream)++;
 
-            sd = sd << 8 + **stream;
-            (*stream)++;
-
-            sd = sd << 8 + **stream;
+            sd = sd << 8 | **stream;
             (*stream)++;
 
             decodeBuffer->paramULNasTransport->sd = sd;
@@ -677,7 +688,7 @@ void ieExtendedProtocolConfigurationOptionDecode(char **stream, struct DecodeStr
 
     uint16_t len = **stream;
     (*stream)++;
-    len = len << 8 + **stream;
+    len = len << 8 | **stream;
     (*stream)++;
 
     if(len != (uint16_t)7){
@@ -689,9 +700,9 @@ void ieExtendedProtocolConfigurationOptionDecode(char **stream, struct DecodeStr
 
     uint16_t protocolContainerId1 = **stream;
     (*stream)++;
-    protocolContainerId1 = protocolContainerId1 << 8 + **stream;
+    protocolContainerId1 = protocolContainerId1 << 8 | **stream;
     (*stream)++;
-
+    
     if(protocolContainerId1 == 0x000a){
         decodeBuffer->paramPDUSessionEstablishmentRequst->ipAllocationViaNasLen = **stream;
         (*stream)++;
@@ -702,16 +713,17 @@ void ieExtendedProtocolConfigurationOptionDecode(char **stream, struct DecodeStr
 
     uint16_t protocolContainerId2 = **stream;
     (*stream)++;
-    protocolContainerId2 = protocolContainerId2 << 8 + **stream;
+    protocolContainerId2 = protocolContainerId2 << 8 | **stream;
     (*stream)++;
 
-    if(protocolContainerId1 == 0x000d){
+    if(protocolContainerId2 == 0x000d){
         decodeBuffer->paramPDUSessionEstablishmentRequst->dnsServerLen = **stream;
         (*stream)++;
     }
     else{
-        fprintf(stderr, "protocolContainerId error - %.4lx\n", protocolContainerId2);
+        fprintf(stderr, "protocolContainerId2 error - %.4lx\n", protocolContainerId2);
     }
+
 }
 
 // 0x12
@@ -725,6 +737,7 @@ void iePDUSessionIdentity2Decode(char **stream, struct DecodeStruct *decodeBuffe
 
     decodeBuffer->paramULNasTransport->pduSessionId = **stream;
     (*stream)++;
+    
 }
 
 // 0x25
