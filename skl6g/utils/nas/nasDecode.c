@@ -73,7 +73,9 @@ void messageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct 
     ieFiveGSMobileIdentityDecode(&(encodeBuffer->loc), decodeBuffer);
     int flag = 0;
     while(encodeBuffer->loc - start < encodeBuffer->len && flag == 0){
+        fprintf(stderr, "iedecode now is %.2lx", *(encodeBuffer->loc));
         flag = ieDecode(&(encodeBuffer->loc), decodeBuffer);
+        getchar();
     }
 }
 void NewmessageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
