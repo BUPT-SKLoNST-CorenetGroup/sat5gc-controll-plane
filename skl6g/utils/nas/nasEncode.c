@@ -583,6 +583,7 @@ void ieAuthenticationParameterAUTNEncode(char** stream, struct AuthenticationPar
     (*stream)++;
 
     char* tmplen = *stream;
+    **stream = *(authenticationParameterAUTN->length);
     (*stream)++;
 
     // sqnXorAk, 6 bytes
@@ -605,7 +606,7 @@ void ieAuthenticationParameterAUTNEncode(char** stream, struct AuthenticationPar
     (*stream)++;
 
     // AMF 2byte
-    **stream = (uint8_t)(0xFF00 & authenticationParameterAUTN->amf);
+    **stream = (uint8_t)((0xFF00 & authenticationParameterAUTN->amf) >> 8);
     (*stream)++;
 
     **stream = (uint8_t)(0x00FF & authenticationParameterAUTN->amf);

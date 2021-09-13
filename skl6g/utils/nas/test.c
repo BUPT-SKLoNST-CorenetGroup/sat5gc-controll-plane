@@ -93,10 +93,11 @@ int main(){
     /**
      * authentication request encode
      * 7e00560002000021a78e3f8e04feaa84723299f140bc56d32010e880178ec35780001f6869dd87f7479e
-     * 7e00560002000021a78e3f8e04feaa84723299f140bc56d32000e880178ec35700001f6869dd87f7479e
-     *
+     * 7e00560002000021a78e3f8e04feaa84723299f140bc56d32010e880178ec35780001f6869dd87f7479e
+     * 
+     * 
     */
-     /* struct MessageAuthenticationRequest *messageAuthenticationRequest;
+    struct MessageAuthenticationRequest *messageAuthenticationRequest;
      messageAuthenticationRequest = calloc(1, sizeof(struct MessageAuthenticationRequest));
      messageAuthenticationRequest->extendedProtocolDiscriminator = MOBILITY_MANAGEMENT_MESSAGES;
      messageAuthenticationRequest->securityHeaderType = NOT_PROTECTED;
@@ -140,7 +141,7 @@ int main(){
      free(abba);
      free(messageAuthenticationRequest);
      free(encodeBuffer);
- */
+ 
 
     /**
      * security command encode
@@ -459,6 +460,7 @@ int main(){
     * 7e02331fd6b9027e00680100452e0101c211000901000631310101ff09060103e80103e859322905013c3c00012204010102037900060920410101097b000880000d0408080808250908696e7465726e65741201
     * 7e02331fd6b9027e00680100452e0101c211000901000631310101ff09060103e80103e859322905013c3c00012204010102037900060920410101097b000880000d0408080808250908696e7465726e65741201
     */
+   /*
    struct SecureNasMessage *secureMessage;
    secureMessage = calloc(1,sizeof(struct SecureNasMessage));
    secureMessage->extendedProtocolDiscriminator = MOBILITY_MANAGEMENT_MESSAGES;
@@ -643,5 +645,6 @@ int main(){
    free(messagePDUSessionEstablishmentAccept);
    free(secureMessage);
    free(encodeBuffer);
+   */
    return 0;
 }
