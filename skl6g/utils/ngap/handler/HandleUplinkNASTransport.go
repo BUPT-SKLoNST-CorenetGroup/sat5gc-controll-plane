@@ -12,6 +12,7 @@ import "C"
 import (
 	models2 "source/skl6g/nf_services/amf/models"
 	handler2 "source/skl6g/nf_services/amf/namf_communication/handler"
+	"source/skl6g/utils/nas"
 	"unsafe"
 )
 
@@ -54,4 +55,6 @@ func HandleUplinkNASTransport(ran *models2.AMFRan, pdu unsafe.Pointer) {
 	//todo: 这里需要获取各种userLocationInformation 以及 updateLocation
 
 	//todo: 调用handleNAS函数，进行nas pdu的处理
+	var procedureCode C.int = 46
+	nas.HandleNAS(ranUE, unsafe.Pointer(procedureCode), C.GoBytes(unsafe.Pointer(nASPDU.buf), C.int(nASPDU.size)))
 }

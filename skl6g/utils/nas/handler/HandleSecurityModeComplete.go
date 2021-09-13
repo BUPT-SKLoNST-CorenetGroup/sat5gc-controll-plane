@@ -13,8 +13,6 @@ import (
 	"source/skl6g/nf_services/amf/models"
 	AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
 	"source/skl6g/utils/nas/utils"
-
-	//"source/skl6g/utils/nas/utils"
 	"unsafe"
 )
 
