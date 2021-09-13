@@ -8,7 +8,7 @@ import (
 	handler2 "source/skl6g/nf_services/amf/namf_communication/handler"
 	"source/skl6g/utils/nas"
 	"source/skl6g/utils/nas/message"
-	"source/skl6g/utils/nas/utils"
+	"strconv"
 	"unsafe"
 )
 
@@ -46,7 +46,10 @@ func testGetNasMessage(ue *models.AMFUe) {
 	nas.HandleNAS(ue, unsafe.Pointer(&x), str)
 }
 func testSendNasMessage(ue *models.AMFUe) {
-	message.SendDLNasTransport(ue, utils.PDUSessionEstablishmentAccept, 1)
+	//message.SendDLNasTransport(ue, utils.PDUSessionEstablishmentAccept, 1)
+	testByte, len, _ := message.BuildSecurityModeCommand(ue, models.G3PP_ACCESS)
+	fmt.Printf(string(testByte))
+	fmt.Printf("length is " + strconv.Itoa(len))
 }
 func main() {
 	e := echo.New()

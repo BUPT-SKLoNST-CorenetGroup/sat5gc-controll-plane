@@ -1,4 +1,4 @@
-//#include"nasEncode.h"
+#include"nasEncode.h"
 #include"nasDecode.h"
 #include "nasEncode.h"
 #include<stdio.h>
@@ -11,9 +11,9 @@
 int main(){
      struct EncodeBuffer *encodeBuffer;
      encodeBuffer = calloc(1, sizeof(struct EncodeBuffer));
-    
+
     /**
-     * registration request encode 
+     * registration request encode
     */
     /*
     struct MessageRegistrationRequest *messageRegistrationRequeset;
@@ -61,7 +61,7 @@ int main(){
      *requestedNSSAI->length = 5;
      requestedNSSAI->S_length = 0x04;
      requestedNSSAI->SSNASI = 0x01010203;
-     
+
 
      struct FiveGSUpdateType *fiveGSUpdateType;
      fiveGSUpdateType = calloc(1, sizeof(struct FiveGSUpdateType));
@@ -91,10 +91,10 @@ int main(){
      free(messageRegistrationRequeset);
      free(encodeBuffer);*/
     /**
-     * authentication request encode 
+     * authentication request encode
      * 7e00560002000021a78e3f8e04feaa84723299f140bc56d32010e880178ec35780001f6869dd87f7479e
      * 7e00560002000021a78e3f8e04feaa84723299f140bc56d32000e880178ec35700001f6869dd87f7479e
-     * 
+     *
     */
      /* struct MessageAuthenticationRequest *messageAuthenticationRequest;
      messageAuthenticationRequest = calloc(1, sizeof(struct MessageAuthenticationRequest));
@@ -143,13 +143,13 @@ int main(){
  */
 
     /**
-     * security command encode 
+     * security command encode
      * 7e03f20f114a007e005d020004f0f0f0f0e1360100
      * 7e00f20f114a007e005d020004f0f0f0f0e1360100
     */
     /* struct SecureNasMessage *secureMessage;
     secureMessage = calloc(1, sizeof(struct SecureNasMessage));
-    
+
     secureMessage->extendedProtocolDiscriminator = MOBILITY_MANAGEMENT_MESSAGES;
     secureMessage->securityHeaderType = INTEGRITY_PROTECTED_WITH_NEW_SECURITY_CONTEXT;
     secureMessage->sequenceNumber = 0x00;
@@ -161,7 +161,7 @@ int main(){
     messageSecurityModeCommand->extendedProtocolDiscriminator = MOBILITY_MANAGEMENT_MESSAGES;
     messageSecurityModeCommand->securityHeaderType = NOT_PROTECTED;
     messageSecurityModeCommand->messageType = SECURITY_MODE_COMMAND;
-    
+
     struct NasSecurityAlgorithms *selectedNasSecurityAlgorithm;
     selectedNasSecurityAlgorithm = calloc(1, sizeof(struct NasSecurityAlgorithms));
     selectedNasSecurityAlgorithm->ieId = 0x00;
@@ -225,7 +225,7 @@ int main(){
    secureMessage->sequenceNumber = 0x01;
    secureMessage->messageAuthenticationCode = 0x43b81cd7;
    secureMessage->messageType = REGISTRATION_ACCEPT;
-   
+
    struct MessageRegistrationAccept *messageRegistrationAccpet;
    messageRegistrationAccpet = calloc(1,sizeof(struct MessageRegistrationAccept));
    messageRegistrationAccpet->extendedProtocolDiscriminator = MOBILITY_MANAGEMENT_MESSAGES;
@@ -311,7 +311,7 @@ int main(){
    free(messageRegistrationAccpet);
    free(secureMessage);
    free(encodeBuffer); */
-   
+
 /*
     struct EncodeBuffer encodebuffer;
     encodebuffer.loc = &encodebuffer;
@@ -457,6 +457,7 @@ int main(){
     * PDU Session Establishment Accept
     * 7e02331fd6b9027e00680100452e0101c211000901000631310101ff09060103e80103e859322905013c3c00012204010102037900060920410101097b000880000d0408080808250908696e7465726e65741201
     * 7e02331fd6b9027e00680100452e0101c211000901000631310101ff09060103e80103e859322905013c3c00012204010102037900060920410101097b000880000d0408080808250908696e7465726e65741201
+    * 7e02331fd6b9027e00680100452e0101c211000901000631310101ff09060103e80103e859322905013c3c00012204010102037900060920410101097b000880000d0408080808250908696e7465726e65741201
     */
    struct SecureNasMessage *secureMessage;
    secureMessage = calloc(1,sizeof(struct SecureNasMessage));
@@ -464,7 +465,7 @@ int main(){
    secureMessage->securityHeaderType = INTEGRITY_PROTECTED_AND_CIPHERED;
    secureMessage->sequenceNumber = 0x02;
    secureMessage->messageType = PDU_SESSION_ESTABLISHMENT_ACCEPT;
-   
+
 
    struct MessageDLNASTransport *messagePDUSessionEstablishmentAccept;
    messagePDUSessionEstablishmentAccept = calloc(1,sizeof(struct MessageDLNASTransport));
@@ -472,7 +473,7 @@ int main(){
    messagePDUSessionEstablishmentAccept->securityHeaderType = NOT_PROTECTED;
    messagePDUSessionEstablishmentAccept->messageType = DL_NAS_TRANSPORT;
    messagePDUSessionEstablishmentAccept->payloadContainerType = N1_SM_INFORMATION;
-  
+
    struct PayloadContainer *payloadContainer;
    payloadContainer = calloc(1,sizeof(struct PayloadContainer));
    payloadContainer->length = 0x45;
@@ -515,7 +516,7 @@ int main(){
    packetfilter->packetFilterIdentifier = 0x01;
    packetfilter->length = 0x01;
    packetfilter->packetFilterComponent = MATCH_ALL_TYPE;
-   
+
    qosRules->packetfilter = packetfilter;
    authorizedQoSRules->qosRules = qosRules;
     printf("log out qosRulesEND\n");
@@ -548,7 +549,7 @@ int main(){
    snssai->snssaiIEI = 0x22;
    snssai->lengthofSNNASI = 0x04;
    snssai->sstValue = 0x01010203;
-  
+
     printf("log out snssai\n");
 
    struct QoSFlowDescription *qosFlowDescription;
@@ -607,7 +608,7 @@ int main(){
 
    payloadContainer->containerPDUSessionEstablishmentAccept = containerPDUSessionEstablishmentAccept;
     printf("log out payloadContainerEND\n");
-    
+
    struct PDUSessionIdentity *pduSessionIdentity;
    pduSessionIdentity = calloc(1,sizeof(struct PDUSessionIdentity));
    pduSessionIdentity->PDUSessionIEI = 0x12;
@@ -617,8 +618,7 @@ int main(){
    messagePDUSessionEstablishmentAccept->pduSessionIdentity = pduSessionIdentity;
     printf("log out 2!\n");
    secureMessage->plainNasMessage = messagePDUSessionEstablishmentAccept;
-   secureMessageEncode(encodeBuffer, secureMessage);
-
+   secureMessageEncode(encodeBuffer,secureMessage);
    fprintf(stderr, "%lu\n", encodeBuffer->len);
    for(int i=0;i<encodeBuffer->len;i++){
        printf("%.2lx",(uint8_t)encodeBuffer->buffer[i]);

@@ -104,7 +104,7 @@ enum NasInformationElementId{
 
     // Security Mode Command
     /* Short ! */
-    IMEISV_REQUEST = 0xE0,
+    IMEISV_REQUEST = 0x0E,
     EPS_NAS_SECURITY_ALGORITHMS = 0x57,
     ADDITIONAL_5G_SECURITY_INFORMATION = 0x36,
     MT_ABBA = 0x38,
