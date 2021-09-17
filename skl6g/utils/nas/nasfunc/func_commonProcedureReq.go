@@ -14,29 +14,31 @@ import (
 	"source/skl6g/utils/nas/message"
 	"source/skl6g/utils/nas/utils"
 )
+
 type DLNASTransport struct {
-	pduSessionId int32
+	pduSessionId         int32
 	payloadContainerType utils.PayloadContainer
-	n1MessageContainer models.N1MessageContainer
+	n1MessageContainer   models.N1MessageContainer
 }
 
 type NasMessage struct {
-	ContainerType utils.PayloadContainer
-	RequestType utils.RequestType
-	PduSessionId int32
-	PduSessionType models.PduSessionType
+	ContainerType   utils.PayloadContainer
+	RequestType     utils.RequestType
+	PduSessionId    int32
+	PduSessionType  models.PduSessionType
 	OldPduSessionId int32
-	Snssai *models.Snssai
-	Dnn string
+	Snssai          *models.Snssai
+	Dnn             string
 }
-func CommonProcedureULNASTransport(ue *models.AMFUe,nasMessage *NasMessage,fiveGSMMessage string)error{
+
+func CommonProcedureULNASTransport(ue *models.AMFUe, nasMessage *NasMessage, fiveGSMMessage string) error {
 	fmt.Println("CommonProcedureULNASTransport in ")
-	switch nasMessage.ContainerType{
+	switch nasMessage.ContainerType {
 	case utils.N1SMInformation:
 		{
-			pduSession,ok := ue.SmContextList[nasMessage.PduSessionId]
-			var smContextCreateData models2.SmContextCreateData
-			var smContext models.SmContext
+			pduSession, ok := ue.SmContextList[nasMessage.PduSessionId]
+			var smContextCreateData = models2.SmContextCreateData{}
+			var smContext = models.SmContext{}
 			//存储
 			ue.SmContextList[nasMessage.PduSessionId] = &smContext
 			smContext.SmfUri = SmfSelection()
@@ -47,9 +49,9 @@ func CommonProcedureULNASTransport(ue *models.AMFUe,nasMessage *NasMessage,fiveG
 			smContextCreateData.Dnn = nasMessage.Dnn
 			smContextCreateData.RequestType = models2.RequestType(nasMessage.RequestType)
 			//1) UL NAS TRANSPORT message中没有Old PDU session ID IE
-			if nasMessage.OldPduSessionId == 0xff{
+			if nasMessage.OldPduSessionId == 0xff {
 				//AMF从SMF处收到了重分配请求指示
-				if amfReceivedReallocationFromSmf() == false{
+				if amfReceivedReallocationFromSmf() == false {
 					//todo AMF忽略重分配请求指示
 				}
 				//1)
@@ -60,15 +62,15 @@ func CommonProcedureULNASTransport(ue *models.AMFUe,nasMessage *NasMessage,fiveG
 						nasMessage.RequestType != utils.ExistingEmergencyPDUSession &&
 						nasMessage.RequestType != utils.MAPDURequest) {
 					//todo AMF应该推进5GSM message、PDU session ID IE给PDU上下文中SMF ID指明的SMF
-				}else if ok == true && nasMessage.PduSessionType == models.Emergency_Request &&
-					(nasMessage.RequestType == utils.ExistingPDUSession ||nasMessage.RequestType == utils.MAPDURequest) &&
-					SNSSAIAllowAccessType() == true{
+				} else if ok == true && nasMessage.PduSessionType == models.Emergency_Request &&
+					(nasMessage.RequestType == utils.ExistingPDUSession || nasMessage.RequestType == utils.MAPDURequest) &&
+					SNSSAIAllowAccessType() == true {
 					//todo AMF应该推进5GSM message、PDU session ID、S-NSSAI、mapped S-NSSAI（如果漫游可用）、DNN（如果收到）和 request type给PDU上下文的SMF ID标识的SMF
 					smContextCreateData.SNssai = models2.Snssai(*nasMessage.Snssai)
 					smContextCreateData.Dnn = nasMessage.Dnn
 					smContextCreateData.RequestType = models2.RequestType(nasMessage.PduSessionType)
-				}else if ok == false && (nasMessage.RequestType == utils.InitialRequest ||nasMessage.RequestType == utils.MAPDURequest){
-					if SMFSelectedSuccessful() == false{
+				} else if ok == false && (nasMessage.RequestType == utils.InitialRequest || nasMessage.RequestType == utils.MAPDURequest) {
+					if SMFSelectedSuccessful() == false {
 						/*
 							if len(nasMessage.NasMessage.Snssai) == 0{
 								if len(handler.AMFContext.AllowedNssai) == 1{
@@ -98,8 +100,8 @@ func CommonProcedureULNASTransport(ue *models.AMFUe,nasMessage *NasMessage,fiveG
 
 							}
 						*/
-					}else{
-						if getNetWorkSelectedDnn() == "LADN DNN"{
+					} else {
+						if getNetWorkSelectedDnn() == "LADN DNN" {
 							determineUePresenceInLADNServiceArea(ue)
 						}
 					}
@@ -111,7 +113,7 @@ func CommonProcedureULNASTransport(ue *models.AMFUe,nasMessage *NasMessage,fiveG
 					//todo DNN（不同于AMF确定的DNN）、request type、MA PDU  session information、LADN服务域的UE存在性（如果收到的DNN对应
 					//todo LADN DNN）给PDU上下文的SMF ID标识的SMF
 
-				}else if ok == false && (nasMessage.RequestType == utils.ExistingPDUSession ||nasMessage.RequestType == utils.MAPDURequest){
+				} else if ok == false && (nasMessage.RequestType == utils.ExistingPDUSession || nasMessage.RequestType == utils.MAPDURequest) {
 					//todo 1.AMF通过匹配从UE收到的PDU会话ID检索SMF ID，否则通过匹配从UE收到的DNN来检索SMF ID，使得SMF ID包含对应于UE的HPLMN或当前PLMN的PLMN标识
 					//todo 2.AMF应该存储对应PDU会话ID和UE的PDU上下文
 					ue.SmContextList[nasMessage.PduSessionId] = &smContext
@@ -119,12 +121,12 @@ func CommonProcedureULNASTransport(ue *models.AMFUe,nasMessage *NasMessage,fiveG
 					smContext.SmfUri = SmfSelection()
 					//todo 4.AMF应该推进5GSM message、PDU session ID、S-NSSAI、mapped S-NSSAI（如果漫游可用）、DNN（如果收到）、request type给PDU上下文的SMF ID标识的SMF
 
-				}else if ok == false && nasMessage.RequestType == utils.InitialEmergencyRequest && getEmergencyPDUSessionFromUe(ue) == nil{
-					if getEmergencyPDUSessionFromUe(ue) == nil{
-						if SMFSelectedSuccessful() == false{
+				} else if ok == false && nasMessage.RequestType == utils.InitialEmergencyRequest && getEmergencyPDUSessionFromUe(ue) == nil {
+					if getEmergencyPDUSessionFromUe(ue) == nil {
+						if SMFSelectedSuccessful() == false {
 							//todo 1.如果已配置，则AMF应该使用AMF紧急配置数据里的紧急DNN作为DNN
 							//todo 2.如果已配置，则AMF应该从紧急DNN中选择SMF或者使用AMF紧急配置数据里的静态配置的SMF
-						}else{
+						} else {
 							//todo 1.AMF应该存储对应PDU会话ID和UE的PDU上下文
 							ue.SmContextList[nasMessage.PduSessionId] = &smContext
 							//todo 2.AMF应该设置存储的PDU上下文的SMF ID为选择的SMF的SMF ID
@@ -134,7 +136,7 @@ func CommonProcedureULNASTransport(ue *models.AMFUe,nasMessage *NasMessage,fiveG
 							//todo 4.AMF应该推进5GSM message、PDU session ID、S-NSSAI（如果AMF紧急配置数据已配置）、DNN（如果AMF紧急配置数据已配置）、request type给PDU上下文的SMF ID标识的SMF
 							//skip
 						}
-					}else{
+					} else {
 						//todo 1.AMF应该存储对应PDU会话ID和UE的PDU上下文
 						ue.SmContextList[nasMessage.PduSessionId] = &smContext
 						//todo 2.AMF应该设置已存储的PDU上下文的SMF ID为UE的另一个PDU上下文的SMF ID
@@ -142,41 +144,41 @@ func CommonProcedureULNASTransport(ue *models.AMFUe,nasMessage *NasMessage,fiveG
 						//todo 3.AMF应该推进5GSM message、PDU session ID、S-NSSAI（如果AMF紧急配置数据已配置）、DNN（如果AMF紧急配置数据已配置）、request type给PDU上下文的SMF ID标识的SMF
 						//skip
 					}
-				}else if ok == true && nasMessage.RequestType == utils.ExistingEmergencyPDUSession && pduSession.PduSessionType == models.Emergency_Request{
+				} else if ok == true && nasMessage.RequestType == utils.ExistingEmergencyPDUSession && pduSession.PduSessionType == models.Emergency_Request {
 					//todo 1.AMF应该推进5GSM message、PDU session ID、S-NSSAI（如果AMF紧急配置数据已配置）、DNN（如果AMF紧急配置数据已配置）、request type给PDU上下文的SMF ID标识的SMF
-				}else if ok == false && nasMessage.RequestType == utils.ExistingEmergencyPDUSession && AMFRetrievesAnSMFIDAssociatedWithEmergencyServices(){
+				} else if ok == false && nasMessage.RequestType == utils.ExistingEmergencyPDUSession && AMFRetrievesAnSMFIDAssociatedWithEmergencyServices() {
 					//todo 1.AMF应该存储对应PDU会话ID和UE的PDU上下文
 					//todo 2.AMF应该设置存储的PDU上下文的SMF ID为检索到的SMF ID
 					//todo 3.AMF应该推进5GSM message、PDU session ID、S-NSSAI（如果AMF紧急配置数据已配置）、DNN（如果AMF紧急配置数据已配置）、request type给PDU上下文的SMF ID标识的SMF
 				}
-			}else{
-				oldPduSession,oldOk := ue.SmContextList[nasMessage.OldPduSessionId]
+			} else {
+				oldPduSession, oldOk := ue.SmContextList[nasMessage.OldPduSessionId]
 				if oldOk == true && ok == false && nasMessage.RequestType == utils.InitialRequest {
-					if amfReceivedReallocationFromSmf(){
+					if amfReceivedReallocationFromSmf() {
 						//todo 1.AMF应该存储对应PDU会话ID和UE的PDU上下文
 						//todo 2.AMF应该设置已存储的PDU上下文的SMF ID为old pdu会话ID和UE对应PDU上下文的SMF ID
-						if oldPduSession.Dnn == "LADN DNN"{
+						if oldPduSession.Dnn == "LADN DNN" {
 							determineUePresenceInLADNServiceArea(ue)
 						}
 						//todo 3.AMF应该推进5GSM message、PDU session ID、old PDU session ID、S-NSSAI（如果收到）、mapped S-NSSAI（如果漫游可用）、
 						//todo DNN、request type、LADN服务域的UE存在性（如果收到的DNN对应一个LADN DNN）给PDU上下文的SMF ID标识的SMF
-					}else if amfReceivedReallocationFromSmf(){
-						if SMFSelectedSuccessful() == false{
-							if nasMessage.Snssai == nil{
-								if len(handler.AMFContext.AllowedNssai) == 1{
+					} else if amfReceivedReallocationFromSmf() {
+						if SMFSelectedSuccessful() == false {
+							if nasMessage.Snssai == nil {
+								if len(handler.AMFContext.AllowedNssai) == 1 {
 									//todo AMF应该使用allowed NSSAI的这一个S-NSSAI作为S-NSSAI
-								}else if len(handler.AMFContext.AllowedNssai) > 1{
-									if len(getUserSubscriptionContextAllowedNssaiFromUdm()) == 1{
+								} else if len(handler.AMFContext.AllowedNssai) > 1 {
+									if len(getUserSubscriptionContextAllowedNssaiFromUdm()) == 1 {
 										//todo AMF应使用与默认 S-NSSAI 匹配的allowed NSSAI 中的 S-NSSAI
-									}else{
+									} else {
 										//todo AMF应该基于operator policy 从allowed NSSAI中选择一个S-NSSAI
 									}
 								}
-								if oldPduSession.Dnn == "LADN DNN"{
+								if oldPduSession.Dnn == "LADN DNN" {
 									determineUePresenceInLADNServiceArea(ue)
 								}
 							}
-						}else{
+						} else {
 							//todo 1.AMF应该存储对应PDU会话和UE的PDU上下文
 							//todo 2.AMF应该设置PDU上下文的SMF ID为已选择SMF 的ID
 							//todo 3.AMF应该推进5GSM message、PDU session ID、old PDU session ID、 S-NSSAI、mapped S-NSSAI（如果漫游可用）、
@@ -185,6 +187,7 @@ func CommonProcedureULNASTransport(ue *models.AMFUe,nasMessage *NasMessage,fiveG
 					}
 				}
 			}
+			//message.SendDLNasTransport(ue,utils.PDUSessionEstablishmentAccept,0x01)//测试通过
 			smContextCreateDataJson, err := json.Marshal(smContextCreateData)
 			if err != nil {
 				handler.Logger.Fatal("[AMF]Json Marshal Err", zap.Error(err))
@@ -210,9 +213,12 @@ func CommonProcedureULNASTransport(ue *models.AMFUe,nasMessage *NasMessage,fiveG
 			info := fmt.Sprintf("PduSessionId is %d,SmContextId is %s", smContextCreatedData.PduSessionId,
 				smContextCreatedData.SmContextId)
 			handler.Logger.Info("[AMF]" + (string(body)) + info)
+
 			//fmt.Println(string(body))
 			//保存pdu session对应的smf id
+
 			smContext.SmfID = smContextCreatedData.SmContextId
+
 			//fmt.Printf("PduSessionId is %d,SmContextId is %s\ntest succeed\n",smContextCreatedData.PduSessionId,
 			//	smContextCreatedData.SmContextId)
 			return nil
@@ -220,16 +226,17 @@ func CommonProcedureULNASTransport(ue *models.AMFUe,nasMessage *NasMessage,fiveG
 	}
 	return nil
 }
-func CommonProcedureDLNASTransport(ue *models.AMFUe,N1N2MessageTransferReqData models.N1N2MessageTransferReqData,transportType string)error{
-	switch transportType{
-	case "5GSM":{
-		pduSessionId := N1N2MessageTransferReqData.PduSessionId
-		payloadContainerType := utils.N1SMInformation
-		n1MessageContainer := N1N2MessageTransferReqData.N1MessageContainer
-		if err := message.SendDLNasTransport(ue,utils.DLNASTransport,pduSessionId,payloadContainerType,n1MessageContainer);err != nil{
-			return err
+func CommonProcedureDLNASTransport(ue *models.AMFUe, N1N2MessageTransferReqData models.N1N2MessageTransferReqData, transportType string) error {
+	switch transportType {
+	case "5GSM":
+		{
+			pduSessionId := N1N2MessageTransferReqData.PduSessionId
+			payloadContainerType := utils.N1SMInformation
+			n1MessageContainer := N1N2MessageTransferReqData.N1MessageContainer
+			if err := message.SendDLNasTransport(ue, utils.DLNASTransport, pduSessionId, payloadContainerType, n1MessageContainer); err != nil {
+				return err
+			}
 		}
-	}
 	}
 	return nil
 }
@@ -238,41 +245,50 @@ func CommonProcedureDLNASTransport(ue *models.AMFUe,N1N2MessageTransferReqData m
 //AMF收到了来自SMF的重分配请求指示表示SMF将被重新分配
 
 //AMF 检索与紧急服务相关联的 SMF ID使得 SMF ID 包含与当前 PLMN 对应的PLMN identity
-func AMFRetrievesAnSMFIDAssociatedWithEmergencyServices()bool{
+func AMFRetrievesAnSMFIDAssociatedWithEmergencyServices() bool {
 	return false
 }
+
 //AMF没有此UE的另一个为emergency  PDU session的PDU上下文
-func getEmergencyPDUSessionFromUe(ue *models.AMFUe)*models.PduSessionContext{
+func getEmergencyPDUSessionFromUe(ue *models.AMFUe) *models.PduSessionContext {
 	return nil
 }
+
 //AMF确定LADN服务域的UE存在性
-func determineUePresenceInLADNServiceArea(ue *models.AMFUe)bool{
+func determineUePresenceInLADNServiceArea(ue *models.AMFUe) bool {
 	return false
 }
+
 //网络选择的DNN是LADN DNN
-func getNetWorkSelectedDnn()string{
+func getNetWorkSelectedDnn() string {
 	return "LADN DNN"
 }
+
 //从UDM获得的用户订阅上下文包含对于S-NSSAI的默认DNN
-func getUserSubscriptionContextDnnFromUdm()string{
+func getUserSubscriptionContextDnnFromUdm() string {
 	return ""
 }
+
 //从 UDM 获取的用户订阅上下文的allowed NSSAI 中仅包含一个默认的 S-NSSAI
-func getUserSubscriptionContextAllowedNssaiFromUdm()[]models.Snssai{
+func getUserSubscriptionContextAllowedNssaiFromUdm() []models.Snssai {
 	return []models.Snssai{}
 }
+
 //AMF从SMF处收到了重分配请求指示
-func amfReceivedReallocationFromSmf()bool{
+func amfReceivedReallocationFromSmf() bool {
 	return false
 }
+
 //PDU会话ID指明的PDU会话的S-NSSAI允许目标接入类型
-func SNSSAIAllowAccessType()bool{
+func SNSSAIAllowAccessType() bool {
 	return false
 }
+
 //SMF选择成功
-func SMFSelectedSuccessful()bool{
+func SMFSelectedSuccessful() bool {
 	return false
 }
+
 //SmfSelection customized
 //功能:SMF选择
 func SmfSelection() string {

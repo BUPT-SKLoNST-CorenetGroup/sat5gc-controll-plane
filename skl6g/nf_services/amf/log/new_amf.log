@@ -1,11 +1,6 @@
-{"level":"INFO","ts":"2021-07-07T15:25:50.212+0800","caller":"handler/init.go:88","msg":"[AMFContext]Initialization"}
-{"level":"INFO","ts":"2021-07-07T15:25:50.225+0800","caller":"handler/routers.go:14","msg":"[AMF]Customized Function Routers Registration"}
-{"level":"INFO","ts":"2021-07-07T15:25:50.225+0800","caller":"services/routers.go:31","msg":"[AMF]Services Routers Registration"}
-{"level":"INFO","ts":"2021-07-07T15:25:50.225+0800","caller":"namf_communication/namf_communication.go:23","msg":"[AMF]Bind IP Address","ip":"","port":"8082"}
-{"level":"INFO","ts":"2021-07-07T15:26:49.077+0800","caller":"handler/n2_message.go:44","msg":"[AMF]UE Registration step 3:Accept N2Message"}
-{"level":"INFO","ts":"2021-07-07T15:26:49.082+0800","caller":"handler/n2_message.go:68","msg":"[AMF]UE Registration step 4:Request UEContextTransfer Service"}
-{"level":"INFO","ts":"2021-07-07T15:26:49.084+0800","caller":"handler/n2_message.go:98","msg":"[AMF]UE Registration step 5:Receive UEContextTransfer Service Response"}
-{"level":"INFO","ts":"2021-07-07T15:26:49.084+0800","caller":"handler/n2_message.go:122","msg":"[AMF]UE Registration step 5-1:Request RegistrationStatusUpdate Service"}
-{"level":"INFO","ts":"2021-07-07T15:26:49.084+0800","caller":"handler/n2_message.go:149","msg":"[AMF]UE Registration step 5-2:Receive RegStatusUpdate Response"}
-{"level":"INFO","ts":"2021-07-07T15:26:49.084+0800","caller":"handler/n2_message.go:156","msg":"[AMF]UE Registration Steps 6——20 Skip"}
-{"level":"INFO","ts":"2021-07-07T15:26:49.087+0800","caller":"handler/registration_accept.go:54","msg":"[AMF]Gnb accept registration accept succeed"}
+{"level":"INFO","ts":"2021-09-13T16:56:51.091+0800","caller":"handler/init.go:92","msg":"[AMFContext]Initialization"}
+{"level":"INFO","ts":"2021-09-13T16:56:51.103+0800","caller":"handler/routers.go:15","msg":"[AMF]Customized Function Routers Registration"}
+{"level":"INFO","ts":"2021-09-13T16:56:51.103+0800","caller":"services/routers.go:31","msg":"[AMF]Services Routers Registration"}
+{"level":"INFO","ts":"2021-09-13T16:56:51.103+0800","caller":"namf_communication/namf_communication.go:26","msg":"[AMF]Bind IP Address","ip":"","port":"8082"}
+{"level":"INFO","ts":"2021-09-13T16:56:51.103+0800","caller":"test/test.go:8","msg":"123"}
+{"level":"INFO","ts":"2021-09-13T16:56:51.103+0800","caller":"test/test.go:13","msg":"456"}
