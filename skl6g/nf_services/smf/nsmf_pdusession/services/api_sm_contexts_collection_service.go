@@ -10,9 +10,6 @@
 package services
 
 import (
-	"../../models"
-	models_amf "../../models_amf"
-	"../handler"
 	"bytes"
 	"crypto/tls"
 	"encoding/json"
@@ -20,6 +17,9 @@ import (
 	"github.com/labstack/echo"
 	"io/ioutil"
 	http "net/http"
+	"source/skl6g/nf_services/smf/models"
+	models_amf "source/skl6g/nf_services/smf/models_amf"
+	"source/skl6g/nf_services/smf/nsmf_pdusession/handler"
 	"time"
 )
 

@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"../../models"
+	"source/skl6g/nf_services/smf/models"
 	"strconv"
 )
 

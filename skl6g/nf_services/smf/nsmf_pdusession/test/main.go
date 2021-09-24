@@ -1,13 +1,13 @@
 package main
 
 import (
-	models "../../models"
-	models_amf "../../models_amf"
 	"bytes"
 	"encoding/json"
 	"fmt"
 	"io/ioutil"
 	"net/http"
+	models "source/skl6g/nf_services/smf/models"
+	models_amf "source/skl6g/nf_services/smf/models_amf"
 )
 func main() {
 	//testPostSmContexts()

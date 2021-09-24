@@ -8,9 +8,9 @@
  */
 
 package models
-import (
-	"../../models"
-)
+//import (
+//	"source/skl6g/nf_services/amf/models"
+//)
 type UeContextTransferReqData struct {
 	//must
 	//Indicate the reason for the UEContextTransfer service request.
@@ -37,5 +37,5 @@ type UeContextTransferReqData struct {
 
 	//测试添加
 	//注意：仅用于测试，非标准定义
-	RegistrationRequest models.RegistrationRequest `json:"registrationRequest,omitempty"`
+	//RegistrationRequest models.RegistrationRequest `json:"registrationRequest,omitempty"`
 }

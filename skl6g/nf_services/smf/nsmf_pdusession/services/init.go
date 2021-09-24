@@ -1,6 +1,6 @@
 package services
 
-import "../../models"
+import "source/skl6g/nf_services/smf/models"
 var smContextStruct models.SmContextStruct
 
 func Init(){

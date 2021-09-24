@@ -10,12 +10,12 @@
 package services
 
 import (
-	"../../models"
 	"encoding/json"
 	"fmt"
 	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
+	"source/skl6g/nf_services/smf/models"
 )
 
 // PDUSessionsCollectionApiService is a service that implents the logic for the PDUSessionsCollectionApiServicer
