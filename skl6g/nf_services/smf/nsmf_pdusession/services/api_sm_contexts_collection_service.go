@@ -10,9 +10,9 @@
 package services
 
 import (
-	"../../models"
-	models_amf "../../models_amf"
-	"../handler"
+	"source/skl6g/nf_services/smf/models"
+	models_amf "source/skl6g/nf_services/smf/models_amf"
+	"source/skl6g/nf_services/smf/nsmf_pdusession/handler"
 	"bytes"
 	"crypto/tls"
 	"encoding/json"
@@ -45,7 +45,7 @@ func PostSmContexts(c echo.Context) error {
 	/*-------------------------------取出request的内容------------------------------*/
 	// request取body
 	var result []byte
-	result, err =  ioutil.ReadAll(c.Request().Body) //result: request内容,SMContextCreateData类型
+	result, err =  ioutil.ReadAll(c.Request().Body) //result: request内容,SMContextCreateData类型 (amf->smf)
 	if err != nil{
 		fmt.Println("ioutil.ReadAll err:", err)
 		return err
@@ -63,6 +63,8 @@ func PostSmContexts(c echo.Context) error {
 	//判断request是create还是update
 	if SmContextCreateData.RequestType == models.RequestType(models.INITIAL_REQUEST) &&
 		handler.IsSmfProcessPduSessionEstablishRequest() {
+		//获取nas包,传到sm context里
+
 		//创建sm context,保存在created格式结构中
 		SmContextCreatedData, err = handler.CreateSMContext(SmContextCreateData)
 		if err != nil {

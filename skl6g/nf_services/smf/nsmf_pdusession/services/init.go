@@ -1,8 +1,8 @@
 package services
 
 import (
-	"../../models"
-	"../../smcontext"
+	"source/skl6g/nf_services/smf/models"
+	"source/skl6g/nf_services/smf/smcontext"
 )
 var smContextStruct models.SmContextStruct
 

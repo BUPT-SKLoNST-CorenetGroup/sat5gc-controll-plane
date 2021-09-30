@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"../../models"
+	"source/skl6g/nf_services/smf/models"
 	"strconv"
 )
 
@@ -14,6 +14,7 @@ func CreateSMContext(SmContextCreateData models.SmContextCreateData)(smContext m
 		SmContextId:  SmContextCreateData.Supi + "-" + strconv.FormatInt(int64(SmContextCreateData.PduSessionId),10),
 		PduSessionId: SmContextCreateData.PduSessionId,
 		SNssai:       SmContextCreateData.SNssai,
+		//N2SmInfo:
 	}
 	return smContext, nil
 }
