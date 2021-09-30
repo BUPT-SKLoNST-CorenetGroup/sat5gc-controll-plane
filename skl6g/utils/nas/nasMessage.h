@@ -597,6 +597,9 @@ struct EncodeBuffer
 
 
 struct DecodeStruct{
+    uint8_t extendedProtocolDiscriminator;
+    uint8_t securityHeader;
+    uint8_t seqNum;
     uint8_t messageType;
 
     struct ParamRegistrationRequest *paramRegistrationRequest;
