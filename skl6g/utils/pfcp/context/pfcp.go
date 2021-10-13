@@ -1,77 +1,64 @@
 package context
 
-import (
-"free5gc/lib/pfcp/pfcpType"
-"free5gc/lib/util_3gpp"
-)
+import "time"
 
-const (
-	RULE_INITIAL RuleState = 0
-	RULE_CREATE  RuleState = 1
-	RULE_UPDATE  RuleState = 2
-	RULE_REMOVE  RuleState = 3
-)
-
-type RuleState uint8
-
-// Packet Detection Rule. Table 7.5.2.2-1
 type PDR struct {
 	PDRID uint16
 
 	Precedence         uint32
-	PDI                PDI
-	OuterHeaderRemoval *pfcpType.OuterHeaderRemoval
+	PDI                *PDI
+	OuterHeaderRemoval *OuterHeaderRemoval
 
 	FAR *FAR
-	URR *URR
-	QER *QER
-
-	State RuleState
 }
 
-// Packet Detection. 7.5.2.2-2
+type OuterHeaderRemoval struct {   //golang 结构体里的字段首字母大写才是“可导出”字段
+	Desc uint8
+	Ext uint8
+}
+
 type PDI struct {
-	SourceInterface pfcpType.SourceInterface
-	LocalFTeid      *pfcpType.FTEID
-	NetworkInstance util_3gpp.Dnn
-	UEIPAddress     *pfcpType.UEIPAddress
-	SDFFilter       *pfcpType.SDFFilter
+	SourceInterface uint8
+	LocalFTeid      *LocalFTeid
+	NetworkInstance string
+	UEIPAddress     string
+	SDFFilter       uint32
 	ApplicationID   string
 }
 
-// Forwarding Action Rule. 7.5.2.3-1
 type FAR struct {
 	FARID uint32
 
-	ApplyAction          pfcpType.ApplyAction
+	ApplyAction          uint8
 	ForwardingParameters *ForwardingParameters
 
 	BAR   *BAR
-	State RuleState
+	//State RuleState
 }
 
-// Forwarding Parameters. 7.5.2.3-2
 type ForwardingParameters struct {
-	DestinationInterface pfcpType.DestinationInterface
-	NetworkInstance      util_3gpp.Dnn
-	OuterHeaderCreation  *pfcpType.OuterHeaderCreation
+	DestinationInterface uint8
+	NetworkInstance      string
+	OuterHeaderCreation  uint16
 	ForwardingPolicyID   string
 }
 
-// Buffering Action Rule 7.5.2.6-1
+type LocalFTeid struct {
+	Teid uint32
+	Ipv4Address string
+}
+
+
 type BAR struct {
 	BARID uint8
 
-	DownlinkDataNotificationDelay  pfcpType.DownlinkDataNotificationDelay
-	SuggestedBufferingPacketsCount pfcpType.SuggestedBufferingPacketsCount
-
-	State RuleState
+	DownlinkDataNotificationDelay  time.Duration
+	//SuggestedBufferingPacketsCount pfcpType.SuggestedBufferingPacketsCount
 }
 
-// QoS Enhancement Rule
 type QER struct {
 }
 
-// Usage Report Rule
+
 type URR struct {
 }
