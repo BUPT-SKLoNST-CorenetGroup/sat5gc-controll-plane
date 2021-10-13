@@ -13,6 +13,6 @@ type RestrictionType string
 
 // List of RestrictionType
 const (
-	ALLOWED_AREAS RestrictionType = "ALLOWED_AREAS"
+	ALLOWED_AREAS     RestrictionType = "ALLOWED_AREAS"
 	NOT_ALLOWED_AREAS RestrictionType = "NOT_ALLOWED_AREAS"
 )

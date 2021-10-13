@@ -6,17 +6,18 @@ import (
 	//导入echo包
 	"github.com/labstack/echo"
 )
-func saveUser(c echo.Context)error{
+
+func saveUser(c echo.Context) error {
 	// 方式1：获取url上的path参数，url模式里面定义了参数:id
 	//id := c.Param("username")
 
 	//方式2：获取query参数，例如：/users?username=tizi365&type=2
-	username := c.QueryParam("username")  //值为："tizi365"
+	username := c.QueryParam("username") //值为："tizi365"
 	//usertype := c.QueryParam("type")      //值为："2"
 	fmt.Println(username)
 	return c.String(http.StatusOK, "123")
 }
-func inithandle(e *echo.Group){
+func inithandle(e *echo.Group) {
 	e.GET("/hello1/:id", func(c echo.Context) error {
 		return c.String(http.StatusNotFound, c.Param("id"))
 	})

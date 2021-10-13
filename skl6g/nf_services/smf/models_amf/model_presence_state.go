@@ -13,8 +13,8 @@ type PresenceState string
 
 // List of PresenceState
 const (
-	IN_AREA PresenceState = "IN_AREA"
+	IN_AREA     PresenceState = "IN_AREA"
 	OUT_OF_AREA PresenceState = "OUT_OF_AREA"
-	UNKNOWN PresenceState = "UNKNOWN"
-	INACTIVE PresenceState = "INACTIVE"
+	UNKNOWN     PresenceState = "UNKNOWN"
+	INACTIVE    PresenceState = "INACTIVE"
 )

@@ -12,12 +12,12 @@ package models
 type N1MessageClass string
 
 // List of N1MessageClass
-//修改_5_GMM为G5MM
 const (
+	//modified:原为_5_GMM
 	G5MM N1MessageClass = "5GMM"
-	SM N1MessageClass = "SM"
-	LPP N1MessageClass = "LPP"
-	SMS N1MessageClass = "SMS"
+	SM   N1MessageClass = "SM"
+	LPP  N1MessageClass = "LPP"
+	SMS  N1MessageClass = "SMS"
 	UPDP N1MessageClass = "UPDP"
-	LCS N1MessageClass = "LCS"
+	LCS  N1MessageClass = "LCS"
 )

@@ -13,8 +13,8 @@ type ReportingTrigger string
 
 // List of ReportingTrigger
 const (
-	PERIODICAL ReportingTrigger = "PERIODICAL"
-	EVENT_A2 ReportingTrigger = "EVENT_A2"
-	EVENT_A2_PERIODIC ReportingTrigger = "EVENT_A2_PERIODIC"
+	PERIODICAL             ReportingTrigger = "PERIODICAL"
+	EVENT_A2               ReportingTrigger = "EVENT_A2"
+	EVENT_A2_PERIODIC      ReportingTrigger = "EVENT_A2_PERIODIC"
 	ALL_RRM_EVENT_TRIGGERS ReportingTrigger = "ALL_RRM_EVENT_TRIGGERS"
 )

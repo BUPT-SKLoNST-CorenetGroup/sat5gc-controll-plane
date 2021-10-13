@@ -15,9 +15,9 @@ type N1MessageClass string
 //修改_5_GMM为G5MM
 const (
 	G5MM N1MessageClass = "5GMM"
-	SM N1MessageClass = "SM"
-	LPP N1MessageClass = "LPP"
-	SMS N1MessageClass = "SMS"
+	SM   N1MessageClass = "SM"
+	LPP  N1MessageClass = "LPP"
+	SMS  N1MessageClass = "SMS"
 	UPDP N1MessageClass = "UPDP"
-	LCS N1MessageClass = "LCS"
+	LCS  N1MessageClass = "LCS"
 )

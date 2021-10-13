@@ -1,8 +1,8 @@
 #include "utils.h"
 
 
-void setOctetString(OCTET_STRING_t *result, const char *buf) {
-    if (OCTET_STRING_fromBuf(result, buf, -1) != 0) {
+void setOctetString(OCTET_STRING_t *result, const char *buf, int len) {
+    if (OCTET_STRING_fromBuf(result, buf, len) != 0) {
         fprintf(stderr, "OCTET_STRING_fromBuf 构造错误");
     }
 }
@@ -241,6 +241,58 @@ int ipv42BIT_STRING_t(BIT_STRING_t *result, const uint8_t *ipv4) {
     }
     result->size = 4;
     result->bits_unused = 0;
+    return 1;
+}
+
+//从OCTET_STRING中提取plmnidentity
+ngap_PLMNIDENTITY* getPlmnIdentity(OCTET_STRING_t *result){
+    int MCCLen = 3;
+    int MNCLen;
+    char *MCC = (char *)malloc((MCCLen+1) * sizeof(char));
+    char *MNC;
+    if(result->buf[1] >> 4 == 0x0f){
+        MNCLen = 2;
+    }else{
+        MNCLen = 3;
+    }
+    MNC = (char *)malloc((MNCLen+1) * sizeof(char));    
+
+    MCC[0] = '0' + (result->buf[0] & 0x0f);
+    MCC[1] = '0' + ((result->buf[0] >> 4) & 0x0f);
+    MCC[2] = '0' + (result->buf[1] & 0x0f);
+    MCC[3] = '\0';
+
+    if(MNCLen == 2){
+        MNC[0] = '0' + (result->buf[2] & 0x0f);
+        MNC[1] = '0' + ((result->buf[2] >> 4) & 0x0f);
+        MNC[2] = '\0';
+    }else{
+        MNC[0] = '0' + ((result->buf[1] >> 4) & 0x0f);
+        MNC[1] = '0' + (result->buf[2] & 0x0f);
+        MNC[2] = '0' + ((result->buf[2] >> 4) & 0x0f);
+        MNC[3] = '\0';
+    }
+    ngap_PLMNIDENTITY* x = (ngap_PLMNIDENTITY*)calloc(1,sizeof(ngap_PLMNIDENTITY));
+    x->MCC = MCC;
+    x->MNC = MNC;
+    x->MCCLen = MCCLen;
+    x->MNCLen = MNCLen;
+    return x;
+}
+
+int setTransportLayerAddress(TransportLayerAddress_t *transportLayerAddress, const uint8_t *ipv4) {
+    return ipv42BIT_STRING_t(transportLayerAddress, ipv4);
+}
+
+int setGTPTEID(OCTET_STRING_t *result, const uint8_t *gtpTEID, int len) {
+    if(len != 4) {
+        fprintf(stderr, "gtpTEID格式错误");
+        return -1;
+    }
+
+    if(OCTET_STRING_fromBuf(result, gtpTEID, 4) == -1) {
+        fprintf(stderr, "OCTET_STRING_fromBuf失败");
+    }
     return 1;
 }
 

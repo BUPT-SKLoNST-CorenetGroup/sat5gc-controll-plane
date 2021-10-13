@@ -14,5 +14,5 @@ type StationaryIndication string
 // List of StationaryIndication
 const (
 	STATIONARY StationaryIndication = "STATIONARY"
-	MOBILE StationaryIndication = "MOBILE"
+	MOBILE     StationaryIndication = "MOBILE"
 )

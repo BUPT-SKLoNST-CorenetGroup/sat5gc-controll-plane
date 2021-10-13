@@ -1,11 +1,11 @@
 package main
 
 import (
-	"../../../nf_services/smf/nsmf_pdusession/services"
 	"github.com/labstack/echo"
+	"source/skl6g/nf_services/smf/nsmf_pdusession/services"
 )
 
-func main(){
+func main() {
 
 	e := echo.New()
 	e.POST("/sm-contexts", services.PostSmContexts)
@@ -26,7 +26,7 @@ func main(){
 	//		</code>
 	//	`
 	//services.ServicesRouterRegistration(e.Group(""))
-//	return c.HTML(http.StatusOK, fmt.Sprintf(format, req.Proto, req.Host, req.RemoteAddr, req.Method, req.URL.Path))
+	//	return c.HTML(http.StatusOK, fmt.Sprintf(format, req.Proto, req.Host, req.RemoteAddr, req.Method, req.URL.Path))
 	//})
 
 	//e.POST("./request", services.PostPDUSession)

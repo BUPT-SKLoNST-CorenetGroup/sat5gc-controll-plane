@@ -15,21 +15,21 @@ type Route struct {
 
 type Routes []Route
 
-func HandleIndex(c echo.Context)error{
-	return c.String(http.StatusOK,"hello,smf!")
+func HandleIndex(c echo.Context) error {
+	return c.String(http.StatusOK, "hello,smf!")
 }
-func ServicesRouterRegistration(e *echo.Group){
+func ServicesRouterRegistration(e *echo.Group) {
 	rpath := ""
-	for _,r := range routes{
+	for _, r := range routes {
 		switch r.Method {
 		case "GET":
-			e.GET(rpath+r.Pattern,r.HandlerFunc)
+			e.GET(rpath+r.Pattern, r.HandlerFunc)
 		case "POST":
-			e.POST(rpath+r.Pattern,r.HandlerFunc)
+			e.POST(rpath+r.Pattern, r.HandlerFunc)
 		case "PUT":
-			e.PUT(rpath+r.Pattern,r.HandlerFunc)
+			e.PUT(rpath+r.Pattern, r.HandlerFunc)
 		case "DELETE":
-			e.DELETE(rpath+r.Pattern,r.HandlerFunc)
+			e.DELETE(rpath+r.Pattern, r.HandlerFunc)
 		}
 	}
 }
@@ -64,14 +64,5 @@ var routes = Routes{
 		strings.ToUpper("Post"),
 		"/sm-contexts/nsmf_comm/v1/smstatusnotify",
 		SMContextStatusNotify,
-	},
-	//{
-	//	"PfcpEstablishment",
-	//	strings.ToUpper("POST"),
-	//	"/sm-contexts/pfcpEstablishment",
-	//	SendPfcpEstablishmentRequestPackage,
-	//},
-	{
-
 	},
 }

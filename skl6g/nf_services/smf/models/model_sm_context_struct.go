@@ -1,6 +1,6 @@
 package models
 
-import "../smcontext"
+import "source/skl6g/nf_services/smf/smcontext"
 //维护smf的数据结构
 //created by zyy
 type SmContextStruct struct {

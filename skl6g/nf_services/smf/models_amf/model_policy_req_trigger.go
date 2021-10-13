@@ -13,9 +13,9 @@ type PolicyReqTrigger string
 
 // List of PolicyReqTrigger
 const (
-	LOCATION_CHANGE PolicyReqTrigger = "LOCATION_CHANGE"
-	PRA_CHANGE PolicyReqTrigger = "PRA_CHANGE"
-	SARI_CHANGE PolicyReqTrigger = "SARI_CHANGE"
-	RFSP_INDEX_CHANGE PolicyReqTrigger = "RFSP_INDEX_CHANGE"
+	LOCATION_CHANGE      PolicyReqTrigger = "LOCATION_CHANGE"
+	PRA_CHANGE           PolicyReqTrigger = "PRA_CHANGE"
+	SARI_CHANGE          PolicyReqTrigger = "SARI_CHANGE"
+	RFSP_INDEX_CHANGE    PolicyReqTrigger = "RFSP_INDEX_CHANGE"
 	ALLOWED_NSSAI_CHANGE PolicyReqTrigger = "ALLOWED_NSSAI_CHANGE"
 )

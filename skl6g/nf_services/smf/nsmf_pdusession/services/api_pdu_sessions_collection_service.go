@@ -10,12 +10,12 @@
 package services
 
 import (
-	"../../models"
 	"encoding/json"
 	"fmt"
 	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
+	"source/skl6g/nf_services/smf/models"
 )
 
 // PDUSessionsCollectionApiService is a service that implents the logic for the PDUSessionsCollectionApiServicer
@@ -24,7 +24,7 @@ import (
 type PDUSessionsCollectionApiService struct {
 }
 
-func PostPduSessions(c echo.Context) error{
+func PostPduSessions(c echo.Context) error {
 	fmt.Println("access PostPduSessions!")
 	var PduSessionCreateData models.PduSessionCreateData
 	var PduSessionCreatedData models.PduSessionCreatedData
@@ -33,8 +33,8 @@ func PostPduSessions(c echo.Context) error{
 
 	// request取body
 	var result []byte
-	result, err =  ioutil.ReadAll(c.Request().Body)
-	if err != nil{
+	result, err = ioutil.ReadAll(c.Request().Body)
+	if err != nil {
 		fmt.Println("ioutil.ReadAll err:", err)
 		return err
 	}
@@ -53,12 +53,13 @@ func PostPduSessions(c echo.Context) error{
 	//返回消息
 	PduSessionCreatedDataJson, err := json.Marshal(PduSessionCreatedData)
 	if err != nil {
-		fmt.Println("json.Marshal error",err)
+		fmt.Println("json.Marshal error", err)
 		return err
 	}
 
 	return c.JSON(http.StatusOK, PduSessionCreatedDataJson)
 }
+
 //
 //// NewPDUSessionsCollectionApiService creates a default api service
 //func NewPDUSessionsCollectionApiService() openapi.PDUSessionsCollectionApiServicer {

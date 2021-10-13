@@ -14,6 +14,6 @@ type ScheduledCommunicationType string
 // List of ScheduledCommunicationType
 const (
 	DOWNLINK_ONLY ScheduledCommunicationType = "DOWNLINK_ONLY"
-	UPLINK_ONLY ScheduledCommunicationType = "UPLINK_ONLY"
+	UPLINK_ONLY   ScheduledCommunicationType = "UPLINK_ONLY"
 	BIDIRECTIONAL ScheduledCommunicationType = "BIDIRECTIONAL"
 )

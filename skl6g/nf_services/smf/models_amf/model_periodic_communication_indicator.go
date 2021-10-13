@@ -14,5 +14,5 @@ type PeriodicCommunicationIndicator string
 // List of PeriodicCommunicationIndicator
 const (
 	PIORIODICALLY PeriodicCommunicationIndicator = "PIORIODICALLY"
-	ON_DEMAND PeriodicCommunicationIndicator = "ON_DEMAND"
+	ON_DEMAND     PeriodicCommunicationIndicator = "ON_DEMAND"
 )

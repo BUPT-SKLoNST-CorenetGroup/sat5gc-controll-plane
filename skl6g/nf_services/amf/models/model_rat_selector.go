@@ -14,5 +14,5 @@ type RatSelector string
 // List of RatSelector
 const (
 	E_UTRA RatSelector = "E-UTRA"
-	NR RatSelector = "NR"
+	NR     RatSelector = "NR"
 )

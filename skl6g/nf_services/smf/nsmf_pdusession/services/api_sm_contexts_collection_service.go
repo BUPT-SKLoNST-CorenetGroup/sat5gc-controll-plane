@@ -10,9 +10,6 @@
 package services
 
 import (
-	"../../models"
-	models_amf "../../models_amf"
-	"../handler"
 	"bytes"
 	"crypto/tls"
 	"encoding/json"
@@ -20,6 +17,11 @@ import (
 	"github.com/labstack/echo"
 	"io/ioutil"
 	http "net/http"
+	//models2 "source/skl6g/nf_services/amf/models"
+	"source/skl6g/nf_services/smf/models"
+	models_amf "source/skl6g/nf_services/smf/models_amf"
+	"source/skl6g/nf_services/smf/nsmf_pdusession/handler"
+	"source/skl6g/utils/nas/utils"
 	"time"
 )
 
@@ -125,10 +127,14 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error{
 	var err error
 
 	/*-------------------------------request------------------------------*/
+	contentId, _, _:= handler.BuildDLNasTransport(utils.PDUSessionEstablishmentAccept, SmContextCreateData.PduSessionId)
 	var N1N2MessageTransferReqData = models_amf.N1N2MessageTransferReqData{
 		PduSessionId: SmContextCreateData.PduSessionId,
 		SkipInd: false,
-		N1MessageContainer: models_amf.N1MessageContainer{},
+		N1MessageContainer: models_amf.N1MessageContainer{
+			N1MessageContent: models_amf.RefToBinaryData{
+				ContentId: contentId,
+			}},
 		N2InfoContainer: models_amf.N2InfoContainer{
 			N2InformationClass: models_amf.N2SM,
 			RanInfo: models_amf.N2RanInformation{
@@ -217,6 +223,18 @@ func SubscriptSmContexts(ExtAmfEventSubscription models_amf.ExtAmfEventSubscript
 	if len(ExtAmfEventSubscription.Supi) == 0 {}
 	return nil
 }
+
+// SendNASInfoToPfcp - transfer nas to pfcp
+//func SendNASInfoToPfcp(c echo.Context, ue *models2.AMFUe, messageType utils.MessageType, args ...interface{}) error{
+//	fmt.Println("access SendNASInfoToPfcp")
+//	/*-----------------------------------request----------------------------------*/
+//	p := args[0].(int)
+//	nasMsg, msgLen, err := message.BuildDLNasTransport(ue, messageType, p)
+//	var PFCPSessionContext = context.PFCPSessionContext{
+//
+//	}
+//	return nil
+//}
 
 // SendPfcpEstablishmentRequestPackage - step 10
 //func SendPfcpEstablishmentRequestPackage(c echo.Context) error {
