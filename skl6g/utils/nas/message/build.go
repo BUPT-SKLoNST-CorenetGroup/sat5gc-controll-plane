@@ -128,7 +128,7 @@ func BuildRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) ([]
 	//return tmp, nil
 }
 
-func BuildDLNasTransport(messageType utils.MessageType, args ...interface{}) ([]byte, int, error) {
+func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ...interface{}) ([]byte, int, error) {
 	switch messageType {
 	case utils.PDUSessionEstablishmentAccept:
 		{
