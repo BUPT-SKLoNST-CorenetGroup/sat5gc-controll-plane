@@ -182,5 +182,3 @@ logs.GetCommonLogger().Infow("From AMF" + string(result))
 **Validator：**
 
 [数据校验项目，后续可能用到](https://github.com/go-playground/validator)
-
->>>>>>> 3453758e654a29a69afc344bff0caad743aefd56
