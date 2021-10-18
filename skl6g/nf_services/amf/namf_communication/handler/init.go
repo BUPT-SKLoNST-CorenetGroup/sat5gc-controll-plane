@@ -260,6 +260,7 @@ func NewRANUE(ran *models.AMFRan, ranuengapid int64) (*models.AMFUe, error) {
 	ranUE.Guti.PlmnId.Mnc = "93"
 	//ranUE.Guti.PlmnId.Mnc = AMFContext.ServedGUAMIList[0].PlmnId.Mnc
 	//ranUE.Guti.PlmnId.Mcc = AMFContext.ServedGUAMIList[0].PlmnId.Mcc
+	ranUE.SmContextList = make(map[int32]*models.SmContext)
 	tmsi, ok := TMSIGenerator.ID()
 	if ok == false {
 		Logger.Error("[NGAP]Allocate AMF UE NGAP ID error")
