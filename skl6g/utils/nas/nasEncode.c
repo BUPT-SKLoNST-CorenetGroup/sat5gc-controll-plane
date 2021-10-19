@@ -582,6 +582,7 @@ void ieAuthenticationParameterAUTNEncode(char** stream, struct AuthenticationPar
     **stream = AUTHENTICATION_PARAMETER_AUTN;
     (*stream)++;
 
+    **stream = *authenticationParameterAUTN->length;
     char* tmplen = *stream;
     **stream = *(authenticationParameterAUTN->length);
     (*stream)++;

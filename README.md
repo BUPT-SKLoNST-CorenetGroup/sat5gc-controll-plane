@@ -1,65 +1,57 @@
-<<<<<<< HEAD
 # AMF说明
 
 简单说明，待补充
 
-## 实现流程
+# 实现流程
 
 1. UE注册——TS23.502 4.2.2.2.2
 2. PDU会话建立——TS23.502 4.3.2.2.1
 
-## 实现服务
+# 实现服务
 
 1. UEContextTransfer，用于UE注册step4,5——TS29.518 5.2.2.2.1
 2. RegistrationStatusUpdate，用于UE注册step4,5——TS29.518 5.2.2.2.2
 3. N1N2MessageTransfer，用于PDU会话建立step11——TS29.518 5.2.2.3.1
-=======
-﻿## 开发文档
 
-### 1. 目录结构
+# 开发文档
 
-​	源代码位于/src/skl6g下，目录树结构为如下。为了尽可能的减少网络依赖，目前已尽可能的将依赖的文件get到了项目目录下，方便直接开发调试。
+## 1. 目录结构
 
-​	/config下为基础组件和各微服务的配置，暂时还没有写成yaml的格式，后续改进。
+	源代码位于skl6g下，目录树结构为如下。为了尽可能的减少网络依赖，目前已尽可能的将依赖的文件get到了项目目录下，方便直接开发调试。
 
-​	/log下为生成的log，echo的log会自行记录，各微服务的log需自行记录，格式见后文。
+	/config下为基础组件和各微服务的配置，暂时还没有写成yaml的格式，后续改进。
 
-​	/nf_services为各网元微服务的源码，其中一级目录为网元名称（如/amf，/smf）。一级目录下包含/models，为该网元微服务的yaml集合生成的model文件集合，目前为了防止出现同名冲突，暂时不合并。其余文件夹为各微服务归属文件夹。以/nf_services/smf/nsmf_pdusession为例，其中/auth为支持TLS的pem文件，/service为其接口服务，也是**服务化接口开发的同学主要负则的部分**，同名的go文件包含微服务的main函数，即配置和部署。
+	/log下为生成的log，echo的log会自行记录，各微服务的log需自行记录，格式见后文。
 
-​	/util目录下为其他工具组件，其中**包含协议栈开发的同学主要负责的各个目录**，后续依赖包整合之后也会放在这里。
+	/nf_services为各网元微服务的源码，其中一级目录为网元名称（如/amf，/smf）。一级目录下包含/models，为该网元微服务的yaml集合生成的model文件集合，目前为了防止出现同名冲突，暂时不合并。其余文件夹为各微服务归属文件夹。以/nf_services/smf/nsmf_pdusession为例，其中/auth为支持TLS的pem文件，/service为其接口服务，也是**服务化接口开发的同学主要负则的部分**，同名的go文件包含微服务的main函数，即配置和部署。
 
-​	目录树如下：
-
+	/util目录下为其他工具组件，其中**包含协议栈开发的同学主要负责的各个目录**，后续依赖包整合之后也会放在这里。
+目录树如下：
 ```
 ROOT PATH OF THE PROJECT, BOTH ON WINDOWS AND LINUX (using Goland) !
-
-├─.idea
-├─src
-│  └─skl6g
-│      ├─config  			// 配置目录
-│      ├─logs				// 日志目录
-│      ├─nf_services		// 服务化接口目录
-│      │  ├─amf
-│      │  ├─gnb
-│      │  ├─smf
-│      │  ├─test
-│      │  └─ue
-│      └─utils				// 协议栈支持目录
-│          ├─nas
-│          ├─ngap
-│          └─pfcp
-└─vendor					// 依赖库目录
-    ├─github.com
-    ├─go.uber.org
-    ├─golang.org
-    └─gopkg.in
+    
+.idea
+├── skl6g
+│   ├── config              // 配置目录
+│   ├── logs                // 日志目录
+│   ├── nf_services         // 服务化接口目录
+│   │   ├── amf
+│   │   ├── gnb
+│   │   ├── smf
+│   │   ├── test
+│   │   └── ue
+│   ├── utils               // 协议栈支持目录
+│   │   ├── nas
+│   │   ├── ngap
+│   │   └── pfcp
+│   └── go.mod 
 ```
 
 
 
-**6.23. 更新**
+**10.18 更新**
 
-​		文件树更新为上图所示，把依赖包统一放在vendor下，方便后续管理。为了一致性，大家在构建module的时候可以考虑用go mod的特性，参考命令如下：
+文件树更新为上图所示，暂时使用go mod进行包管理。为了一致性，大家在构建module的时候可以考虑用go mod的特性，参考命令如下：
 
 ```
 // 初始化module
@@ -71,23 +63,45 @@ go mod tidy
 // 下载依赖module
 go mod download
 
-// 将依赖包拉入vendor，注意路径
-go mod vendor
 ```
 
+## 2. 编译和安装
 
+### 2.1 推荐环境
 
-### 2. Detail修改
+> - OS：Ubuntu 20.04
+> - GO 1.16.5 linux/amd64
+> - gcc version 9.3.0 or higher
+> - cmake version 3.20.5 or higher
+> - kernel version 5.4.0-84-generic (暂定，具体由UPF的要求决定)
 
-### 2.1 OpenAPI生成的文件
+### 2.2 ngap和nas的CGO部分编译
+1. 将对应目录下的.c文件编译为动态链接库.so文件：
+2. 将对应动态链接库放入默认读取的目录下：
+3. 将对应.h头文件放入默认读取的目录下：（似乎是需要的,不太确定了）
+```shell
+# for ngap:
+cd ./skl6g/utils/ngap
+gcc -fPIC -shared *.c ./asn/*.c ./utils/*.c -o libngap.so  
+sudo cp libngap.so /usr/lib/libngap.so
+sudo cp -r asn /usr/local/include/
 
-#### 2.1.1 生成文件的分离
+# for nas:
+gcc -fPIC -shared nasDecode.c nasEncode.c nasMessage.c aes.c -o libnas.so
+sudo cp libnas.so /usr/lib/libnas.so
+```
 
-​	OpenAPI生成的文件一共两类，一类是model_XXX.go，即model文件，统一放在/models目录下；另一类为api_XXX.go，即接口文件，统一放在各网元微服务的/services目录下。服务化接口开发的主要工作是**完善api中的消息处理逻辑**。
+## 3. Detail修改
 
-### 2.1.2 api文件的修改
+### 3.1 OpenAPI生成的文件
 
-​	由于只使用OpenAPI生成的接口文件，并不使用OpenAPI的Server，所以接口函数文件要重写，服务器的路由也需要重写，即删除XXX_collection.go文件并重写XXX_service.go文件。具体如下，以api_pdu_sessions_collection_service为例：
+#### 3.1.1 生成文件的分离
+
+ 	OpenAPI生成的文件一共两类，一类是model_XXX.go，即model文件，统一放在/models目录下；另一类为api_XXX.go，即接口文件，统一放在各网元微服务的/services目录下。服务化接口开发的主要工作是**完善api中的消息处理逻辑**。
+
+#### 3.1.2 api文件的修改
+
+	由于只使用OpenAPI生成的接口文件，并不使用OpenAPI的Server，所以接口函数文件要重写，服务器的路由也需要重写，即删除XXX_collection.go文件并重写XXX_service.go文件。具体如下，以api_pdu_sessions_collection_service为例：
 
 ```
 // 原先的func
@@ -130,9 +144,9 @@ func PostPDUSession(c echo.Context) error{
 }
 ```
 
-### 2.2 Logger的使用
+### 3.2 Logger的使用
 
-​		目前写了一个CommonLogger.go，位于/logs目录下。使用Go开发的同学可以参照这个来写各个微服务自己使用的Logger，使用相对路径作为文件地址，打印自己的日志方便后续挑错，go-pfcp的部分也可以这么用，避免stdout输出信息爆炸。
+		目前写了一个CommonLogger.go，位于/logs目录下。使用Go开发的同学可以参照这个来写各个微服务自己使用的Logger，使用相对路径作为文件地址，打印自己的日志方便后续挑错，go-pfcp的部分也可以这么用，避免stdout输出信息爆炸。
 
 ```
 
@@ -141,17 +155,17 @@ func PostPDUSession(c echo.Context) error{
 logs.GetCommonLogger().Infow("From AMF" + string(result))
 ```
 
-### 2.3 MongoDB
+### 3.3 MongoDB
 
-​		暂时用不上。
+		暂时用不上。
 
-### 2.4 Neo4j
+### 3.4 Neo4j
 
-​		暂时用不上。
+		暂时用不上。
 
-### 3. 相关链接
+### 4. 相关链接
 
-​		目前文档还比较简单，后续会整理成完整的文档，放到doc代码库的目录下。
+		目前文档还比较简单，后续会整理成完整的文档，放到doc代码库的目录下。
 
 **Echo Go Server：**
 
@@ -168,5 +182,3 @@ logs.GetCommonLogger().Infow("From AMF" + string(result))
 **Validator：**
 
 [数据校验项目，后续可能用到](https://github.com/go-playground/validator)
-
->>>>>>> 3453758e654a29a69afc344bff0caad743aefd56

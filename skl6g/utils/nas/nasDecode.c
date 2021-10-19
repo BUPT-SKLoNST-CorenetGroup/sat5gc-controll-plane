@@ -99,9 +99,9 @@ void NewmessageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, stru
     (encodeBuffer->loc)++;
     //we assume that 5gsmobileidentity exists 
     ieFiveGSMobileIdentityDecode(&(encodeBuffer->loc), decodeBuffer);
-
-    while(encodeBuffer->loc - start < encodeBuffer->len){
-        ieDecode(&(encodeBuffer->loc), decodeBuffer);
+    int flag = 0;
+    while(encodeBuffer->loc - start < encodeBuffer->len && flag == 0){
+        flag = ieDecode(&(encodeBuffer->loc), decodeBuffer);
     }
 }
 
@@ -383,6 +383,7 @@ int ieDecode(char** stream, struct DecodeStruct *decodeBuffer){
                 
                 default:
                     fprintf(stderr, "ieId error - %.2lx\n", ieType);
+                    return -1;
                     break;
             }
         }
