@@ -2,8 +2,8 @@ package handler
 
 /*
 #cgo LDFLAGS: -lnas
-#include "../nasMessage.h"
-#include "../nasEncode.h"
+#include "source/skl6g/utils/nas/nasMessage.h"
+#include "source/skl6g/utils/nas/nasEncode.h"
 */
 import "C"
 import (
