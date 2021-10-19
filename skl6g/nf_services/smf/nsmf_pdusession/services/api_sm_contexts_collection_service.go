@@ -29,13 +29,13 @@ import (
 //step 5 - Nsmf_PDUSession_CreateSMContext Response
 func PostSmContexts(c echo.Context) error {
 	/*
-	request data struct:{
-		Supi SelectedDnn Dnn SNssai PduSessionId
-		[amfid] RequestType PcfId [priority access]
-		*SmallDataRateStatus N1SmMsg UeLocation AnType
-		RatType Pei Gpsi PresenceInLadn [subscription for pdu session status notification]
-		SelMode TraceData CpCiotEnabled CpOnlyInd
-	 */
+		request data struct:{
+			Supi SelectedDnn Dnn SNssai PduSessionId
+			[amfid] RequestType PcfId [priority access]
+			*SmallDataRateStatus N1SmMsg UeLocation AnType
+			RatType Pei Gpsi PresenceInLadn [subscription for pdu session status notification]
+			SelMode TraceData CpCiotEnabled CpOnlyInd
+	*/
 	fmt.Println("access PostSmContexts!")
 	var SmContextCreateData models.SmContextCreateData
 	var SmContextCreatedData models.SmContextCreatedData
@@ -47,8 +47,8 @@ func PostSmContexts(c echo.Context) error {
 	/*-------------------------------取出request的内容------------------------------*/
 	// request取body
 	var result []byte
-	result, err =  ioutil.ReadAll(c.Request().Body) //result: request内容,SMContextCreateData类型
-	if err != nil{
+	result, err = ioutil.ReadAll(c.Request().Body) //result: request内容,SMContextCreateData类型
+	if err != nil {
 		fmt.Println("ioutil.ReadAll err:", err)
 		return err
 	}
@@ -80,7 +80,7 @@ func PostSmContexts(c echo.Context) error {
 	}
 
 	//SMF决定是否接收PduSession请求 + Note 4
-	if !handler.DecideWhetherAcceptPduSessionRequest(models.MAX_UE_RATE){
+	if !handler.DecideWhetherAcceptPduSessionRequest(models.MAX_UE_RATE) {
 		//SMF不建立Pdu Session
 		SmContextCreateError.Error = models.ExtProblemDetails{
 			Cause: "SM_REJECT",
@@ -90,7 +90,7 @@ func PostSmContexts(c echo.Context) error {
 			ContentId: SmContextCreateError.SmContextId, //设置为SmContextId
 		}
 		SmContextCreateErrorJson, err := json.Marshal(SmContextCreateError)
-		if err != nil{
+		if err != nil {
 			fmt.Println("json.Marshal(SmContextCreateError) err: ", err)
 		}
 		//TODO smf指令amf将pduSessionId转为released
@@ -101,12 +101,12 @@ func PostSmContexts(c echo.Context) error {
 
 	//step 11
 	err = c.JSON(returncode, &SmContextCreatedData)
-	if err != nil{
+	if err != nil {
 		fmt.Println("err:", err)
 	}
 
 	c.Request().Body.Close()
-	time.Sleep(3*time.Second)
+	time.Sleep(3 * time.Second)
 
 	fmt.Println()
 	err = N1N2MessageTransfer(SmContextCreateData)
@@ -115,7 +115,7 @@ func PostSmContexts(c echo.Context) error {
 
 // N1N2MessageTransfer - transfer n1 n2 msg between amf and smf
 // step 11 - Namf_Communication_N1N2MessageTransfer
-func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error{
+func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error {
 	/*
 		request data struct(smf->amf):{
 			PduSessionId [amfid] N2InfoContainer N1MessageContainer
@@ -127,10 +127,10 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error{
 	var err error
 
 	/*-------------------------------request------------------------------*/
-	contentId, _, _:= handler.BuildDLNasTransport(utils.PDUSessionEstablishmentAccept, SmContextCreateData.PduSessionId)
+	contentId, _, _ := handler.BuildDLNasTransport(utils.PDUSessionEstablishmentAccept, SmContextCreateData.PduSessionId)
 	var N1N2MessageTransferReqData = models_amf.N1N2MessageTransferReqData{
 		PduSessionId: SmContextCreateData.PduSessionId,
-		SkipInd: false,
+		SkipInd:      false,
 		N1MessageContainer: models_amf.N1MessageContainer{
 			N1MessageContent: models_amf.RefToBinaryData{
 				ContentId: contentId,
@@ -139,7 +139,7 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error{
 			N2InformationClass: models_amf.N2SM,
 			RanInfo: models_amf.N2RanInformation{
 				N2InfoContent: models_amf.N2InfoContent{
-					NgapData: models_amf.RefToBinaryData{ContentId: string(SmContextCreateData.PduSessionId)},
+					NgapData:   models_amf.RefToBinaryData{ContentId: string(SmContextCreateData.PduSessionId)},
 					NgapIeType: models_amf.PDU_RES_SETUP_REQ,
 				},
 			},
@@ -151,19 +151,19 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error{
 	//返回消息(Json格式)
 	N1N2MessageTransferReqDataJson, err := json.Marshal(N1N2MessageTransferReqData)
 	reader := bytes.NewReader(N1N2MessageTransferReqDataJson)
-	tr:=&http.Transport{TLSClientConfig:&tls.Config{InsecureSkipVerify:true}}
-	client:=&http.Client{Transport:tr}
+	tr := &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}
+	client := &http.Client{Transport: tr}
 	resp, err := client.Post(amfAdrress,
 		"application/json;charset=utf-8",
 		reader)
-	if err != nil{
+	if err != nil {
 		fmt.Println("SMF send NasMessage failed", err)
 		return err
 	}
 	defer resp.Body.Close()
 	body, err := ioutil.ReadAll(resp.Body)
-	if err != nil{
-		fmt.Println("ioutill readall err",err)
+	if err != nil {
+		fmt.Println("ioutill readall err", err)
 		return err
 	}
 	if resp.StatusCode != http.StatusOK || resp.StatusCode != http.StatusCreated {
@@ -173,7 +173,7 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error{
 	/*-------------------------------response------------------------------*/
 	var N1N2MessageTransferRspData models_amf.N1N2MessageTransferRspData
 	err = json.Unmarshal(body, &N1N2MessageTransferRspData)
-	if err != nil{
+	if err != nil {
 		fmt.Println("unmarshal err:", err)
 	}
 	fmt.Println("N1N2MessageTransferRspData: ", string(body))
@@ -183,7 +183,7 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error{
 }
 
 //UpdateSmContexts - step 15: AMF to SMF: Nsmf_PDUSession_UpdateSMContext Request
-func UpdateSmContexts(c echo.Context) error{
+func UpdateSmContexts(c echo.Context) error {
 	/*
 		SmContextUpdatedData Response:{
 			Cause
@@ -196,7 +196,7 @@ func UpdateSmContexts(c echo.Context) error{
 
 	//从request中取body
 	var result, err = ioutil.ReadAll(c.Request().Body)
-	if err != nil{
+	if err != nil {
 		fmt.Println("ioutil.ReadAll", err)
 		return err
 	}
@@ -219,8 +219,9 @@ func UpdateSmContexts(c echo.Context) error{
 }
 
 // SubscriptSmContexts - subscription retrieval or subscription for updates
-func SubscriptSmContexts(ExtAmfEventSubscription models_amf.ExtAmfEventSubscription) error{
-	if len(ExtAmfEventSubscription.Supi) == 0 {}
+func SubscriptSmContexts(ExtAmfEventSubscription models_amf.ExtAmfEventSubscription) error {
+	if len(ExtAmfEventSubscription.Supi) == 0 {
+	}
 	return nil
 }
 
