@@ -10,7 +10,9 @@
 package models
 
 type N1N2MessageTransferReqData struct {
-	SmContextId string `json:"SmContextId,omitempty"` //zyy created
+	SmContextId string `json:"SmContextId,omitempty"` // zyy
+	//customized
+	SmfId string `json:"smfId"`
 
 	N1MessageContainer N1MessageContainer `json:"n1MessageContainer,omitempty"`
 

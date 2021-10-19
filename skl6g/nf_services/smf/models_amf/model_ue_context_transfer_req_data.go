@@ -9,10 +9,6 @@
 
 package models
 
-import (
-	models2 "source/skl6g/nf_services/amf/models"
-)
-
 type UeContextTransferReqData struct {
 	//must
 	//Indicate the reason for the UEContextTransfer service request.
@@ -37,7 +33,7 @@ type UeContextTransferReqData struct {
 	//This IE shall be present if at least one optional feature defined in clause 6.1.8 is supported.
 	SupportedFeatures string `json:"supportedFeatures,omitempty"`
 
-	//测试添加
-	//注意：仅用于测试，非标准定义
-	RegistrationRequest models2.RegistrationRequest `json:"registrationRequest,omitempty"`
+	//customized
+	//仅用于测试，非标准定义
+	//RegistrationRequest RegistrationRequest `json:"registrationRequest,omitempty"`
 }
