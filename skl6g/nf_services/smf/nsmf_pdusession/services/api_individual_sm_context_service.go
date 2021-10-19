@@ -18,9 +18,9 @@ import (
 	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
+	models_amf "source/skl6g/nf_services/amf/models"
 	"source/skl6g/nf_services/smf/models"
 	"time"
-	models_amf "source/skl6g/nf_services/amf/models"
 )
 
 // IndividualSMContextApiService is a service that implents the logic for the IndividualSMContextApiServicer

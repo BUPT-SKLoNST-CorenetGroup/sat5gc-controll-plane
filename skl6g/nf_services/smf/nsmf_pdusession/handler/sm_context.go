@@ -1,5 +1,10 @@
 package handler
 
+/*
+#cgo LDFLAGS: -lnas
+#include "source/skl6g/utils/nas/nasMessage.h"
+#include "source/skl6g/utils/nas/nasEncode.h"
+*/
 import "C"
 import (
 	"source/skl6g/nf_services/smf/models"
@@ -21,7 +26,7 @@ func CreateSMContext(SmContextCreateData models.SmContextCreateData) (smContext 
 	return smContext, nil
 }
 
-func BuildDLNasTransport(messageType utils.MessageType, args ...interface{}) (string, int, error){
+func BuildDLNasTransport(messageType utils.MessageType, args ...interface{}) (string, int, error) {
 	switch messageType {
 	case utils.PDUSessionEstablishmentAccept:
 		{
@@ -194,6 +199,7 @@ func BuildDLNasTransport(messageType utils.MessageType, args ...interface{}) (st
 	}
 	return "", 0, nil
 }
+
 // DecideWhetherAcceptPduSessionRequest - SMF decides whether to accept or reject the PDU Session request
 func DecideWhetherAcceptPduSessionRequest(rate models.MaxIntegrityProtectedDataRate) bool {
 	return true
