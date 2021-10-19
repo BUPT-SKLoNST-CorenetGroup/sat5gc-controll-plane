@@ -1,4 +1,4 @@
-# Toolchain
+# Toolchainvendor/
 # Go vendor
 vendor/
 # Goland project folder

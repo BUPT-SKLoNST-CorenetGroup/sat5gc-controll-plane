@@ -1,5 +1,10 @@
 package handler
 
+/*
+#cgo LDFLAGS: -lnas
+#include "../nasMessage.h"
+#include "../nasEncode.h"
+*/
 import "C"
 import (
 	"source/skl6g/nf_services/smf/models"
@@ -21,7 +26,7 @@ func CreateSMContext(SmContextCreateData models.SmContextCreateData) (smContext 
 	return smContext, nil
 }
 
-func BuildDLNasTransport(messageType utils.MessageType, args ...interface{}) (string, int, error){
+func BuildDLNasTransport(messageType utils.MessageType, args ...interface{}) (string, int, error) {
 	switch messageType {
 	case utils.PDUSessionEstablishmentAccept:
 		{
@@ -103,14 +108,14 @@ func BuildDLNasTransport(messageType utils.MessageType, args ...interface{}) (st
 			pduAddress.pduAddressIEI = 0x29
 			pduAddress.length = 0x05
 			pduAddress.pduSessionType = C.IPV4
-			pduAddress.pduAddressInformation = 0x3c3c0001
+			pduAddress.pduAddressInformation = 0x3c3c0001 //TODO
 
 			//snssai
 			var snssai *C.struct_SNSSAI
 			snssai = (*C.struct_SNSSAI)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_SNSSAI)))
 			snssai.snssaiIEI = 0x22
 			snssai.lengthofSNNASI = C.SST_AND_SD
-			snssai.sstValue = 0x01010203
+			snssai.sstValue = 0x01010203 //TODO
 
 			//qosFlowDescription
 			var qosFlowDescription *C.struct_QoSFlowDescription
@@ -194,6 +199,7 @@ func BuildDLNasTransport(messageType utils.MessageType, args ...interface{}) (st
 	}
 	return "", 0, nil
 }
+
 // DecideWhetherAcceptPduSessionRequest - SMF decides whether to accept or reject the PDU Session request
 func DecideWhetherAcceptPduSessionRequest(rate models.MaxIntegrityProtectedDataRate) bool {
 	return true
