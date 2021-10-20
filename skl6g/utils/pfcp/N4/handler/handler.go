@@ -6,7 +6,6 @@ import (
 	"net"
 	"source/skl6g/utils/pfcp/N4/transport"
 	"source/skl6g/utils/pfcp/context"
-	"source/skl6g/utils/pfcp/gtp"
 )
 
 func HandlePfcpHeartbeatRequest(msg message.Message, addr *net.Addr){
@@ -155,16 +154,16 @@ func HandlePfcpSessionModificationRequest(msg message.Message, addr *net.Addr) {
 		log.Printf("type the err: %s",  err)
 	}
 
-	SmfSeid := hbreq.SEID()
+	//SmfSeid := hbreq.SEID()
 	//SmfSmContext := context.GetSMContextBySEID(SmfSeid)
-	Smfpfcpcontext := context.FindPfcpcontextByNodeID(nodeId, SmfSeid)
+	//Smfpfcpcontext := context.FindPfcpcontextByNodeID(nodeId, SmfSeid)
 
 	UpNodeIp := "172.0.0.2"
 	var UpfSeid uint64 = 1
 	sm_context := context.NewSMContext(UpfSeid)
 	pfcpcontext := context.NewPfcpContext(UpNodeIp, sm_context.LocalSEID)
 
-	gtp.GTP_U(Smfpfcpcontext, pfcpcontext)
+	//gtp.GTP_U(Smfpfcpcontext, pfcpcontext)
 
 	transport.SendPfcpSessionModificationResponse(nodeId, pfcpcontext)
 }

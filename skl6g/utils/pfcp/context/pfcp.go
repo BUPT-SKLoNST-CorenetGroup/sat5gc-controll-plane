@@ -62,3 +62,12 @@ type QER struct {
 
 type URR struct {
 }
+
+type Config struct {
+	AddBashPath string `json:"add_bash_path"`
+	DelBashPath string `json:"del_bash_path"`
+	DN_CIDR  string `json:"DN_CIDR"`
+	DN_IP   string `json:"DN_IP"`
+	OsPassword  string `json:"os_password"`
+	ToolsPath  string `json:"tools_path"`
+}
