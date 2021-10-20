@@ -1,17 +1,16 @@
 package main
 
 import (
-	"../../../../vendor/github.com/labstack/echo"
-	"../../config"
-	"./handler"
 	"fmt"
+	"github.com/labstack/echo"
+	config2 "source/skl6g/config"
+	handler2 "source/skl6g/nf_services/gnb/handler"
 )
 
-
-func main(){
+func main() {
 	e := echo.New()
-	handler.NewRouter(*e.Group(""))//注册路由
-	GnbAddress := config.Ip+":"+config.GnbPort
-	fmt.Printf("Gnb server address:%s\n",GnbAddress)
+	handler2.NewRouter(*e.Group("")) //注册路由
+	GnbAddress := config2.Ip + ":" + config2.GnbPort
+	fmt.Printf("Gnb server address:%s\n", GnbAddress)
 	e.Start(GnbAddress)
 }

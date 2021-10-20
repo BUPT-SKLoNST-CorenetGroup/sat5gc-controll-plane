@@ -8,40 +8,41 @@
 void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodebuffer){
     
     if(decodebuffer == NULL){
-        decodebuffer = calloc(1, sizeof(struct DecodeStruct));
+        decodebuffer = (struct DecodeStruct *)calloc(1, sizeof(struct DecodeStruct));
     }
-
-    decodebuffer->extendedProtocolDiscriminator = *(encodeBuffer->loc);
+    
+    decodebuffer->extendedProtocolDiscriminator = (uint8_t)*(encodeBuffer->loc);
     (encodeBuffer->loc)++;
-
-    decodebuffer->securityHeader = *(encodeBuffer->loc);
+    decodebuffer->securityHeader = (uint8_t)*(encodeBuffer->loc);
     (encodeBuffer->loc)++;
-
     if(decodebuffer->securityHeader == NOT_PROTECTED){
-        decodebuffer->messageType = *(encodeBuffer->loc);
-        (encodeBuffer->loc)--;
+        decodebuffer->messageType = (uint8_t)*(encodeBuffer->loc);
+        
+        //printf("%u", (uint8_t)decodebuffer->messageType);
+        //(encodeBuffer->loc)--;
     }
     //  目前没有cypher验证，只有完整性验证
     else{
+        
         if(!IA_5g128aes_Check(encodeBuffer->loc, encodeBuffer->len)){
             fprintf(stderr, "Integrity Check Blocked!\n");
         }
         (encodeBuffer->loc)+=4;
-
         decodebuffer-> seqNum = *(encodeBuffer->loc);
         (encodeBuffer->loc)++;
+        (encodeBuffer->loc)+=2;
+        decodebuffer->messageType = (uint8_t)*(encodeBuffer->loc);
     }
 
-    if(decodebuffer->messageType != 0x00){
-        decodebuffer->messageType = *((encodeBuffer->loc) + 2);
-    }
-
-    switch(decodebuffer->messageType){
-        case REGISTRATION_REQUEST:break;
-        case AUTHENTICATION_RESPONSE:break;
-        case SECURITY_MODE_COMPLETE:break;
-        case REGISTRATION_COMPLETE:break;
+    
+    switch((uint8_t)decodebuffer->messageType){
+        case REGISTRATION_REQUEST:messageRegistrationRequestDecode(encodeBuffer,decodebuffer);break;
+        case AUTHENTICATION_RESPONSE:messageAuthenticationResponseDecode(encodeBuffer,decodebuffer);break;
+        case SECURITY_MODE_COMPLETE:messageSecurityModeCompleteDecode(encodeBuffer,decodebuffer);break;
+        case REGISTRATION_COMPLETE:messageRegistrationCompleteDecode(encodeBuffer,decodebuffer);break;
+        case UL_NAS_TRANSPORT:messageULNasTransportDecode(encodeBuffer,decodebuffer);break;
         default: fprintf(stderr, "MessageType Error!\n");break;
+        //default: printf("%u", (uint8_t)decodebuffer->messageType);break;
     }
 
 }
@@ -49,14 +50,12 @@ void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *de
 void messageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
     char *start = &(encodeBuffer->buffer[0]);
     if(decodeBuffer->paramRegistrationRequest == NULL){
-        decodeBuffer->paramRegistrationRequest = calloc(1, sizeof(struct ParamRegistrationRequest));
+        decodeBuffer->paramRegistrationRequest = (struct ParamRegistrationRequest *)calloc(1, sizeof(struct ParamRegistrationRequest));
     }
 
-    decodeBuffer->paramRegistrationRequest->extendedProtocolDiscriminator = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
+    decodeBuffer->paramRegistrationRequest->extendedProtocolDiscriminator = decodeBuffer->extendedProtocolDiscriminator;
 
-    uint8_t securityType = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
+    uint8_t securityType = decodeBuffer->securityHeader;
 
     uint8_t messageType = *(encodeBuffer->loc);
     if(messageType != REGISTRATION_REQUEST){
@@ -70,23 +69,51 @@ void messageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct 
     decodeBuffer->paramRegistrationRequest->ngKSI = (uint8_t)((*(encodeBuffer->loc) & 0xF0) >> 4);
     decodeBuffer->paramRegistrationRequest->fiveGSRegistrationType = (uint8_t)(*(encodeBuffer->loc) & 0x0F);
     (encodeBuffer->loc)++;
-
+    //we assume that 5gsmobileidentity exists 
+    ieFiveGSMobileIdentityDecode(&(encodeBuffer->loc), decodeBuffer);
     while(encodeBuffer->loc - start < encodeBuffer->len){
         ieDecode(&(encodeBuffer->loc), decodeBuffer);
+    }
+}
+void NewmessageRegistrationRequestDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
+    char *start = &(encodeBuffer->buffer[0]);
+    if(decodeBuffer->paramRegistrationRequest == NULL){
+        decodeBuffer->paramRegistrationRequest = (struct ParamRegistrationRequest *)calloc(1, sizeof(struct ParamRegistrationRequest));
+    }
+
+    decodeBuffer->paramRegistrationRequest->extendedProtocolDiscriminator = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+    uint8_t securityType = *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+    uint8_t messageType = *(encodeBuffer->loc);
+    if(messageType != REGISTRATION_REQUEST){
+        fprintf(stderr, "Incompatible message type for REGISTRATION_REQUEST - %.2lx", messageType);
+        return;
+    }
+    (encodeBuffer->loc)++;
+    decodeBuffer->messageType = messageType;
+    decodeBuffer->paramRegistrationRequest->messageType = messageType;
+
+    decodeBuffer->paramRegistrationRequest->ngKSI = (uint8_t)((*(encodeBuffer->loc) & 0xF0) >> 4);
+    decodeBuffer->paramRegistrationRequest->fiveGSRegistrationType = (uint8_t)(*(encodeBuffer->loc) & 0x0F);
+    (encodeBuffer->loc)++;
+    //we assume that 5gsmobileidentity exists 
+    ieFiveGSMobileIdentityDecode(&(encodeBuffer->loc), decodeBuffer);
+    int flag = 0;
+    while(encodeBuffer->loc - start < encodeBuffer->len && flag == 0){
+        flag = ieDecode(&(encodeBuffer->loc), decodeBuffer);
     }
 }
 
 void messageAuthenticationResponseDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
     char *start = &(encodeBuffer->buffer[0]);
     if(decodeBuffer->paramAuthenticationResponse == NULL){
-        decodeBuffer->paramAuthenticationResponse = calloc(1, sizeof(struct ParamAuthenticationResponse));
+        decodeBuffer->paramAuthenticationResponse = (struct ParamAuthenticationResponse *)calloc(1, sizeof(struct ParamAuthenticationResponse));
     }
 
-    decodeBuffer->paramAuthenticationResponse->extendedProtocolDiscriminator = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
+    decodeBuffer->paramAuthenticationResponse->extendedProtocolDiscriminator = decodeBuffer->extendedProtocolDiscriminator;
 
-    uint8_t securityType = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
+    uint8_t securityType = decodeBuffer->securityHeader;
 
     uint8_t messageType = *(encodeBuffer->loc);
     if(messageType != AUTHENTICATION_RESPONSE){
@@ -109,26 +136,24 @@ void messageAuthenticationResponseDecode(struct EncodeBuffer *encodeBuffer, stru
 
     // don't care
     uint8_t paramLen = *(encodeBuffer->loc);
-
+    (encodeBuffer->loc)++;
     memcpy(&(decodeBuffer->paramAuthenticationResponse->RES1), encodeBuffer->loc, sizeof(uint64_t));
     (encodeBuffer->loc)+=8;
-
+    
     memcpy(&(decodeBuffer->paramAuthenticationResponse->RES2), encodeBuffer->loc, sizeof(uint64_t));
     (encodeBuffer->loc)+=8;
 
 }
 
-void messageSecurityModeCompleteEncode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
+void messageSecurityModeCompleteDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
     char *start = &(encodeBuffer->buffer[0]);
     if(decodeBuffer->paramSecureModeComplete== NULL){
-        decodeBuffer->paramSecureModeComplete = calloc(1, sizeof(struct ParamSecureModeComplete));
+        decodeBuffer->paramSecureModeComplete = (struct ParamSecureModeComplete *)calloc(1, sizeof(struct ParamSecureModeComplete));
     }
 
-    decodeBuffer->paramSecureModeComplete->extendedProtocolDiscriminator = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
+    decodeBuffer->paramSecureModeComplete->extendedProtocolDiscriminator = decodeBuffer->extendedProtocolDiscriminator;
 
-    uint8_t securityType = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
+    uint8_t securityType = decodeBuffer->securityHeader;
 
     uint8_t messageType = *(encodeBuffer->loc);
     if(messageType != SECURITY_MODE_COMPLETE){
@@ -151,61 +176,63 @@ void messageSecurityModeCompleteEncode(struct EncodeBuffer *encodeBuffer, struct
     uint16_t len = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
 
-    len = len << 8 + *(encodeBuffer->loc);
+    len = len << 8 | *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
 
     uint8_t idType = ((uint8_t)0x0F & *(encodeBuffer->loc));
 
     decodeBuffer->paramSecureModeComplete->imeiSV = (uint64_t)(((uint8_t)0xF0 & *(encodeBuffer->loc))>>4);
     (encodeBuffer->loc)++;
-
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc))>>4;
+    (encodeBuffer->loc)++;
+    
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc))>>4;
     (encodeBuffer->loc)++;
 
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc))>>4;
     (encodeBuffer->loc)++;
 
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc))>>4;
     (encodeBuffer->loc)++;
 
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc))>>4;
     (encodeBuffer->loc)++;
 
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc))>>4;
     (encodeBuffer->loc)++;
 
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc))>>4;
     (encodeBuffer->loc)++;
 
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0xF0 & *(encodeBuffer->loc));
-    (encodeBuffer->loc)++;
-
-    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 + (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
+    decodeBuffer->paramSecureModeComplete->imeiSV = (decodeBuffer->paramSecureModeComplete->imeiSV) << 4 | (uint64_t)((uint8_t)0x0F & *(encodeBuffer->loc));
     (encodeBuffer->loc)++;
 
     // InsideContainer
     if(*(encodeBuffer->loc) != (uint8_t)0x71){
         fprintf(stderr, "unexpected ieId for Nas Message Container of SECURITY_MODE_COMPLETE - %.2lx\n", ieId);
+        decodeBuffer->paramSecureModeComplete->hascontainer = false;
         return;
     }
     else{
         (encodeBuffer->loc)++;
+        decodeBuffer->paramSecureModeComplete->hascontainer = true;
     }
 
     uint16_t containerLen = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
 
-    containerLen = (uint16_t)containerLen << 8 + *(encodeBuffer->loc);
+    containerLen = (uint16_t)containerLen << 8 | *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
-
-    messageRegistrationRequestDecode(encodeBuffer, decodeBuffer);
+    
+    NewmessageRegistrationRequestDecode(encodeBuffer, decodeBuffer);
 }
 
 
@@ -213,15 +240,12 @@ void messageRegistrationCompleteDecode(struct EncodeBuffer *encodeBuffer, struct
 
     char *start = &(encodeBuffer->buffer[0]);
     if(decodeBuffer->paramRegistrationComplete== NULL){
-        decodeBuffer->paramRegistrationComplete = calloc(1, sizeof(struct ParamRegistrationComplete));
+        decodeBuffer->paramRegistrationComplete = (struct ParamRegistrationComplete *)calloc(1, sizeof(struct ParamRegistrationComplete));
     }
 
-    decodeBuffer->paramRegistrationComplete->extendedProtocolDiscriminator = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
+    decodeBuffer->paramRegistrationComplete->extendedProtocolDiscriminator = decodeBuffer->extendedProtocolDiscriminator;
 
-    uint8_t securityType = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
-
+    uint8_t securityType = decodeBuffer->securityHeader;
     uint8_t messageType = *(encodeBuffer->loc);
     if(messageType != REGISTRATION_COMPLETE){
         fprintf(stderr, "Incompatible message type for REGISTRATION_COMPLETE - %.2lx\n", messageType);
@@ -234,18 +258,16 @@ void messageULNasTransportDecode(struct EncodeBuffer *encodeBuffer, struct Decod
 
     char *start = &(encodeBuffer->buffer[0]);
     if(decodeBuffer->paramULNasTransport== NULL){
-        decodeBuffer->paramULNasTransport = calloc(1, sizeof(struct ParamULNasTransport));
+        decodeBuffer->paramULNasTransport = (struct ParamULNasTransport *)calloc(1, sizeof(struct ParamULNasTransport));
     }
+    
+    decodeBuffer->paramULNasTransport->extendedProtocolDiscriminator = decodeBuffer->extendedProtocolDiscriminator;
 
-    decodeBuffer->paramULNasTransport->extendedProtocolDiscriminator = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
-
-    uint8_t securityType = *(encodeBuffer->loc);
-    (encodeBuffer->loc)++;
+    uint8_t securityType = decodeBuffer->securityHeader;
 
     uint8_t messageType = *(encodeBuffer->loc);
-    if(messageType != REGISTRATION_COMPLETE){
-        fprintf(stderr, "Incompatible message type for REGISTRATION_COMPLETE - %.2lx\n", messageType);
+    if(messageType != UL_NAS_TRANSPORT){
+        fprintf(stderr, "Incompatible message type for UL_NAS_TRANSPORT - %.2lx\n", messageType);
         return;
     }
     else{
@@ -255,9 +277,11 @@ void messageULNasTransportDecode(struct EncodeBuffer *encodeBuffer, struct Decod
     decodeBuffer->paramULNasTransport->messageType = messageType;
 
     decodeBuffer->paramULNasTransport->containerType = *(encodeBuffer->loc);
-    if(decodeBuffer->paramULNasTransport->containerType){
-
-    }
+    // if(decodeBuffer->paramULNasTransport->containerType){
+        
+    // }
+    
+    (encodeBuffer->loc)++;
 
     messagePDUSessionEstablishmentDecode(encodeBuffer, decodeBuffer);
 
@@ -269,39 +293,50 @@ void messageULNasTransportDecode(struct EncodeBuffer *encodeBuffer, struct Decod
 
 void messagePDUSessionEstablishmentDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodeBuffer){
     
-    uint8_t len = *(encodeBuffer->loc);
+    uint16_t len = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
-
+    len = len << 8 | *(encodeBuffer->loc);
+    (encodeBuffer->loc)++;
+    
     char *start = encodeBuffer->loc;
     if(decodeBuffer->paramPDUSessionEstablishmentRequst == NULL){
-        decodeBuffer->paramPDUSessionEstablishmentRequst = calloc(1, sizeof(struct ParamPDUSessionEstablishmentRequst));
+        decodeBuffer->paramPDUSessionEstablishmentRequst = (struct ParamPDUSessionEstablishmentRequst *)calloc(1, sizeof(struct ParamPDUSessionEstablishmentRequst));
     }
 
     decodeBuffer->paramPDUSessionEstablishmentRequst->extendedProtocolDiscriminator = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
-
+    
     decodeBuffer->paramPDUSessionEstablishmentRequst->pduSessionId = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
-
+    
     decodeBuffer->paramPDUSessionEstablishmentRequst->pti = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
 
+
+    uint8_t messageType = *(encodeBuffer->loc);
+    if(messageType != PDU_SESSION_ESTABLISHMENT_REQUEST){
+        fprintf(stderr, "Incompatible message type for PDU_SESSION_ESTABLISHMENT_REQUEST - %.2lx\n", messageType);
+        return;
+    }
+    else{
+        (encodeBuffer->loc)++;
+    }
+    
     decodeBuffer->paramPDUSessionEstablishmentRequst->integrityProtectionMaximumDataRateforUplink = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
-
+    
     decodeBuffer->paramPDUSessionEstablishmentRequst->integrityProtectionMaximumDataRateforDownlink = *(encodeBuffer->loc);
     (encodeBuffer->loc)++;
-
-    while((encodeBuffer->loc) - start < len){
+    
+    while(encodeBuffer->loc - start < len){
         ieDecode(&(encodeBuffer->loc), decodeBuffer);
     }
 }
 
 
-void ieDecode(char** stream, struct DecodeStruct *decodeBuffer){
+int ieDecode(char** stream, struct DecodeStruct *decodeBuffer){
     uint8_t ieType = **stream;
-
-    switch(ieType){
+    switch((uint8_t)ieType){
         case (uint8_t)0x77:
             ieFiveGSMobileIdentityDecode(stream, decodeBuffer);break;
         
@@ -344,13 +379,16 @@ void ieDecode(char** stream, struct DecodeStruct *decodeBuffer){
                     ieSSCModeDecode(stream, decodeBuffer);break;
 
                 case 0x80:
-                    ieRequestType(stream, decodeBuffer);break;
+                    ieRequestTypeDecode(stream, decodeBuffer);break;
                 
                 default:
                     fprintf(stderr, "ieId error - %.2lx\n", ieType);
+                    return -1;
+                    break;
             }
         }
     }
+    return 0;
 }
 
 // 0x77
@@ -361,37 +399,108 @@ void ieDecode(char** stream, struct DecodeStruct *decodeBuffer){
     3. GUTI编码位置 - 
 */
 void ieFiveGSMobileIdentityDecode(char** stream, struct DecodeStruct *decodeBuffer){
-
+    
     if(**stream != (uint8_t)0x77){
-        fprintf(stderr, "No ieId for FiveGSMobileIdentity");
+        fprintf(stderr, "No ieId for FiveGSMobileIdentity\n");
     }
     else{
         (*stream)++;
     }
-
+    
     uint16_t len = **stream;
     (*stream)++;
-
-    len += len << 8 + **stream;
+    
+    len = (len << 8 )|(**stream);
     (*stream)++;
+    len--;
 
     uint8_t typeIdentity = (**stream) & 0x0F;
-    
+    decodeBuffer->paramRegistrationRequest->identityType = typeIdentity;
     switch(typeIdentity){
         case SUCI:{
+            uint8_t supiFormat = (**stream) & 0xF0;
+            decodeBuffer->paramRegistrationRequest->supiFormat = supiFormat;
+            switch (supiFormat)
+            {
+                case IMSI:{
+                    (*stream)++;
+                    len--;
+                    decodeBuffer->paramRegistrationRequest->mcc = **stream & 0x0F;
+                    decodeBuffer->paramRegistrationRequest->mcc = decodeBuffer->paramRegistrationRequest->mcc << 4 | ( (**stream & 0xF0) >> 4);
+                    (*stream)++;
+                    len--;
+                    decodeBuffer->paramRegistrationRequest->mcc = decodeBuffer->paramRegistrationRequest->mcc << 4 | (**stream & 0x0F);
+                    int mcc;
+                    mcc = (int)decodeBuffer->paramRegistrationRequest->mcc & 0x0F;
+                    
+                    mcc = (int)((decodeBuffer->paramRegistrationRequest->mcc >> 4) & 0x0F )* 10 + mcc;
+                    mcc = (decodeBuffer->paramRegistrationRequest->mcc >> 8) * 100 + mcc;
+                    decodeBuffer->paramRegistrationRequest->mcc = mcc;
+                    uint8_t mncjdg = (**stream) & 0xF0;
+                    
+                    (*stream)++;
+                    len--;
+                    
+                    decodeBuffer->paramRegistrationRequest->mnc = **stream & 0x0F;
+                    decodeBuffer->paramRegistrationRequest->mnc = decodeBuffer->paramRegistrationRequest->mnc << 4 | ( (**stream & 0xF0) >> 4);
+                    if(mncjdg != 0xF0)
+                        decodeBuffer->paramRegistrationRequest->mnc = decodeBuffer->paramRegistrationRequest->mnc << 4 | (mncjdg >> 4);
+                    
+                    int mnc;
+                    mnc = (int)decodeBuffer->paramRegistrationRequest->mnc & 0x0F;
+                    mnc = (int)((decodeBuffer->paramRegistrationRequest->mnc >> 4) & 0x0F )* 10 + mnc;
+                    if(mncjdg != 0xF0)
+                        mnc = mnc * 10 + (int)(mncjdg >> 4);
+                    decodeBuffer->paramRegistrationRequest->mnc = mnc;
+                    //Routing indicator digit
+                    (*stream)++;
+                    len--;
+                    decodeBuffer->paramRegistrationRequest->routingIndicator = **stream;
+                    (*stream)++;
+                    len--;
+                    decodeBuffer->paramRegistrationRequest->routingIndicator = (decodeBuffer->paramRegistrationRequest->routingIndicator << 8) | **stream;
+                    //protection sheme id
+                    (*stream)++;
+                    len--;
+                    decodeBuffer->paramRegistrationRequest->protectionSchemeId = **stream & 0x0F;
+                    //home network publick key identifier
+                    (*stream)++;
+                    len--;
+                    decodeBuffer->paramRegistrationRequest->homeNetworkPKI = **stream;
+                    //msin     
+                    uint8_t msintemp;
+                    (*stream)++;
+                    decodeBuffer->paramRegistrationRequest->MSIN = 0x0;
+                    while(len != 0){
+                        msintemp = **stream & 0x0F;
+                        msintemp = msintemp << 4 | ( (**stream & 0xF0) >> 4);
+                        decodeBuffer->paramRegistrationRequest->MSIN = decodeBuffer->paramRegistrationRequest->MSIN << 8 | msintemp;
+                        (*stream)++;
+                        len--;
+                    }
+                }break;
+                case NETWORK_SPECIFIC_IDENTIFIER:
+                case GCI:
+                case GLI:
+                default:
+                    break;
+            }
+        }break;
+        case FIVEG_GUTI:{   
 
-        }
-        case FIVEG_GUTI:{
-
-        }
-        default: fprintf(stderr, "FiveGSMobileIdentity - typeIdentity error: %.2lx\n", typeIdentity);
+        }break;
+        case IMEI:
+        case FIVEG_S_TMSI:
+        case IMEI_SV:
+        case MAC_ADDRESS:
+        default: fprintf(stderr, "FiveGSMobileIdentity - typeIdentity error: %.2lx\n", typeIdentity);break;
     }
 }
 
 // 0x10
 void ieFiveGMMCapabilityDecode(char** stream, struct DecodeStruct *decodeBuffer){
     if(**stream != (uint8_t)0x10){
-        fprintf(stderr, "No ieId for FiveGSMobileIdentity\n");
+        fprintf(stderr, "No ieId for FiveGMMCapability\n");
     }
     else{
         (*stream)++;
@@ -421,29 +530,29 @@ void ieFiveGMMCapabilityDecode(char** stream, struct DecodeStruct *decodeBuffer)
         decodeBuffer->paramRegistrationRequest->mmCapabilitySet3 = **stream;
         (*stream)++;
     }
-
+    
 }
 
 // 0x2E
 void ieUESecurityCapabilityDecode(char** stream, struct DecodeStruct *decodeBuffer){
+    
     if(**stream != (uint8_t)0x2E){
         fprintf(stderr, "No ieId for UESecurityCapability\n");
     }
     else{
         (*stream)++;
     }
-
     decodeBuffer->paramRegistrationRequest->ueSecurityCapabilityNum = **stream;
     (*stream)++;
-
-    if(decodeBuffer->paramRegistrationRequest->mmCapabilityNum == (uint8_t)2){
+    
+    if(decodeBuffer->paramRegistrationRequest->ueSecurityCapabilityNum == (uint8_t)2){
         decodeBuffer->paramRegistrationRequest->ueSecurityCapabilitySet1 = **stream;
         (*stream)++;
 
         decodeBuffer->paramRegistrationRequest->ueSecurityCapabilitySet2 = **stream;
         (*stream)++;
     }
-    else if(decodeBuffer->paramRegistrationRequest->mmCapabilityNum == (uint8_t)4){
+    else if(decodeBuffer->paramRegistrationRequest->ueSecurityCapabilityNum == (uint8_t)4){
         decodeBuffer->paramRegistrationRequest->ueSecurityCapabilitySet1 = **stream;
         (*stream)++;
 
@@ -456,12 +565,13 @@ void ieUESecurityCapabilityDecode(char** stream, struct DecodeStruct *decodeBuff
         decodeBuffer->paramRegistrationRequest->ueSecurityCapabilitySet4 = **stream;
         (*stream)++;
     }
+    
 }
 
 // 0x2F && 0x22
 void ieNSSAIDecode(char** stream, struct DecodeStruct *decodeBuffer){
     uint8_t ieType = **stream;
-    if(**stream != (uint8_t)0x2F || **stream != (uint8_t)0x22){
+    if(**stream != (uint8_t)0x2F && **stream != (uint8_t)0x22){
         fprintf(stderr, "No ieId for NSSAI\n");
     }
     else{
@@ -472,28 +582,27 @@ void ieNSSAIDecode(char** stream, struct DecodeStruct *decodeBuffer){
     (*stream)++;
 
     if(ieType == 0x2F){
-        if(len == (uint8_t)4){
+        if(len == (uint8_t)5){ //mark
+            uint8_t length = **stream;
+            (*stream)++;
             decodeBuffer->paramRegistrationRequest->SST = **stream;
             (*stream)++;
 
             uint32_t sd = **stream;
-            (*stream)++;
-
-            sd = sd << 8 + **stream;
-            (*stream)++;
-
-            sd = sd << 8 + **stream;
-            (*stream)++;
-
-            sd = sd << 8 + **stream;
-            (*stream)++;
-
+            
+            while(length != 2){
+                length--;
+                (*stream)++;
+                sd = sd << 8 | **stream;
+            }
             decodeBuffer->paramRegistrationRequest->SD = sd;
+            (*stream)++;
+            //printf("slice differentiator = %d\n", sd);
         }
         else{
             fprintf(stderr, "multiple NSSAI, TODO\n");
             while(len--){
-                (*stream)+=5;
+                (*stream)++;
             }
         }
     }
@@ -505,13 +614,10 @@ void ieNSSAIDecode(char** stream, struct DecodeStruct *decodeBuffer){
             uint32_t sd = **stream;
             (*stream)++;
 
-            sd = sd << 8 + **stream;
+            sd = sd << 8 | **stream;
             (*stream)++;
 
-            sd = sd << 8 + **stream;
-            (*stream)++;
-
-            sd = sd << 8 + **stream;
+            sd = sd << 8 | **stream;
             (*stream)++;
 
             decodeBuffer->paramULNasTransport->sd = sd;
@@ -582,7 +688,7 @@ void ieExtendedProtocolConfigurationOptionDecode(char **stream, struct DecodeStr
 
     uint16_t len = **stream;
     (*stream)++;
-    len = len << 8 + **stream;
+    len = len << 8 | **stream;
     (*stream)++;
 
     if(len != (uint16_t)7){
@@ -594,9 +700,9 @@ void ieExtendedProtocolConfigurationOptionDecode(char **stream, struct DecodeStr
 
     uint16_t protocolContainerId1 = **stream;
     (*stream)++;
-    protocolContainerId1 = protocolContainerId1 << 8 + **stream;
+    protocolContainerId1 = protocolContainerId1 << 8 | **stream;
     (*stream)++;
-
+    
     if(protocolContainerId1 == 0x000a){
         decodeBuffer->paramPDUSessionEstablishmentRequst->ipAllocationViaNasLen = **stream;
         (*stream)++;
@@ -607,16 +713,17 @@ void ieExtendedProtocolConfigurationOptionDecode(char **stream, struct DecodeStr
 
     uint16_t protocolContainerId2 = **stream;
     (*stream)++;
-    protocolContainerId2 = protocolContainerId2 << 8 + **stream;
+    protocolContainerId2 = protocolContainerId2 << 8 | **stream;
     (*stream)++;
 
-    if(protocolContainerId1 == 0x000d){
+    if(protocolContainerId2 == 0x000d){
         decodeBuffer->paramPDUSessionEstablishmentRequst->dnsServerLen = **stream;
         (*stream)++;
     }
     else{
-        fprintf(stderr, "protocolContainerId error - %.4lx\n", protocolContainerId2);
+        fprintf(stderr, "protocolContainerId2 error - %.4lx\n", protocolContainerId2);
     }
+
 }
 
 // 0x12
@@ -630,6 +737,7 @@ void iePDUSessionIdentity2Decode(char **stream, struct DecodeStruct *decodeBuffe
 
     decodeBuffer->paramULNasTransport->pduSessionId = **stream;
     (*stream)++;
+    
 }
 
 // 0x25
@@ -645,7 +753,7 @@ void ieDNNDecode(char **stream, struct DecodeStruct *decodeBuffer){
     decodeBuffer->paramULNasTransport->dnnLen = **stream;
     (*stream)++;
 
-    decodeBuffer->paramULNasTransport->dnn = calloc(len, sizeof(uint8_t));
+    decodeBuffer->paramULNasTransport->dnn = (char* )calloc(len, sizeof(uint8_t));
     memcpy(decodeBuffer->paramULNasTransport->dnn, *stream, len);
     (*stream)+=len;
 }

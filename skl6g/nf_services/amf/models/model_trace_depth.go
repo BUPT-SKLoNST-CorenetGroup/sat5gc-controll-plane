@@ -13,10 +13,10 @@ type TraceDepth string
 
 // List of TraceDepth
 const (
-	MINIMUM TraceDepth = "MINIMUM"
-	MEDIUM TraceDepth = "MEDIUM"
-	MAXIMUM TraceDepth = "MAXIMUM"
+	MINIMUM                     TraceDepth = "MINIMUM"
+	MEDIUM                      TraceDepth = "MEDIUM"
+	MAXIMUM                     TraceDepth = "MAXIMUM"
 	MINIMUM_WO_VENDOR_EXTENSION TraceDepth = "MINIMUM_WO_VENDOR_EXTENSION"
-	MEDIUM_WO_VENDOR_EXTENSION TraceDepth = "MEDIUM_WO_VENDOR_EXTENSION"
+	MEDIUM_WO_VENDOR_EXTENSION  TraceDepth = "MEDIUM_WO_VENDOR_EXTENSION"
 	MAXIMUM_WO_VENDOR_EXTENSION TraceDepth = "MAXIMUM_WO_VENDOR_EXTENSION"
 )

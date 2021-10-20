@@ -1,9 +1,11 @@
 package handler
+
 import (
-	"../../../config"
 	"fmt"
+	config2 "source/skl6g/config"
 )
-func AMFSelection()string{
-	AmfAddress := fmt.Sprintf("%s:%s",config.Ip,config.NewAmf)
+
+func AMFSelection() string {
+	AmfAddress := fmt.Sprintf("%s:%s", config2.Ip, config2.NewAmf)
 	return AmfAddress
 }

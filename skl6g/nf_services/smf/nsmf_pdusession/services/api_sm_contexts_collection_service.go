@@ -17,9 +17,11 @@ import (
 	"github.com/labstack/echo"
 	"io/ioutil"
 	http "net/http"
+	//models2 "source/skl6g/nf_services/amf/models"
 	"source/skl6g/nf_services/smf/models"
 	models_amf "source/skl6g/nf_services/smf/models_amf"
 	"source/skl6g/nf_services/smf/nsmf_pdusession/handler"
+	"source/skl6g/utils/nas/utils"
 	"time"
 )
 
@@ -125,10 +127,14 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error{
 	var err error
 
 	/*-------------------------------request------------------------------*/
+	contentId, _, _:= handler.BuildDLNasTransport(utils.PDUSessionEstablishmentAccept, SmContextCreateData.PduSessionId)
 	var N1N2MessageTransferReqData = models_amf.N1N2MessageTransferReqData{
 		PduSessionId: SmContextCreateData.PduSessionId,
 		SkipInd: false,
-		N1MessageContainer: models_amf.N1MessageContainer{},
+		N1MessageContainer: models_amf.N1MessageContainer{
+			N1MessageContent: models_amf.RefToBinaryData{
+				ContentId: contentId,
+			}},
 		N2InfoContainer: models_amf.N2InfoContainer{
 			N2InformationClass: models_amf.N2SM,
 			RanInfo: models_amf.N2RanInformation{
@@ -178,6 +184,11 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error{
 
 //UpdateSmContexts - step 15: AMF to SMF: Nsmf_PDUSession_UpdateSMContext Request
 func UpdateSmContexts(c echo.Context) error{
+	/*
+		SmContextUpdatedData Response:{
+			Cause
+		}
+	*/
 	fmt.Println("access UpdateSmContexts!")
 	/*-----------------------------------request----------------------------------*/
 	var SmContextUpdateData models.SmContextUpdateData
@@ -200,11 +211,72 @@ func UpdateSmContexts(c echo.Context) error{
 	var returncode = http.StatusOK
 	/*-----------------------------------response----------------------------------*/
 	//TODO - invoke Namf_EventExposure_Subscribe service
-	//暂时不知道传啥，contentid用于test
+	//响应cause
 	SmContextUpdatedData = models.SmContextUpdatedData{
-		N2SmInfo: models.RefToBinaryData{
-			ContentId: "789",
-		},
+		Cause: models.SMF_CONTEXT_TRANSFER,
 	}
 	return c.JSON(returncode, SmContextUpdatedData)
 }
+
+// SubscriptSmContexts - subscription retrieval or subscription for updates
+func SubscriptSmContexts(ExtAmfEventSubscription models_amf.ExtAmfEventSubscription) error{
+	if len(ExtAmfEventSubscription.Supi) == 0 {}
+	return nil
+}
+
+// SendNASInfoToPfcp - transfer nas to pfcp
+//func SendNASInfoToPfcp(c echo.Context, ue *models2.AMFUe, messageType utils.MessageType, args ...interface{}) error{
+//	fmt.Println("access SendNASInfoToPfcp")
+//	/*-----------------------------------request----------------------------------*/
+//	p := args[0].(int)
+//	nasMsg, msgLen, err := message.BuildDLNasTransport(ue, messageType, p)
+//	var PFCPSessionContext = context.PFCPSessionContext{
+//
+//	}
+//	return nil
+//}
+
+// SendPfcpEstablishmentRequestPackage - step 10
+//func SendPfcpEstablishmentRequestPackage(c echo.Context) error {
+//	//TODO transport.xxx()
+//	fmt.Println("access SendPfcpEstablishmentRequestPackage!")
+//	/*----------------------------------simulate SmContextCreateData---------------------------------*/
+//	var smContextCreateData = models.SmContextCreateData{
+//		RequestType: models.RequestType(models.INITIAL_REQUEST),
+//		Supi: "123",
+//	}
+//
+//	/*-----------------------------------create smContext----------------------------------*/
+//	var nodeId string
+//	var localSEID uint64
+//	var smContext smcontext.SmContext
+//	//var tunnel string
+//
+//	nodeId = srcIp
+//	localSEID = 0
+//	smContext = smcontext.SmContext{
+//		LocalSEID: 0,
+//		PFCPContext: nil,
+//	}
+//	smContextStruct.LocalSEID[smContext.LocalSEID] = &smContext
+//	//tunnel = "0"
+//	if smContextCreateData.RequestType == models.RequestType(models.INITIAL_REQUEST) {
+//		sendPfcpSessionEstablishmentRequest(nodeId, localSEID)
+//	} else {
+//		sendPfcpSessionModifyRequest(nodeId, localSEID)
+//	}
+//
+//	return nil
+//}
+//
+////sendPfcpSessionEstablishmentRequest - 模拟李卓代码
+//func sendPfcpSessionEstablishmentRequest(nodeId string, localSEID uint64)error{
+//
+//	return nil
+//}
+//
+////sendPfcpSessionEstablishmentRequest - 模拟李卓代码
+//func sendPfcpSessionModifyRequest(nodeId string, localSEID uint64)error{
+//
+//	return nil
+//}

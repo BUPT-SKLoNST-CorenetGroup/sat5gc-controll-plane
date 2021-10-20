@@ -1,5 +1,8 @@
-# github.com/davecgh/go-spew v1.1.1
+# github.com/dgrijalva/jwt-go v3.2.0+incompatible
 ## explicit
+# github.com/google/uuid v1.2.0
+## explicit
+github.com/google/uuid
 # github.com/labstack/echo v3.3.10+incompatible
 ## explicit
 github.com/labstack/echo
@@ -11,11 +14,10 @@ github.com/labstack/gommon/log
 github.com/mattn/go-colorable
 # github.com/mattn/go-isatty v0.0.9
 github.com/mattn/go-isatty
-# github.com/stretchr/testify v1.7.0
-## explicit
 # github.com/valyala/bytebufferpool v1.0.0
 github.com/valyala/bytebufferpool
-# github.com/valyala/fasttemplate v1.0.1
+# github.com/valyala/fasttemplate v1.2.1
+## explicit
 github.com/valyala/fasttemplate
 # github.com/wmnsk/go-pfcp v0.0.11
 ## explicit
@@ -23,6 +25,8 @@ github.com/wmnsk/go-pfcp/ie
 github.com/wmnsk/go-pfcp/internal/logger
 github.com/wmnsk/go-pfcp/internal/utils
 github.com/wmnsk/go-pfcp/message
+# go.uber.org/zap v1.17.0
+## explicit
 # golang.org/x/crypto v0.0.0-20210616213533-5ff15b29337e
 ## explicit
 golang.org/x/crypto/acme

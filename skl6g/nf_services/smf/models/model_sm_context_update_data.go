@@ -9,14 +9,9 @@
 
 package models
 
-import amodels "source/skl6g/nf_services/amf/models"
-
 // SmContextUpdateData - Data within Update SM Context Request
 type SmContextUpdateData struct {
-	//customized
 	RequestType RequestType `json:"requestType"` //zyy created
-	//customized
-	N2SmInformation amodels.N2SmInformation `json:"n2SmInformation"`
 
 	Pei string `json:"pei,omitempty"`
 

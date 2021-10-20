@@ -13,6 +13,6 @@ type UeAuth string
 
 // List of UeAuth
 const (
-	AUTHORIZED UeAuth = "AUTHORIZED"
+	AUTHORIZED     UeAuth = "AUTHORIZED"
 	NOT_AUTHORIZED UeAuth = "NOT_AUTHORIZED"
 )

@@ -13,9 +13,9 @@ type HoState string
 
 // List of HoState
 const (
-	NONE HoState = "NONE"
+	NONE      HoState = "NONE"
 	PREPARING HoState = "PREPARING"
-	PREPARED HoState = "PREPARED"
+	PREPARED  HoState = "PREPARED"
 	COMPLETED HoState = "COMPLETED"
 	CANCELLED HoState = "CANCELLED"
 )

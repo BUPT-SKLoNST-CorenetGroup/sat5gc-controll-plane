@@ -13,12 +13,12 @@ type ReportAmountMdt string
 
 // List of ReportAmountMdt
 const (
-	_1 ReportAmountMdt = "1"
-	_2 ReportAmountMdt = "2"
-	_4 ReportAmountMdt = "4"
-	_8 ReportAmountMdt = "8"
-	_16 ReportAmountMdt = "16"
-	_32 ReportAmountMdt = "32"
-	_64 ReportAmountMdt = "64"
+	_1       ReportAmountMdt = "1"
+	_2       ReportAmountMdt = "2"
+	_4       ReportAmountMdt = "4"
+	_8       ReportAmountMdt = "8"
+	_16      ReportAmountMdt = "16"
+	_32      ReportAmountMdt = "32"
+	_64      ReportAmountMdt = "64"
 	INFINITY ReportAmountMdt = "infinity"
 )

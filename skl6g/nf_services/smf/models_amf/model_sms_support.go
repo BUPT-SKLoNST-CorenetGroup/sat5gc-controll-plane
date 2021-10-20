@@ -13,8 +13,8 @@ type SmsSupport string
 
 // List of SmsSupport
 const (
-	_3_GPP SmsSupport = "3GPP"
+	_3_GPP    SmsSupport = "3GPP"
 	NON_3_GPP SmsSupport = "NON_3GPP"
-	BOTH SmsSupport = "BOTH"
-	NONE SmsSupport = "NONE"
+	BOTH      SmsSupport = "BOTH"
+	NONE      SmsSupport = "NONE"
 )

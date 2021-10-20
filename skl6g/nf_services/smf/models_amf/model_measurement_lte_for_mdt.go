@@ -13,9 +13,9 @@ type MeasurementLteForMdt string
 
 // List of MeasurementLteForMdt
 const (
-	M1 MeasurementLteForMdt = "M1"
-	M2 MeasurementLteForMdt = "M2"
-	M3 MeasurementLteForMdt = "M3"
+	M1    MeasurementLteForMdt = "M1"
+	M2    MeasurementLteForMdt = "M2"
+	M3    MeasurementLteForMdt = "M3"
 	M4_DL MeasurementLteForMdt = "M4_DL"
 	M4_UL MeasurementLteForMdt = "M4_UL"
 	M5_DL MeasurementLteForMdt = "M5_DL"
@@ -24,6 +24,6 @@ const (
 	M6_UL MeasurementLteForMdt = "M6_UL"
 	M7_DL MeasurementLteForMdt = "M7_DL"
 	M7_UL MeasurementLteForMdt = "M7_UL"
-	M8 MeasurementLteForMdt = "M8"
-	M9 MeasurementLteForMdt = "M9"
+	M8    MeasurementLteForMdt = "M8"
+	M9    MeasurementLteForMdt = "M9"
 )

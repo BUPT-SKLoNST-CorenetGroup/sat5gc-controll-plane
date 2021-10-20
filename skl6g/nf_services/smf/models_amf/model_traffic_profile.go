@@ -13,9 +13,9 @@ type TrafficProfile string
 
 // List of TrafficProfile
 const (
-	SINGLE_TRANS_UL TrafficProfile = "SINGLE_TRANS_UL"
-	SINGLE_TRANS_DL TrafficProfile = "SINGLE_TRANS_DL"
+	SINGLE_TRANS_UL     TrafficProfile = "SINGLE_TRANS_UL"
+	SINGLE_TRANS_DL     TrafficProfile = "SINGLE_TRANS_DL"
 	DUAL_TRANS_UL_FIRST TrafficProfile = "DUAL_TRANS_UL_FIRST"
 	DUAL_TRANS_DL_FIRST TrafficProfile = "DUAL_TRANS_DL_FIRST"
-	MULTI_TRANS TrafficProfile = "MULTI_TRANS"
+	MULTI_TRANS         TrafficProfile = "MULTI_TRANS"
 )

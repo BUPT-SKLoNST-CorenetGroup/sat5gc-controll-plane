@@ -14,5 +14,5 @@ type ReachabilityFilter string
 // List of ReachabilityFilter
 const (
 	REACHABILITY_STATUS_CHANGE ReachabilityFilter = "UE_REACHABILITY_STATUS_CHANGE"
-	REACHABLE_DL_TRAFFIC ReachabilityFilter = "UE_REACHABLE_DL_TRAFFIC"
+	REACHABLE_DL_TRAFFIC       ReachabilityFilter = "UE_REACHABLE_DL_TRAFFIC"
 )

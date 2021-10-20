@@ -14,6 +14,6 @@ type SensorMeasurement string
 // List of SensorMeasurement
 const (
 	BAROMETRIC_PRESSURE SensorMeasurement = "BAROMETRIC_PRESSURE"
-	UE_SPEED SensorMeasurement = "UE_SPEED"
-	UE_ORIENTATION SensorMeasurement = "UE_ORIENTATION"
+	UE_SPEED            SensorMeasurement = "UE_SPEED"
+	UE_ORIENTATION      SensorMeasurement = "UE_ORIENTATION"
 )

@@ -13,11 +13,11 @@ type N2InformationClass string
 
 // List of N2InformationClass
 const (
-N2SM N2InformationClass = "SM"  //changed by zyy
-NRPPA N2InformationClass = "NRPPa"
-PWS N2InformationClass = "PWS"
-PWS_BCAL N2InformationClass = "PWS-BCAL"
-PWS_RF N2InformationClass = "PWS-RF"
-RAN N2InformationClass = "RAN"
-V2_X N2InformationClass = "V2X"
+	N2SM     N2InformationClass = "SM" //changed by zyy
+	NRPPA    N2InformationClass = "NRPPa"
+	PWS      N2InformationClass = "PWS"
+	PWS_BCAL N2InformationClass = "PWS-BCAL"
+	PWS_RF   N2InformationClass = "PWS-RF"
+	RAN      N2InformationClass = "RAN"
+	V2_X     N2InformationClass = "V2X"
 )

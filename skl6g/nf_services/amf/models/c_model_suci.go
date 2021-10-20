@@ -1,7 +1,8 @@
 package models
+
 /*
 *未使用
-*/
+ */
 type Suci struct {
 	//0——IMSI,1——Network Access Identifier(NAI),2 to 7——特殊值，未来使用
 	//类型应为int，方便起见，设置为string

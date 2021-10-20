@@ -14,5 +14,5 @@ type StatusChange string
 // List of StatusChange
 const (
 	UNAVAILABLE StatusChange = "AMF_UNAVAILABLE"
-	AVAILABLE StatusChange = "AMF_AVAILABLE"
+	AVAILABLE   StatusChange = "AMF_AVAILABLE"
 )

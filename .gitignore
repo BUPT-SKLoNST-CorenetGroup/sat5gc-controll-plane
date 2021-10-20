@@ -1,2 +1,7 @@
-/.idea
-/.vscode
+# Toolchain
+# Go vendor
+# vendor/
+# Goland project folder
+.idea/
+# Visual Studio Code
+.vscode/

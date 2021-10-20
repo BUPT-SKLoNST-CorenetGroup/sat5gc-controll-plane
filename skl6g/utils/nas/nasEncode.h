@@ -17,7 +17,7 @@ void messageRegistrationRequestEncode(struct EncodeBuffer *encodeBuffer, struct 
 void messageAuthenticationRequestEncode(struct EncodeBuffer *encodeBuffer, struct MessageAuthenticationRequest *messageAuthenticationRequest);
 void messageSecurityCommandEncode(struct EncodeBuffer *encodeBuffer, struct MessageSecurityModeCommand *messageSecurityModeCommand);
 void messageRegistrationAcceptEncode(struct EncodeBuffer *encodeBuffer, struct MessageRegistrationAccept *messageRegistrationAccept);
-
+void messagePDUSessionEstablishmentAccept(struct EncodeBuffer *encodeBuffer, struct MessageDLNASTransport *messagePDUSessionEstablishmentAccept);
 // SecurityMessageEncode
 // TODO
 // 同上
@@ -38,9 +38,30 @@ void ieAuthenticationParameterRANDEncode(char** stream, struct AuthenticationPar
 void ieAuthenticationParameterAUTNEncode(char** stream, struct AuthenticationParameterAUTN *authenticationParameterAUTN);
 void ieEAPMessageEncode(char** stream, struct EAPMessage *eapMessage);
 void ieNasSecurityAlgorithmsEncode(char **stream, struct NasSecurityAlgorithms *nasSecurityAlgorithms);
-void ieIMEISVEncode(char **stream, struct IMEISVRequest *imeiSV);
+void ieIMEISVEncode(char** stream, struct IMEISVRequest *imeiSV);
 void ieAdditional5gSecurityInformationEncode(char **stream, struct Additional5gSecurityInformation *additional5gSecurityInformation);
 
-void ieFiveGSRegistrationResultEncode(char **stream, struct FiveGSRegistrationResult *fiveGSRegistrationResult);
-void ieFiveGSTrackingAreaIdentityListEncode(char **stream, struct FiveGSTrackingAreaIdentityList *fiveGSTrackingAreaIdentityList);
-void ieGPRSTimer2Encode(char **stream, struct GPRSTimer2 *gprsTimer);
+void ieFiveGSRegistrationResultEncode(char** stream, struct FiveGSRegistrationResult *fiveGSRegistrationResult);
+void ieFiveGSTrackingAreaIdentityListEncode(char** stream, struct FiveGSTrackingAreaIdentityList *fiveGSTrackingAreaIdentityList);
+void ieGPRSTimer2Encode(char** stream, struct GPRSTimer2 *gprsTimer);
+
+//PDU Session Establishment Accept
+void iePayloadContainerEncode(char** stream, struct PayloadContainer *payloadContainer);
+void ieContainerPDUSessionEstablishmentAcceptEncode(char** stream, struct MessagePDUSessionEstablishmentAccept *containerPDUSessionEstablishmentAccept);
+void iePDUSessionTypeEncode(char** stream , struct PDUSessionType *pduSessionType);
+void ieAuthorizedQoSRulesEncode(char** stream ,  struct AuthorizedQoSRules *authorizedQoSRules);
+void ieQoSRulesEncode(char** stream , struct QoSRules *qosRules);
+void iePacketFilterEncode(char** stream , struct PacketFilter *packetfilter);
+void ieSessionAMBREncode(char** stream , struct SessionAMBR *sessionAMBR);
+void ieFiveGSMCauseEncode(char** stream , struct FiveGSMCause *fivegsmcause);
+void iePDUAddressEncode(char** stream , struct PDUAddress *pduAddress);
+void ieSNSSAIEncode(char** stream , struct SNSSAI *snssai);
+void ieQoSFlowDescriptionEncode(char** stream , struct QoSFlowDescription *qosFlowDescription);
+void ieQoSFlowDescriptionUnitEncode(char** stream , struct QoSFlowDescriptionUnit *qosFlowDescriptionUnit);
+void ieParameterListEncode(char** stream , struct ParameterList *parameterList);
+void ieExtendedProtocolConfigurationOptionsEncode(char** stream , struct ExtendedProtocolConfigurationOptions *protocolConfigurationOptions);
+void ieDNNEncode(char** stream , struct DNN *dnn);
+
+void iePDUSessionIdentityEncode(char** stream , struct PDUSessionIdentity *pduSessionIdentity);
+
+

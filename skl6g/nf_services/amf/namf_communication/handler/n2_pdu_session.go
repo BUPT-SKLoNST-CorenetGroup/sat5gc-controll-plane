@@ -1,39 +1,51 @@
 package handler
-/*
-* pdu session establishment step 12 14 15
-*/
+
+/********************************
+**             概要             **
+**  处理N2 Pdu Session Request  **
+*********************************/
+
+/********************************
+**             标准流程          **
+**       Pdu会话建立 step 12     **
+**     N2 Pdu Session Request   **
+**           AMF--->RAN         **
+*********************************/
 import (
-	"../../../../config"
-	"../../models"
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"go.uber.org/zap"
 	"io/ioutil"
 	"net/http"
+	config2 "source/skl6g/config"
+	"source/skl6g/nf_services/amf/models"
 )
 
-func HandleN2PduSession(N1N2MessageTransferReqData models.N1N2MessageTransferReqData,ueContextId string){
-	/*给RAN发送消息，对应step12*/
-	var N2PduSessionRequest = models.N2PduSessionRequest {
-		N2SmInformation : N1N2MessageTransferReqData.N2InfoContainer.SmInfo,
+//HandleN2PduSession customized
+//功能:处理N2PduSession
+func HandleN2PduSession(N1N2MessageTransferReqData models.N1N2MessageTransferReqData, ueContextId string) {
+	Logger.Info("[AMF]Send N2 Message Transfer Request")
+	var N2PduSessionRequest = models.N2PduSessionRequest{
+		N2SmInformation:    N1N2MessageTransferReqData.N2InfoContainer.SmInfo,
 		N1MessageContainer: N1N2MessageTransferReqData.N1MessageContainer,
-		PduSessionId: N1N2MessageTransferReqData.PduSessionId,
+		PduSessionId:       N1N2MessageTransferReqData.PduSessionId,
 	}
-	N2PduSessionRequestJson,err := json.Marshal(N2PduSessionRequest)
-	if err != nil{
-		fmt.Println("json marhsal err",err)
+	N2PduSessionRequestJson, err := json.Marshal(N2PduSessionRequest)
+	if err != nil {
+		Logger.Fatal("[AMF]Json Marshal Err", zap.Error(err))
 	}
-	gnbAddress := fmt.Sprintf("http://%s:%s/gnb/%s/N2PduSessionRequest",config.Ip,config.GnbPort,ueContextId)
+	gnbAddress := fmt.Sprintf("http://%s:%s/gnb/%s/N2PduSessionRequest", config2.Ip, config2.GnbPort, ueContextId)
 	reader := bytes.NewReader(N2PduSessionRequestJson)
-	resp,err := http.Post(gnbAddress,
+	resp, err := http.Post(gnbAddress,
 		"application/json;charset=utf-8",
 		reader)
-	if err != nil{
-		fmt.Println("Amf send N2PduSessionRequest err",err)
+	if err != nil {
+		Logger.Fatal("[AMF]Send N2 Pdu Session Request Failed", zap.Error(err))
 	}
-	result,err := ioutil.ReadAll(resp.Body)
-	if err != nil{
-		fmt.Println("ioutil err",err)
+	result, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		Logger.Fatal("[AMF]Io Util Read All Err", zap.Error(err))
 	}
-	fmt.Println(string(result))
+	Logger.Info("[AMF]" + string(result))
 }

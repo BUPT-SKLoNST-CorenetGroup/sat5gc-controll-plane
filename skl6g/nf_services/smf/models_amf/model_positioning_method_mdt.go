@@ -13,6 +13,6 @@ type PositioningMethodMdt string
 
 // List of PositioningMethodMdt
 const (
-	GNSS PositioningMethodMdt = "GNSS"
+	GNSS      PositioningMethodMdt = "GNSS"
 	E_CELL_ID PositioningMethodMdt = "E_CELL_ID"
 )

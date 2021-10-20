@@ -25,7 +25,7 @@ type IndividualPDUSessionHSMFOrSMFApiService struct {
 //}
 
 // ReleasePduSession - Release
-func ReleasePduSession(c echo.Context) error{
+func ReleasePduSession(c echo.Context) error {
 	return nil
 }
 
@@ -43,4 +43,3 @@ func TransferMoData(c echo.Context) error {
 func UpdatePduSession(c echo.Context) error {
 	return nil
 }
-

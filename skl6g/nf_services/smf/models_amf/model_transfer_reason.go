@@ -13,7 +13,7 @@ type TransferReason string
 
 // List of TransferReason
 const (
-INIT_REG TransferReason = "INIT_REG"
-MOBI_REG TransferReason = "MOBI_REG"
-MOBI_REG_UE_VALIDATED TransferReason = "MOBI_REG_UE_VALIDATED"
+	INIT_REG              TransferReason = "INIT_REG"
+	MOBI_REG              TransferReason = "MOBI_REG"
+	MOBI_REG_UE_VALIDATED TransferReason = "MOBI_REG_UE_VALIDATED"
 )

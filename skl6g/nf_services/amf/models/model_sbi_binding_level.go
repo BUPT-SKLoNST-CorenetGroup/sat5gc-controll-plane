@@ -13,8 +13,8 @@ type SbiBindingLevel string
 
 // List of SbiBindingLevel
 const (
-	INSTANCE_BINDING SbiBindingLevel = "NF_INSTANCE_BINDING"
-	SET_BINDING SbiBindingLevel = "NF_SET_BINDING"
-	SERVICE_SET_BINDING SbiBindingLevel = "NF_SERVICE_SET_BINDING"
+	INSTANCE_BINDING         SbiBindingLevel = "NF_INSTANCE_BINDING"
+	SET_BINDING              SbiBindingLevel = "NF_SET_BINDING"
+	SERVICE_SET_BINDING      SbiBindingLevel = "NF_SERVICE_SET_BINDING"
 	SERVICE_INSTANCE_BINDING SbiBindingLevel = "NF_SERVICE_INSTANCE_BINDING"
 )

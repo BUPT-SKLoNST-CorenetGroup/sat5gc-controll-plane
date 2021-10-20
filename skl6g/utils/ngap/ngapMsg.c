@@ -279,25 +279,25 @@ newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enum NGAP
 }
 
 int getNgapPduType() {
-    //TO-DO: 未使用且无法使用，参数及作用待确定
+    //todo: 未使用且无法使用，参数及作用待确定
     return -1;
 }
 
 void addProtocolIE(void *pduValue, void *IE, enum NGAPMessageType msgType) {
     //目前的做法是不管present的顺序,而是直接添加
-    //TO-DO:按present的顺序增加IE,因为IE fields必须符合ASN definition order
+    //todo:按present的顺序增加IE,因为IE fields必须符合ASN definition order
     switch (msgType) {
         case AMFConfigurationUpdate:
-            //TO-DO
+            //todo
             break;
         case HandoverCancel:
-            //TO-DO
+            //todo
             break;
         case HandoverRequired:
-            //TO-DO
+            //todo
             break;
         case HandoverRequest:
-            //TO-DO
+            //todo
             break;
         case InitialContextSetupRequest: {
             InitialContextSetupRequest_t *pduValue4 = (InitialContextSetupRequest_t *) pduValue;
@@ -306,229 +306,232 @@ void addProtocolIE(void *pduValue, void *IE, enum NGAPMessageType msgType) {
             break;
         }
         case NGReset:
-            //TO-DO
+            //todo
             break;
         case NGSetupRequest:
-            //TO-DO
+            //todo
             break;
         case PathSwitchRequest:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceModifyRequest:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceModifyIndication:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceReleaseCommand:
-            //TO-DO
+            //todo
             break;
-        case PDUSessionResourceSetupRequest:
-            //TO-DO
+        case PDUSessionResourceSetupRequest: {
+            PDUSessionResourceSetupRequest_t *pduValue11 = (PDUSessionResourceSetupRequest_t*)pduValue;
+            PDUSessionResourceSetupRequestIEs_t * ie11 = (PDUSessionResourceSetupRequestIEs_t*) IE;
+            ASN_SEQUENCE_ADD(&pduValue11->protocolIEs.list, ie11);
             break;
+        }
         case PWSCancelRequest:
-            //TO-DO
+            //todo
             break;
         case RANConfigurationUpdate:
-            //TO-DO
+            //todo
             break;
         case UEContextModificationRequest:
-            //TO-DO
+            //todo
             break;
         case UEContextReleaseCommand:
-            //TO-DO
+            //todo
             break;
         case UEContextResumeRequest:
-            //TO-DO
+            //todo
             break;
         case UEContextSuspendRequest:
-            //TO-DO
+            //todo
             break;
         case UERadioCapabilityCheckRequest:
-            //TO-DO
+            //todo
             break;
         case UERadioCapabilityIDMappingRequest:
-            //TO-DO
+            //todo
             break;
         case WriteReplaceWarningRequest:
-            //TO-DO
+            //todo
             break;
         case AMFCPRelocationIndication:
-            //TO-DO
+            //todo
             break;
         case AMFStatusIndication:
-            //TO-DO
+            //todo
             break;
         case ConnectionEstablishmentIndication:
-            //TO-DO
+            //todo
             break;
         case DeactivateTrace:
-            //TO-DO
+            //todo
             break;
         case DownlinkNASTransport: {
-            //TO-DO:根据present调整顺序
+            //todo:根据present调整顺序
             NGSetupResponse_t *pduValue25 = (NGSetupResponse_t *) pduValue;
             NGSetupResponseIEs_t *ie25 = (NGSetupResponseIEs_t *) IE;
             ASN_SEQUENCE_ADD(&pduValue25->protocolIEs.list, ie25);
             break;
         }
         case DownlinkNonUEAssociatedNRPPaTransport:
-            //TO-DO
+            //todo
             break;
         case DownlinkRANConfigurationTransfer:
-            //TO-DO
+            //todo
             break;
         case DownlinkRANEarlyStatusTransfer:
-            //TO-DO
+            //todo
             break;
         case DownlinkRANStatusTransfer:
-            //TO-DO
+            //todo
             break;
         case DownlinkRIMInformationTransfer:
-            //TO-DO
+            //todo
             break;
         case DownlinkUEAssociatedNRPPaTransport:
-            //TO-DO
+            //todo
             break;
         case ErrorIndication:
-            //TO-DO
+            //todo
             break;
         case HandoverNotify:
-            //TO-DO
+            //todo
             break;
         case HandoverSuccess:
-            //TO-DO
+            //todo
             break;
         case InitialUEMessage:
-            //TO-DO
+            //todo
             break;
         case LocationReport:
-            //TO-DO
+            //todo
             break;
         case LocationReportingControl:
-            //TO-DO
+            //todo
             break;
         case LocationReportingFailureIndication:
-            //TO-DO
+            //todo
             break;
         case NASNonDeliveryIndication:
-            //TO-DO
+            //todo
             break;
         case OverloadStart:
-            //TO-DO
+            //todo
             break;
         case OverloadStop:
-            //TO-DO
+            //todo
             break;
         case Paging:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceNotify:
-            //TO-DO
+            //todo
             break;
         case PrivateMessage:
-            //TO-DO
+            //todo
             break;
         case PWSFailureIndication:
-            //TO-DO
+            //todo
             break;
         case PWSRestartIndication:
-            //TO-DO
+            //todo
             break;
         case RANCPRelocationIndication:
-            //TO-DO
+            //todo
             break;
         case RerouteNASRequest:
-            //TO-DO
+            //todo
             break;
         case RetrieveUEInformation:
-            //TO-DO
+            //todo
             break;
         case RRCInactiveTransitionReport:
-            //TO-DO
+            //todo
             break;
         case SecondaryRATDataUsageReport:
-            //TO-DO
+            //todo
             break;
         case TraceFailureIndication:
-            //TO-DO
+            //todo
             break;
         case TraceStart:
-            //TO-DO
+            //todo
             break;
         case UEContextReleaseRequest:
-            //TO-DO
+            //todo
             break;
         case UEInformationTransfer:
-            //TO-DO
+            //todo
             break;
         case UERadioCapabilityInfoIndication:
-            //TO-DO
+            //todo
             break;
         case UETNLABindingReleaseRequest:
-            //TO-DO
+            //todo
             break;
         case UplinkNASTransport:
-            //TO-DO
+            //todo
             break;
         case UplinkNonUEAssociatedNRPPaTransport:
-            //TO-DO
+            //todo
             break;
         case UplinkRANConfigurationTransfer:
-            //TO-DO
+            //todo
             break;
         case UplinkRANEarlyStatusTransfer:
-            //TO-DO
+            //todo
             break;
         case UplinkRANStatusTransfer:
-            //TO-DO
+            //todo
             break;
         case UplinkRIMInformationTransfer:
-            //TO-DO
+            //todo
             break;
         case UplinkUEAssociatedNRPPaTransport:
-            //TO-DO
+            //todo
             break;
 
         case AMFConfigurationUpdateAcknowledge:
-            //TO-DO
+            //todo
             break;
         case HandoverCancelAcknowledge:
-            //TO-DO
+            //todo
             break;
         case HandoverCommand:
-            //TO-DO
+            //todo
             break;
         case HandoverRequestAcknowledge:
-            //TO-DO
+            //todo
             break;
         case InitialContextSetupResponse:
-            //TO-DO
+            //todo
             break;
         case NGResetAcknowledge:
-            //TO-DO
+            //todo
             break;
         case NGSetupResponse: {
-            //TO-DO:根据present调整顺序
+            //todo:根据present调整顺序
             NGSetupResponse_t *pduValue71 = (NGSetupResponse_t *) pduValue;
             NGSetupResponseIEs_t *ie71 = (NGSetupResponseIEs_t *) IE;
             ASN_SEQUENCE_ADD(&pduValue71->protocolIEs.list, ie71);
             break;
         }
         case PathSwitchRequestAcknowledge:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceModifyResponse:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceModifyConfirm:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceReleaseResponse:
-            //TO-DO
+            //todo
             break;
         case PDUSessionResourceSetupResponse:
-            //TO-DO
+            //todo
             break;
         case PWSCancelResponse:
             //TO-DO
@@ -1089,13 +1092,14 @@ NGAP_PDU_t *go_buildNGSetupResponse(const char *amfName,
     return NGSetupResponse;
 }
 
-NGAP_PDU_t *go_buildDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu) {
+NGAP_PDU_t *
+go_buildDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu, int nasLen) {
     NGAP_PDU_t *downlinkNasTransport;
-    downlinkNasTransport = newDownlinkNASTransport(amfUeNgapId, ranUeNgapId, nasPdu);
+    downlinkNasTransport = newDownlinkNASTransport(amfUeNgapId, ranUeNgapId, nasPdu, nasLen);
     return downlinkNasTransport;
 }
 
-NGAP_PDU_t *newDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu) {
+NGAP_PDU_t *newDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu, int nasLen) {
     //构建id-AMF_UE_NGAP_ID
     DownlinkNASTransport_IEs_t *ieAmfUeNgapId = (DownlinkNASTransport_IEs_t *) calloc(1,
                                                                                       sizeof(DownlinkNASTransport_IEs_t));
@@ -1117,7 +1121,7 @@ NGAP_PDU_t *newDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, c
     ieNASPdu->id = ProtocolIE_ID_id_NAS_PDU;
     ieNASPdu->criticality = Criticality_reject;
     ieNASPdu->value.present = DownlinkNASTransport_IEs__value_PR_NAS_PDU;
-    setOctetString(&ieNASPdu->value.choice.NAS_PDU, nasPdu);
+    setOctetString(&ieNASPdu->value.choice.NAS_PDU, nasPdu, nasLen);
 
     void *p1 = ieAmfUeNgapId;
     void *p2 = ieRanUeNgapId;
@@ -1132,8 +1136,8 @@ go_buildInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ng
                                    int guami_amfRegionID, int guami_amfSetID, int guami_amfPointer,
                                    ngap_NSSAI *AllowedNssai, int AllowedNssaiLen, int NEA1, int NEA2, int NEA3,
                                    int NIA1, int NIA2, int NIA3, int EEA1, int EEA2, int EEA3, int EIA1, int EIA2,
-                                   int EIA3, uint8_t *securityKey, ngap_PLMNIDENTITY servingPLMN, uint64_t maskedIMEISV,
-                                   const char *nasPdu) {
+                                   int EIA3, uint8_t *securityKey, ngap_PLMNIDENTITY servingPLMN,
+                                   uint64_t maskedIMEISV, const char *nasPdu, int nasLen) {
     NGAP_PDU_t *initialContextSetupRequest;
     initialContextSetupRequest = newInitialContextSetupRequest(amfUeNgapId,
                                                                ranUeNgapId,
@@ -1145,16 +1149,17 @@ go_buildInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ng
                                                                securityKey,
                                                                servingPLMN,
                                                                maskedIMEISV,
-                                                               nasPdu);
+                                                               nasPdu, nasLen);
     return initialContextSetupRequest;
 }
 
 NGAP_PDU_t *
 newInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PLMNIDENTITY guami_plmnidentity,
-                              int guami_amfRegionID, int guami_amfSetID, int guami_amfPointer, ngap_NSSAI *AllowedNssai,
-                              int AllowedNssaiLen, int NEA1, int NEA2, int NEA3, int NIA1, int NIA2, int NIA3, int EEA1,
-                              int EEA2, int EEA3, int EIA1, int EIA2, int EIA3, uint8_t *securityKey,
-                              ngap_PLMNIDENTITY servingPLMN, uint64_t maskedIMEISV, const char *nasPdu) {
+                              int guami_amfRegionID, int guami_amfSetID, int guami_amfPointer,
+                              ngap_NSSAI *AllowedNssai, int AllowedNssaiLen, int NEA1, int NEA2, int NEA3, int NIA1,
+                              int NIA2, int NIA3, int EEA1, int EEA2, int EEA3, int EIA1, int EIA2, int EIA3,
+                              uint8_t *securityKey, ngap_PLMNIDENTITY servingPLMN, uint64_t maskedIMEISV,
+                              const char *nasPdu, int nasLen) {
     //构建id-AMF_UE_NGAP_ID
     InitialContextSetupRequestIEs_t *ieAmfUeNgapId = (InitialContextSetupRequestIEs_t *) calloc(1,
                                                                                                 sizeof(InitialContextSetupRequestIEs_t));
@@ -1247,7 +1252,7 @@ newInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PL
     ieNASPdu->id = ProtocolIE_ID_id_NAS_PDU;
     ieNASPdu->criticality = Criticality_ignore;
     ieNASPdu->value.present = InitialContextSetupRequestIEs__value_PR_NAS_PDU;
-    setOctetString(&ieNASPdu->value.choice.NAS_PDU, nasPdu);
+    setOctetString(&ieNASPdu->value.choice.NAS_PDU, nasPdu, nasLen);
 
     void *p1 = ieAmfUeNgapId;
     void *p2 = ieRanUeNgapId;
@@ -1265,8 +1270,8 @@ newInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PL
 }
 
 NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, long *pduSessionId,
-                                              const char **pDUSessionNAS_PDU, ngap_NSSAI *snssai,
-                                              OCTET_STRING_t *pduSessionResourceSetupRequestTransfer,
+                                              const char **pDUSessionNAS_PDU, int *nasLen, ngap_NSSAI *snssai,
+                                              OCTET_STRING_t **pduSessionResourceSetupRequestTransfer,
                                               int PDUSessionResourceSetupRequestListSUReqLen) {
     //构建id-AMF_UE_NGAP_ID
     PDUSessionResourceSetupRequestIEs_t *ieAmfUeNgapId = (PDUSessionResourceSetupRequestIEs_t *) calloc(1,
@@ -1298,11 +1303,11 @@ NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranU
         PDUSessionResourceSetupItemSUReq_t * item = (PDUSessionResourceSetupItemSUReq_t*) calloc(1, sizeof(PDUSessionResourceSetupItemSUReq_t));
         item->pDUSessionID = pduSessionId[i];
         item->pDUSessionNAS_PDU = (NAS_PDU_t*) calloc(1, sizeof(NAS_PDU_t));
-        setOctetString(item->pDUSessionNAS_PDU, pDUSessionNAS_PDU[i]);
+        setOctetString(item->pDUSessionNAS_PDU, pDUSessionNAS_PDU[i], nasLen[i]);
         setSst(&item->s_NSSAI.sST, snssai[i].SST, snssai[i].SSTLen);
         item->s_NSSAI.sD = (SD_t*) calloc(1, sizeof(SD_t));
         setSd(item->s_NSSAI.sD, snssai[i].SD, snssai[i].SDLen);
-        setOctetString(&item->pDUSessionResourceSetupRequestTransfer, pduSessionResourceSetupRequestTransfer); //有问题，要重写
+        setOctetString(&item->pDUSessionResourceSetupRequestTransfer, pduSessionResourceSetupRequestTransfer[i]->buf, pduSessionResourceSetupRequestTransfer[i]->size); //可能有问题，要重写
         ASN_SEQUENCE_ADD(&iePDUSessionResourceSetupRequestListSUReq->value.choice.PDUSessionResourceSetupListSUReq.list, item);
     }
 
@@ -1312,4 +1317,99 @@ NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranU
     void *IEs[3] = {p1, p2, p3};
     NGAP_PDU_t *pdu = newNgapMsgPDU(0, ProcedureCode_id_PDUSessionResourceSetup, PDUSessionResourceSetupRequest, IEs, 3);
     return pdu;
+}
+
+int
+buildPDUSessionResourceSetupRequestTransfer(OCTET_STRING_t *result, const uint8_t *transportLayerAddress,
+                                            const uint8_t *gtpTEID, PDUSessionType_t pduSessionType,
+                                            QosFlowIdentifier_t *qosFlowIdentifier, FiveQI_t *fiveQI,
+                                            PriorityLevelARP_t *priorityLevelArp,
+                                            Pre_emptionCapability_t *preEmptionCapability,
+                                            Pre_emptionVulnerability_t *preEmptionVulnerability,
+                                            int qosFlowSetupRequestLen) {
+    //构建id-UL-NGU-UP-TNLInformation
+    PDUSessionResourceSetupRequestTransferIEs_t * ieULNGUUPTNLInformation = (PDUSessionResourceSetupRequestTransferIEs_t *) calloc(1,
+                                                                                                                                   sizeof(PDUSessionResourceSetupRequestTransferIEs_t));
+    ieULNGUUPTNLInformation->id = ProtocolIE_ID_id_UL_NGU_UP_TNLInformation;
+    ieULNGUUPTNLInformation->criticality = Criticality_reject;
+    ieULNGUUPTNLInformation->value.present = PDUSessionResourceSetupRequestTransferIEs__value_PR_UPTransportLayerInformation;
+    ieULNGUUPTNLInformation->value.choice.UPTransportLayerInformation.present = UPTransportLayerInformation_PR_gTPTunnel;
+
+    GTPTunnel_t * gtpTunnel = (GTPTunnel_t *)calloc(1, sizeof(GTPTunnel_t));
+    //customized
+    setTransportLayerAddress(&gtpTunnel->transportLayerAddress, transportLayerAddress);
+    setGTPTEID(&gtpTunnel->gTP_TEID, gtpTEID, 4);
+    ieULNGUUPTNLInformation->value.choice.UPTransportLayerInformation.choice.gTPTunnel = gtpTunnel;
+
+    //构建id-PDUSessionType
+    PDUSessionResourceSetupRequestTransferIEs_t * iePDUSessionType = (PDUSessionResourceSetupRequestTransferIEs_t *) calloc(1, sizeof(PDUSessionResourceSetupRequestTransferIEs_t));
+    iePDUSessionType->id = ProtocolIE_ID_id_PDUSessionType;
+    iePDUSessionType->criticality = Criticality_reject;
+    iePDUSessionType->value.present = PDUSessionResourceSetupRequestTransferIEs__value_PR_PDUSessionType;
+    iePDUSessionType->value.choice.PDUSessionType = pduSessionType;
+
+    //构建id-QosFlowSetupRequestList
+    PDUSessionResourceSetupRequestTransferIEs_t * ieQosFlowSetupRequestList = (PDUSessionResourceSetupRequestTransferIEs_t *) calloc(1,
+                                                                                                                                     sizeof(PDUSessionResourceSetupRequestTransferIEs_t));
+    ieQosFlowSetupRequestList->id = ProtocolIE_ID_id_QosFlowSetupRequestList;
+    ieQosFlowSetupRequestList->criticality = Criticality_reject;
+    ieQosFlowSetupRequestList->value.present = PDUSessionResourceSetupRequestTransferIEs__value_PR_QosFlowSetupRequestList;
+
+    for(int i = 0; i < qosFlowSetupRequestLen; i++) {
+        QosFlowSetupRequestItem_t *item = (QosFlowSetupRequestItem_t *) calloc(1, sizeof(QosFlowSetupRequestItem_t));
+        item->qosFlowIdentifier = qosFlowIdentifier[i];
+        item->qosFlowLevelQosParameters.qosCharacteristics.present = QosCharacteristics_PR_nonDynamic5QI;
+        NonDynamic5QIDescriptor_t * nonDynamic5QI = (NonDynamic5QIDescriptor_t *) calloc(1, sizeof(NonDynamic5QIDescriptor_t));
+        item->qosFlowLevelQosParameters.qosCharacteristics.choice.nonDynamic5QI = nonDynamic5QI;
+        item->qosFlowLevelQosParameters.qosCharacteristics.choice.nonDynamic5QI->fiveQI = fiveQI[i];
+        item->qosFlowLevelQosParameters.allocationAndRetentionPriority.priorityLevelARP = priorityLevelArp[i];
+        item->qosFlowLevelQosParameters.allocationAndRetentionPriority.pre_emptionCapability = preEmptionCapability[i];
+        item->qosFlowLevelQosParameters.allocationAndRetentionPriority.pre_emptionVulnerability = preEmptionVulnerability[i];
+        ASN_SEQUENCE_ADD(&ieQosFlowSetupRequestList->value.choice.QosFlowSetupRequestList.list, item);
+    }
+
+    //添加ie到pduSessionResourceSetupRequestTransfer
+    PDUSessionResourceSetupRequestTransfer_t * pduSessionResourceSetupRequestTransfer = (PDUSessionResourceSetupRequestTransfer_t *) calloc(1, sizeof(PDUSessionResourceSetupRequestTransfer_t));
+    ASN_SEQUENCE_ADD(&pduSessionResourceSetupRequestTransfer->protocolIEs.list, ieULNGUUPTNLInformation);
+    ASN_SEQUENCE_ADD(&pduSessionResourceSetupRequestTransfer->protocolIEs.list, iePDUSessionType);
+    ASN_SEQUENCE_ADD(&pduSessionResourceSetupRequestTransfer->protocolIEs.list, ieQosFlowSetupRequestList);
+
+    ssize_t * len = (ssize_t*) calloc(1, sizeof(ssize_t));
+    uint8_t *buffer = EncodeWithLen(asn_DEF_PDUSessionResourceSetupRequestTransfer, pduSessionResourceSetupRequestTransfer, len);
+
+    if (OCTET_STRING_fromBuf(result,(char *)buffer, *len) == -1) {
+        fprintf(stderr, "OCTET_STRING_fromBuf失败");
+        return -1;
+    }
+    return 1;
+}
+
+NGAP_PDU_t *go_buildPDUSessionResourceSetupRequest(long amfUeNgapId, unsigned long ranUeNgapId, long *pduSessionId,
+                                                   const char **pDUSessionNAS_PDU, int *nasLen, ngap_NSSAI *snssai,
+                                                   const uint8_t **transportLayerAddress, const uint8_t **gtpTEID,
+                                                   long *pduSessionType, long **qosFlowIdentifier, long **fiveQI,
+                                                   long **priorityLevelArp, long **preEmptionCapability,
+                                                   long **preEmptionVulnerability, int *qosFlowSetupRequestLen,
+                                                   int PDUSessionResourceSetupRequestListSUReqLen) {
+    NGAP_PDU_t *PDUSessionResourceSetupRequest;
+    OCTET_STRING_t *pduSessionResourceSetupRequestTransfer[PDUSessionResourceSetupRequestListSUReqLen];
+    for (int i = 0; i < PDUSessionResourceSetupRequestListSUReqLen; i++) {
+        OCTET_STRING_t *item = (OCTET_STRING_t *) calloc(1, sizeof(OCTET_STRING_t));
+        if (buildPDUSessionResourceSetupRequestTransfer(item, transportLayerAddress[i], gtpTEID[i],
+                                                        pduSessionType[i],
+                                                        qosFlowIdentifier[i],
+                                                        fiveQI[i],
+                                                        priorityLevelArp[i],
+                                                        preEmptionCapability[i],
+                                                        preEmptionVulnerability[i],
+                                                        qosFlowSetupRequestLen[i]) == -1) {
+            fprintf(stderr, "buildPDUSessionResourceSetupRequestTransfer失败");
+        }
+        pduSessionResourceSetupRequestTransfer[i] = item;
+    }
+    PDUSessionResourceSetupRequest = newPDUSessionResourceSetupRequest(amfUeNgapId, ranUeNgapId, pduSessionId,
+                                                                       pDUSessionNAS_PDU, nasLen, snssai,
+                                                                       pduSessionResourceSetupRequestTransfer,
+                                                                       PDUSessionResourceSetupRequestListSUReqLen);
+    return PDUSessionResourceSetupRequest;
 }
