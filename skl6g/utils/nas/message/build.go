@@ -132,6 +132,8 @@ func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args .
 	switch messageType {
 	case utils.PDUSessionEstablishmentAccept:
 		{
+			nasMsg := args[0].(string)
+			/*
 			pduSessionId := args[0].(int)
 			//payloadContainerType := args[1].(utils.PayloadContainer)
 			//n1MessageContainer := args[2].(models.N1MessageContainer)
@@ -297,7 +299,11 @@ func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args .
 
 			pduLen := int(encodeBuf.len)
 			return C.GoBytes(unsafe.Pointer(&encodeBuf.buffer), C.int(pduLen)), pduLen, nil
+			*/
+			return []byte(nasMsg),len(nasMsg),nil
 		}
+
+
 	}
 	return nil, 0, nil
 }

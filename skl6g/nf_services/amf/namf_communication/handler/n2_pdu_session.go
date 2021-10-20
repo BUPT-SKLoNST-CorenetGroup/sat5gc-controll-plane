@@ -12,40 +12,19 @@ package handler
 **           AMF--->RAN         **
 *********************************/
 import (
-	"bytes"
-	"encoding/json"
-	"fmt"
 	"go.uber.org/zap"
-	"io/ioutil"
-	"net/http"
-	config2 "source/skl6g/config"
 	"source/skl6g/nf_services/amf/models"
+	"source/skl6g/utils/nas/message"
+	"source/skl6g/utils/nas/utils"
 )
 
 //HandleN2PduSession customized
 //功能:处理N2PduSession
-func HandleN2PduSession(N1N2MessageTransferReqData models.N1N2MessageTransferReqData, ueContextId string) {
+func HandleN2PduSession(ue *models.AMFUe,N1N2MessageTransferReqData models.N1N2MessageTransferReqData) {
 	Logger.Info("[AMF]Send N2 Message Transfer Request")
-	var N2PduSessionRequest = models.N2PduSessionRequest{
-		N2SmInformation:    N1N2MessageTransferReqData.N2InfoContainer.SmInfo,
-		N1MessageContainer: N1N2MessageTransferReqData.N1MessageContainer,
-		PduSessionId:       N1N2MessageTransferReqData.PduSessionId,
-	}
-	N2PduSessionRequestJson, err := json.Marshal(N2PduSessionRequest)
-	if err != nil {
-		Logger.Fatal("[AMF]Json Marshal Err", zap.Error(err))
-	}
-	gnbAddress := fmt.Sprintf("http://%s:%s/gnb/%s/N2PduSessionRequest", config2.Ip, config2.GnbPort, ueContextId)
-	reader := bytes.NewReader(N2PduSessionRequestJson)
-	resp, err := http.Post(gnbAddress,
-		"application/json;charset=utf-8",
-		reader)
-	if err != nil {
+	if err := message.SendDLNasTransport(ue,utils.PDUSessionEstablishmentAccept,N1N2MessageTransferReqData.N1MessageContainer.N1MessageContent.ContentId);err != nil{
 		Logger.Fatal("[AMF]Send N2 Pdu Session Request Failed", zap.Error(err))
+	}else{
+		Logger.Info("[AMF]Send N2 Message Transfer Request Succeed")
 	}
-	result, err := ioutil.ReadAll(resp.Body)
-	if err != nil {
-		Logger.Fatal("[AMF]Io Util Read All Err", zap.Error(err))
-	}
-	Logger.Info("[AMF]" + string(result))
 }

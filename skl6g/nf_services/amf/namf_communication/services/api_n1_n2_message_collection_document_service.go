@@ -169,7 +169,7 @@ func N1N2MessageTransfer(c echo.Context) error {
 	c.JSON(returncode, N1N2MessageTransferRspData)
 
 	//step12——处理N2 Pdu Session Request/Response
-	handler2.HandleN2PduSession(N1N2MessageTransferReqData, ueContextId)
+	handler2.HandleN2PduSession(amfUe,N1N2MessageTransferReqData)
 	return nil
 }
 
