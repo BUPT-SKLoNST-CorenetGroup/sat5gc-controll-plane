@@ -13,8 +13,6 @@ var (
 	seid uint64 = 1 // SEID
 	seq  uint32 = 0x112233           // Sequence Number
 	pri  uint8  = 0                  // Message Priority
-	upaddr string = "127.0.0.2"
-	cpaddr string = "127.0.0.1"
 )
 const (
 	PFCP_PORT        = 8805

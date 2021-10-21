@@ -19,7 +19,7 @@ type PFCPSessionContext struct {
 
 func FindPfcpcontextByNodeID(nodeId string, SEID uint64) (pfcp *PFCPSessionContext) {
 	smcontext := GetSMContextBySEID(SEID)
-	pfcpMap := smcontext.PFCPContext
+	//pfcpMap := smcontext.PFCPContext
 	//for nodeId := range pfcpMap {
 	//	//fmt.Println(upfMap [upf])
 	//	if pfcpMap[nodeId] == pfcp {
@@ -27,7 +27,8 @@ func FindPfcpcontextByNodeID(nodeId string, SEID uint64) (pfcp *PFCPSessionConte
 	//	}
 	//}
 
-	return pfcpMap[nodeId]
+	//return pfcpMap[nodeId]
+	return smcontext.PFCPContext[nodeId]
 }
 
 func NewPfcpContext(NodeId string, SEID uint64) (pfcpcontext *PFCPSessionContext) {
@@ -47,7 +48,7 @@ func NewPfcpContext(NodeId string, SEID uint64) (pfcpcontext *PFCPSessionContext
 func NewPdr(pdrid uint16) (pdr *PDR) {
 	pdr = new(PDR)
 	pdr.PDRID = pdrid
-	pdr.Precedence = 0x20
+	pdr.Precedence = 0x01
 	pdr.PDI = NewPdi()
 	pdr.OuterHeaderRemoval = NewOuterHeaderRemoval()
 	pdr.FAR = NewFar()
@@ -66,7 +67,7 @@ func NewPdi() (pdi *PDI) {
 	pdi.SourceInterface = ie.SrcInterfaceAccess
 	pdi.LocalFTeid = newLocalFTeid()
 	pdi.NetworkInstance = "epc"
-	pdi.UEIPAddress = ""
+	pdi.UEIPAddress = "60.60.0.10"
 	pdi.SDFFilter = 0xffffffff
 	pdi.ApplicationID = "https://github.com/wmnsk/go-pfcp/"
 	return pdi
@@ -74,15 +75,14 @@ func NewPdi() (pdi *PDI) {
 
 func newLocalFTeid()(FTeid *LocalFTeid){
 	FTeid = new(LocalFTeid)
-	FTeid.Teid = 0x01
-	FTeid.Ipv4Address = "127.0.0.2"
+	FTeid.Teid = 0x00
+	FTeid.Ipv4Address = Upaddr
 	return FTeid
 }
-
 func NewFar() (far *FAR) {
 	far = new(FAR)
 	far.FARID = 0x02
-	far.ApplyAction = 0x04
+	far.ApplyAction = 0x02
 	far.ForwardingParameters = NewForwardingParameters()
 	far.BAR = NewBar()
 	return far
@@ -92,9 +92,17 @@ func NewForwardingParameters() (forwardingParameters *ForwardingParameters) {
 	forwardingParameters = new(ForwardingParameters)
 	forwardingParameters.DestinationInterface = ie.DstInterfaceCore
 	forwardingParameters.NetworkInstance = "internet"
-	forwardingParameters.OuterHeaderCreation = 0x0100
+	forwardingParameters.OuterHeaderCreation = NewOuterHeaderCreation();
 	forwardingParameters.ForwardingPolicyID = "go-pfcp"
 	return forwardingParameters
+}
+
+func NewOuterHeaderCreation() (outerHeaderCreation *OuterHeaderCreation) {
+	outerHeaderCreation = new(OuterHeaderCreation)
+	outerHeaderCreation.OuterHeaderCreationDescription = 0x01
+	outerHeaderCreation.Teid = 0
+	outerHeaderCreation.PortNumber = 2152
+	return outerHeaderCreation
 }
 
 func NewBar() (bar *BAR) {
@@ -109,7 +117,7 @@ func NewBar() (bar *BAR) {
 func UpdatePdr(pdrid uint16) (pdr *PDR){
 	pdr = new(PDR)
 	pdr.PDRID = pdrid
-	pdr.Precedence = 0x20
+	pdr.Precedence = 0x01
 	pdr.PDI = UpdatePdi()
 	pdr.OuterHeaderRemoval = NewOuterHeaderRemoval()
 	pdr.FAR = UpdateFar()
@@ -121,7 +129,7 @@ func UpdatePdi()(pdi *PDI){
 	pdi.SourceInterface = ie.SrcInterfaceCore
 	pdi.LocalFTeid = newLocalFTeid()
 	pdi.NetworkInstance = "internet"
-	pdi.UEIPAddress = "60.60.0.1"
+	pdi.UEIPAddress = "60.60.0.10"
 	pdi.SDFFilter = 0xffffffff
 	pdi.ApplicationID = "https://github.com/wmnsk/go-pfcp/"
 	return pdi
@@ -130,7 +138,7 @@ func UpdatePdi()(pdi *PDI){
 func UpdateFar()(far *FAR){
 	far = new(FAR)
 	far.FARID = 0x04
-	far.ApplyAction = 0x04
+	far.ApplyAction = 0x02
 	far.ForwardingParameters = UpdateForwardingParameters()
 	far.BAR = NewBar()
 	return far
@@ -140,7 +148,15 @@ func UpdateForwardingParameters() (forwardingParameters *ForwardingParameters) {
 	forwardingParameters = new(ForwardingParameters)
 	forwardingParameters.DestinationInterface = ie.DstInterfaceAccess
 	forwardingParameters.NetworkInstance = "epc"
-	forwardingParameters.OuterHeaderCreation = 0x0100
+	forwardingParameters.OuterHeaderCreation = UpdateOuterHeaderCreation()
 	forwardingParameters.ForwardingPolicyID = "go-pfcp"
 	return forwardingParameters
+}
+
+func UpdateOuterHeaderCreation() (outerHeaderCreation *OuterHeaderCreation) {
+	outerHeaderCreation = new(OuterHeaderCreation)
+	outerHeaderCreation.OuterHeaderCreationDescription = 0x01
+	outerHeaderCreation.Teid = 0
+	outerHeaderCreation.PortNumber = 2152
+	return outerHeaderCreation
 }

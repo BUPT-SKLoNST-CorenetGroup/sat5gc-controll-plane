@@ -1,6 +1,8 @@
 package context
 
-import "time"
+import (
+	"time"
+)
 
 type PDR struct {
 	PDRID uint16
@@ -39,7 +41,7 @@ type FAR struct {
 type ForwardingParameters struct {
 	DestinationInterface uint8
 	NetworkInstance      string
-	OuterHeaderCreation  uint16
+	OuterHeaderCreation  *OuterHeaderCreation
 	ForwardingPolicyID   string
 }
 
@@ -54,6 +56,14 @@ type BAR struct {
 
 	DownlinkDataNotificationDelay  time.Duration
 	//SuggestedBufferingPacketsCount pfcpType.SuggestedBufferingPacketsCount
+}
+
+type OuterHeaderCreation struct {
+	OuterHeaderCreationDescription uint16
+	Teid                           uint32
+	Ipv4Address                    string
+	Ipv6Address                    string
+	PortNumber                     uint16
 }
 
 type QER struct {

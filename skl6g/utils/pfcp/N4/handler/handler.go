@@ -1,11 +1,13 @@
 package handler
 
 import (
+	"fmt"
 	"github.com/wmnsk/go-pfcp/message"
 	"log"
 	"net"
 	"source/skl6g/utils/pfcp/N4/transport"
 	"source/skl6g/utils/pfcp/context"
+	"strconv"
 )
 
 func HandlePfcpHeartbeatRequest(msg message.Message, addr *net.Addr){
@@ -117,8 +119,8 @@ func HandlePfcpSessionEstablishmentRequest(msg message.Message, addr *net.Addr) 
 
 	pfcpcontext.CPDRs.PDRID = 0x05
 	pfcpcontext.CPDRs.PDI.LocalFTeid.Teid = 0x01
-	pfcpcontext.CPDRs.PDI.LocalFTeid.Ipv4Address = "127.0.0.2"
-	pfcpcontext.CPDRs.PDI.UEIPAddress = "127.0.0.2"
+	pfcpcontext.CPDRs.PDI.LocalFTeid.Ipv4Address = context.Upaddr
+	pfcpcontext.CPDRs.PDI.UEIPAddress = "60.60.0.10"
 
 	transport.SendPfcpSessionEstablishmentResponse(CpNodeId, pfcpcontext)
 }
@@ -154,16 +156,36 @@ func HandlePfcpSessionModificationRequest(msg message.Message, addr *net.Addr) {
 		log.Printf("type the err: %s",  err)
 	}
 
-	//SmfSeid := hbreq.SEID()
+	SmfSeid := hbreq.SEID()
+	fmt.Println(SmfSeid)
+
 	//SmfSmContext := context.GetSMContextBySEID(SmfSeid)
+	//Smfpfcpcontext := SmfSmContext.PFCPContext[nodeId]
+
 	//Smfpfcpcontext := context.FindPfcpcontextByNodeID(nodeId, SmfSeid)
 
-	UpNodeIp := "172.0.0.2"
+
+	ueaddr := createUeIp(context.IPnum)
+	context.IPnum++
+	Smfpfcpcontext := context.NewPfcpContext(nodeId, 1)
+	Smfpfcpcontext.CPDRs.PDI.LocalFTeid.Ipv4Address = context.RANaddr
+	Smfpfcpcontext.CPDRs.PDI.LocalFTeid.Teid = 1
+	Smfpfcpcontext.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.Teid = 0x01
+	Smfpfcpcontext.CPDRs.PDI.UEIPAddress = ueaddr
+	fmt.Println(Smfpfcpcontext.CPDRs.PDI.UEIPAddress)
+
+	UpNodeIp := context.Upaddr
 	var UpfSeid uint64 = 1
 	sm_context := context.NewSMContext(UpfSeid)
 	pfcpcontext := context.NewPfcpContext(UpNodeIp, sm_context.LocalSEID)
+	pfcpcontext.CPDRs.PDI.UEIPAddress = ueaddr
 
-	//gtp.GTP_U(Smfpfcpcontext, pfcpcontext)
+	//sm_context := context.GetSMContextBySEID(UpfSeid)
+	//pfcpcontext := sm_context.PFCPContext[UpNodeIp]
+	fmt.Println(pfcpcontext.CPDRs.PDI.UEIPAddress)
+
+	//gtp.Add_GTP_U(Smfpfcpcontext, pfcpcontext)
+	//gtp.Del_GTP_U(Smfpfcpcontext, pfcpcontext)
 
 	transport.SendPfcpSessionModificationResponse(nodeId, pfcpcontext)
 }
@@ -172,11 +194,19 @@ func HandlePfcpSessionModificationResponse(msg message.Message, addr *net.Addr) 
 	ty := msg.MessageTypeName()
 	log.Printf("got: %s", ty)
 
-	nodeId := "127.0.0.2"
+	nodeId := context.Upaddr
 	upf := context.RetrieveUPFNodeByNodeID(nodeId)
 	upf.UPFStatus = context.SessionModifiedSuccess
 }
 
+func createUeIp(ipNum int) string {
+	//ueIpList := []string{strconv.Itoa(rand.Intn(100)), strconv.Itoa(rand.Intn(100)),
+	//	strconv.Itoa(rand.Intn(100)), strconv.Itoa(rand.Intn(10)),}
+	//ueIp := ueIpList[0] + "." + ueIpList[1] + "." + ueIpList[2] + "." + ueIpList[3]
+	ueIpList := []int{60, 60, 0 + ipNum / 100, ipNum % 100}
+	ueIp := strconv.Itoa(ueIpList[0]) + "." + strconv.Itoa(ueIpList[1]) + "." + strconv.Itoa(ueIpList[2]) + "." + strconv.Itoa(ueIpList[3])
+	return ueIp
+}
 
 
 //----------------------

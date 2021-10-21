@@ -1,10 +1,9 @@
-package main
+package gtp
 
 import (
 	"encoding/json"
 	"fmt"
 	"io/ioutil"
-	"net"
 	"os"
 	"os/exec"
 
@@ -168,10 +167,10 @@ func ran_context_to_rule(upfsc,ransc *context.PFCPSessionContext)  string{
  *******************************************/
 
 
-func Add_GTP_U(upf_side,ran_side *context.PFCPSessionContext)  {
+func Add_GTP_U(ran_side, upf_side *context.PFCPSessionContext)  {
 
 
-	config_path := "config.json"
+	config_path := "/home/wyh/桌面/project/src/source/skl6g/utils/pfcp/N4/handler/config.json"
 
 	// open config
 	config_file, err := os.Open(config_path)
@@ -204,11 +203,18 @@ func Add_GTP_U(upf_side,ran_side *context.PFCPSessionContext)  {
 
 	// write to config
 
+	//todo:
+	fmt.Println("************ 0 ************")
+
 	bash_head:="#!/bin/bash\n" +"NS2=\"ns2\"\n\n"
+
 
 	//NF_CIDR:="NF_CIDR=10.200.0.0/16\n"//+upf_side.PDRs[1].PDI.UEIPAddress.String()
 	DN_CIDR:=config.DN_CIDR+"\n"
+
 	UE_CIDR:="UE_CIDR="+ran_side.CPDRs.PDI.UEIPAddress[:8]+"0/24\n\n"//"UE_CIDR=60.60.0.0/24\n\n"
+
+
 
 	RAN_IP:="RAN_IP="+ran_side.CPDRs.PDI.LocalFTeid.Ipv4Address+"\n"//"RAN_IP=10.200.200.10\n"
 	UPF_IP:="UPF_IP="+upf_side.UPDRs.PDI.LocalFTeid.Ipv4Address+"\n\n"//"UPF_IP=10.200.200.101\n"
@@ -219,6 +225,8 @@ func Add_GTP_U(upf_side,ran_side *context.PFCPSessionContext)  {
 	//IUPF_IP:="IUPF_IP=10.200.200.51\n"
 	//AUPF_IP:="AUPF_IP=${UPF_IP}\n\n"
 
+
+
 	netns := "EXEC_NS2=\"sudo -S ip netns exec ${NS2}\"\n\n"
 
 	// RAN
@@ -226,10 +234,14 @@ func Add_GTP_U(upf_side,ran_side *context.PFCPSessionContext)  {
 	RANPart+= ran_context_to_rule(upf_side,ran_side)
 	RANPart+= "echo "+ config.OsPassword +" |sudo -S ip r add ${DN_CIDR} dev gtp5gtest \n\n"
 
+
+
 	// UPF
 	UPFPart :="echo \"############### UPF Part ###############\"\n"
 	UPFPart+= upf_context_to_rule(upf_side,ran_side)
 	UPFPart+= "echo "+ config.OsPassword +" |${EXEC_NS2} ip r add ${UE_CIDR} dev gtp5gtest\n\n"
+
+
 
 	//todo: test!!!
 	UPFPart+="ping -c5 -I 60.60.0.10 60.60.1.10\n"
@@ -309,7 +321,7 @@ func Del_GTP_U(upf_side,ran_side *context.PFCPSessionContext){
 
 
 
-func main() {
+/*func main() {
 
 
 	//测试样例*********************************************************
@@ -364,5 +376,5 @@ func main() {
 	//Modify_GTP_U(upfsc,upfsc)
 
 
-}
+}*/
 

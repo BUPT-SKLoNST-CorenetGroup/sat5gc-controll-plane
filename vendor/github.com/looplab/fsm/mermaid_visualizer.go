@@ -34,7 +34,7 @@ func visualizeForMermaidAsStateDiagram(fsm *FSM) string {
 
 	sortedTransitionKeys := getSortedTransitionKeys(fsm.transitions)
 
-	buf.WriteString("stateDiagram-v2\n")
+	buf.WriteString("stateDiagram\n")
 	buf.WriteString(fmt.Sprintln(`    [*] -->`, fsm.current))
 
 	for _, k := range sortedTransitionKeys {
@@ -56,7 +56,7 @@ func visualizeForMermaidAsFlowChart(fsm *FSM) string {
 	writeFlowChartGraphType(&buf)
 	writeFlowChartStates(&buf, sortedStates, statesToIDMap)
 	writeFlowChartTransitions(&buf, fsm.transitions, sortedTransitionKeys, statesToIDMap)
-	writeFlowChartHighlightCurrent(&buf, fsm.current, statesToIDMap)
+	writeFlowChartHightlightCurrent(&buf, fsm.current, statesToIDMap)
 
 	return buf.String()
 }
@@ -83,7 +83,7 @@ func writeFlowChartTransitions(buf *bytes.Buffer, transitions map[eKey]string, s
 	buf.WriteString("\n")
 }
 
-func writeFlowChartHighlightCurrent(buf *bytes.Buffer, current string, statesToIDMap map[string]string) {
+func writeFlowChartHightlightCurrent(buf *bytes.Buffer, current string, statesToIDMap map[string]string) {
 	buf.WriteString(fmt.Sprintf(`    style %s fill:%s`, statesToIDMap[current], highlightingColor))
 	buf.WriteString("\n")
 }

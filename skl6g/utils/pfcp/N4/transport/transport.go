@@ -46,7 +46,7 @@ func SendPfcpHeartbeatResponse(ipaddr string){
 
 func SendPfcpAssociationSetupRequest(ipaddr string) {
 	hbreq, err := message.NewAssociationSetupRequest(seq,
-		ie.NewNodeID(cpaddr, "", ""),
+		ie.NewNodeID(context.Cpaddr, "", ""),
 		ie.NewRecoveryTimeStamp(time.Now()),
 		ie.NewUPFunctionFeatures(0x01, 0x02),
 		ie.NewCPFunctionFeatures(0x3f),
@@ -75,7 +75,7 @@ func SendPfcpAssociationSetupRequest(ipaddr string) {
 func SendPfcpAssociationSetupResponse(ipaddr string){
 	hbres, err := message.NewAssociationSetupResponse(
 		seq,
-		ie.NewNodeID(upaddr, "", "go-pfcp.epc.3gppnetwork.org"),
+		ie.NewNodeID(context.Upaddr, "", "go-pfcp.epc.3gppnetwork.org"),
 		ie.NewCause(ie.CauseRequestAccepted),
 		ie.NewRecoveryTimeStamp(time.Now()),
 		ie.NewUPFunctionFeatures(0x01, 0x02),
@@ -131,7 +131,7 @@ func SendPfcpSessionEstablishmentRequest(ipaddr string, ctx *context.PFCPSession
 			ie.NewForwardingParameters(
 				ie.NewDestinationInterface(ctx.CPDRs.FAR.ForwardingParameters.DestinationInterface),
 				ie.NewNetworkInstance(ctx.CPDRs.FAR.ForwardingParameters.NetworkInstance),
-				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation, 0x11223344, "127.0.0.1", "", 0, 0, 0),
+				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.Teid, "127.0.0.1", "", ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.PortNumber, 0, 0),
 				ie.NewForwardingPolicy(ctx.CPDRs.FAR.ForwardingParameters.ForwardingPolicyID),
 			),
 			ie.NewBARID(0xff),
@@ -158,7 +158,7 @@ func SendPfcpSessionEstablishmentResponse(ipaddr string, ctx *context.PFCPSessio
 	log.Printf("NodeId: %s", ctx.NodeID)
 	hbres, err := message.NewSessionEstablishmentResponse(
 		mp, fo, seid, seq, pri,
-		ie.NewNodeID(upaddr, "", "go-pfcp.epc.3gppnetwork.org"),
+		ie.NewNodeID(context.Upaddr, "", "go-pfcp.epc.3gppnetwork.org"),
 		ie.NewCause(ie.CauseRequestAccepted),
 		ie.NewOffendingIE(ie.Cause),
 		ie.NewFSEID(ctx.LocalSEID, net.ParseIP("127.0.0.2"), nil),
@@ -206,7 +206,7 @@ func SendPfcpSessionModificationRequest(ipaddr string, ctx *context.PFCPSessionC
 			ie.NewForwardingParameters(
 				ie.NewDestinationInterface(ctx.CPDRs.FAR.ForwardingParameters.DestinationInterface),
 				ie.NewNetworkInstance(ctx.CPDRs.FAR.ForwardingParameters.NetworkInstance),
-				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation, 0x11223344, "127.0.0.1", "", 0, 0, 0),
+				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.Teid, "127.0.0.1", "", ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.PortNumber, 0, 0),
 				ie.NewForwardingPolicy(ctx.CPDRs.FAR.ForwardingParameters.ForwardingPolicyID),
 			),
 			ie.NewBARID(0xff),
@@ -231,11 +231,11 @@ func SendPfcpSessionModificationRequest(ipaddr string, ctx *context.PFCPSessionC
 			ie.NewUpdateForwardingParameters(
 				ie.NewDestinationInterface(ctx.UPDRs.FAR.ForwardingParameters.DestinationInterface),
 				ie.NewNetworkInstance(ctx.UPDRs.FAR.ForwardingParameters.NetworkInstance),
-				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation, 0x01, "127.0.0.1", "", 0, 0, 0),
+				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.Teid, "127.0.0.1", "", ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.PortNumber, 0, 0),
 			),
 			ie.NewBARID(0xff),
 		),
-		ie.NewNodeID(cpaddr, "", "go-pfcp.epc.3gppnetwork.org")).Marshal()
+		ie.NewNodeID(context.Cpaddr, "", "go-pfcp.epc.3gppnetwork.org")).Marshal()
 	if err != nil {
 		log.Fatal(err)
 	}

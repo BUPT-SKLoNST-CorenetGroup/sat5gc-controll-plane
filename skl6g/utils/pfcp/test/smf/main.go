@@ -14,13 +14,13 @@ func main() {
 	//if err != nil {
 	//	log.Printf("Wrong Ipaddress")
 	//}
-
+	addrsip := context.Cpaddr + ":8805"
 	log.Printf("Another thread beginning")
-	udp.Run(dispatcher.Dispatch, "127.0.0.1:8805")
-	nodeId := "127.0.0.2"
+	udp.Run(dispatcher.Dispatch, addrsip)
+	nodeId := context.Upaddr
 	upf := context.NewUPF(nodeId)
 	transport.SendPfcpAssociationSetupRequest(nodeId)
-	time.Sleep(time.Second * 5)
+	time.Sleep(time.Second * 2)
 	if upf.UPFStatus == context.AssociatedSetUpSuccess {
 		go func() {
 			ticker := time.NewTicker(time.Second * 5)
@@ -37,23 +37,26 @@ func main() {
 	}
 	time.Sleep(time.Second * 10)
 	if upf.UPFStatus == context.HeartbeatSettingUp {
-		cpNodeId := "127.0.0.1"
-		upNodeId := "127.0.0.2"
+		cpNodeId := context.Cpaddr
+		upNodeId := context.Upaddr
 		var CpSeid uint64 = 0
 		sm_context := context.NewSMContext(CpSeid)
 		pfcpcontext := context.NewPfcpContext(cpNodeId, sm_context.LocalSEID)
 		log.Printf("pfcpcontext.NodeId = %s", pfcpcontext.NodeID)
 		transport.SendPfcpSessionEstablishmentRequest(upNodeId, pfcpcontext)
 		//transport.SendPfcpSessionEstablishmentRequest(nodeId)
-		time.Sleep(time.Second * 3)
-		if upf.UPFStatus == context.SessionEstablishSuccess {
-			pfcpcontext.CPDRs.PDI.UEIPAddress = "60.60.0.1"
-			transport.SendPfcpSessionModificationRequest(nodeId, pfcpcontext)
+		time.Sleep(time.Second * 2)
+		//if upf.UPFStatus == context.SessionEstablishSuccess {
+			pfcpcontext.CPDRs.PDI.UEIPAddress = "60.60.0.10"
+			//for {
+			//	time.Sleep(time.Second * 2)
+				transport.SendPfcpSessionModificationRequest(nodeId, pfcpcontext)
+			//}
 			//time.Sleep(time.Second * 3)
 			//if upf.UPFStatus == context.SessionModifiedSuccess {
 			//	log.Printf("SessionModified successful!" )
 			//}
-		}
+		//}
 	}
 
 	for{
