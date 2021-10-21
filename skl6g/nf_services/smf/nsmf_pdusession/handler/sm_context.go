@@ -2,13 +2,8 @@ package handler
 
 /*
 #cgo LDFLAGS: -lnas
-<<<<<<< HEAD
 #include "../../../../utils/nas/nasMessage.h"
 #include "../../../../utils/nas/nasEncode.h"
-=======
-#include "source/skl6g/utils/nas/nasMessage.h"
-#include "source/skl6g/utils/nas/nasEncode.h"
->>>>>>> 971fdadb51e9aae94cc3029ddda64fba94c102bf
 */
 import "C"
 import (
@@ -31,7 +26,7 @@ func CreateSMContext(SmContextCreateData models.SmContextCreateData) (smContext 
 	return smContext, nil
 }
 
-func BuildDLNasTransport(messageType utils.MessageType, args ...interface{}) (string, int, error) {
+func BuildDLNasTransport(messageType utils.MessageType, args ...interface{}) ([]byte, int, error) {
 	switch messageType {
 	case utils.PDUSessionEstablishmentAccept:
 		{
@@ -199,10 +194,29 @@ func BuildDLNasTransport(messageType utils.MessageType, args ...interface{}) (st
 			C.secureMessageEncode(encodeBuf, secureMessage)
 
 			pduLen := int(encodeBuf.len)
-			return string(C.GoBytes(unsafe.Pointer(&encodeBuf.buffer), C.int(pduLen))), pduLen, nil
+			//fmt.Println("raw data:")
+			//z := C.GoBytes(unsafe.Pointer(&encodeBuf.buffer), C.int(pduLen))
+			//for _,y := range z{
+			//	if uint8(y) < 16{
+			//		fmt.Printf("%x",0)
+			//	}
+			//	fmt.Printf("%x",uint8(y))
+			//}
+			//fmt.Println()
+			//fmt.Println("has string:")
+			//String x = new String(C.GoBytes(unsafe.Pointer(&encodeBuf.buffer), C.int(pduLen)), "ISO-8859-1")
+			//for _,y := range x{
+			//	if uint8(y) < 16{
+			//		fmt.Printf("%x",0)
+			//	}
+			//	fmt.Printf("%x",uint8(y))
+			//}
+			//fmt.Println()
+			//String string = new String(bytes, "ISO-8859-1");
+			return C.GoBytes(unsafe.Pointer(&encodeBuf.buffer), C.int(pduLen)), pduLen, nil
 		}
 	}
-	return "", 0, nil
+	return []byte{}, 0, nil
 }
 
 // DecideWhetherAcceptPduSessionRequest - SMF decides whether to accept or reject the PDU Session request

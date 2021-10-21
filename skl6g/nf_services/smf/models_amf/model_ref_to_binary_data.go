@@ -11,5 +11,5 @@ package models
 
 type RefToBinaryData struct {
 	//This IE shall contain the value of the Content-ID header of the referenced binary body part.
-	ContentId string `json:"contentId"`
+	ContentId []byte `json:"contentId"`
 }

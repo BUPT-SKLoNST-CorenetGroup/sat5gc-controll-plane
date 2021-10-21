@@ -17,6 +17,8 @@ import (
 	"net/http"
 	models2 "source/skl6g/nf_services/amf/models"
 	handler2 "source/skl6g/nf_services/amf/namf_communication/handler"
+	"source/skl6g/utils/nas/message"
+	"source/skl6g/utils/nas/utils"
 )
 
 // N1N2MessageTransfer - Namf_Communication N1N2 Message Transfer (UE Specific) service Operation
@@ -28,7 +30,7 @@ func N1N2MessageTransfer(c echo.Context) error {
 	var N1N2MessageTransferError models2.N1N2MessageTransferError
 	var amfUe *models2.AMFUe
 	ueContextId := c.Param("ueContextId")
-	pduSessionId := N1N2MessageTransferReqData.PduSessionId
+
 	amfUe = handler2.AMFContext.Ue[ueContextId]
 
 	//若UEContext不存在，返回CONTEXT_NOT_FOUND
@@ -48,10 +50,11 @@ func N1N2MessageTransfer(c echo.Context) error {
 		handler2.Logger.Fatal("[AMF]Io Util Read All Err", zap.Error(err))
 	}
 	err = json.Unmarshal(result, &N1N2MessageTransferReqData)
+	pduSessionId := N1N2MessageTransferReqData.PduSessionId
 	if err != nil {
 		handler2.Logger.Fatal("[AMF]Json Unmarshal Err", zap.Error(err))
 	}
-	handler2.Logger.Fatal("[AMF]Pdu Session Establishment Step 11:Receive N1N2MessageTransfer Request")
+	handler2.Logger.Info("[AMF]Pdu Session Establishment Step 11:Receive N1N2MessageTransfer Request")
 	var returncode = 200
 	/*-----------------------------------测试----------------------------------*/
 	//N1N2MessageTransferRspData.Cause = models.N1_N2_TRANSFER_INITIATED
@@ -98,7 +101,6 @@ func N1N2MessageTransfer(c echo.Context) error {
 		N1N2MessageTransferError.Error = ProblemDetails
 		return c.JSON(returncode, N1N2MessageTransferError)
 	}
-
 	/*-----------------------------------主逻辑-----------------------------------*/
 	//TS 29.518 5.2.2.3.1.2 2xx Response Cases case A
 	if handler2.GetUEState(amfUe3gpp, "3GPP") == "CM-IDLE" &&
@@ -169,7 +171,13 @@ func N1N2MessageTransfer(c echo.Context) error {
 	c.JSON(returncode, N1N2MessageTransferRspData)
 
 	//step12——处理N2 Pdu Session Request/Response
-	handler2.HandleN2PduSession(amfUe, N1N2MessageTransferReqData)
+	//handler2.HandleN2PduSession(amfUe, N1N2MessageTransferReqData)
+	handler2.Logger.Info("[AMF]Send N2 Message Transfer Request")
+	if err := message.SendDLNasTransport(amfUe, utils.PDUSessionEstablishmentAccept, N1N2MessageTransferReqData.N1MessageContainer.N1MessageContent.ContentId); err != nil {
+		handler2.Logger.Fatal("[AMF]Send N2 Pdu Session Request Failed", zap.Error(err))
+	} else {
+		handler2.Logger.Info("[AMF]Send N2 Message Transfer Request Succeed")
+	}
 	return nil
 }
 

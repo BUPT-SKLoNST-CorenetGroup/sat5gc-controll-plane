@@ -30,12 +30,13 @@ func PagingIssuedUEInCMIDLEReachableFor3GPPAccess() bool { return false }
 
 //TS 29.518 5.2.2.3.1.2 调用者（如SMF）请求只发送没有任何相关N2 SM信息的N1 NAS SM 信息
 func OnlyN1NASSMmessageWithoutAssociatedN2SMInformation(N1N2MessageTransferReqData models2.N1N2MessageTransferReqData) bool {
-	if N1N2MessageTransferReqData.N1MessageContainer != (models2.N1MessageContainer{}) &&
-		N1N2MessageTransferReqData.N2InfoContainer.SmInfo == (models2.N2SmInformation{}) {
-		return true
-	} else {
-		return false
-	}
+	//if N1N2MessageTransferReqData.N1MessageContainer != (models2.N1MessageContainer{}) &&
+	//	N1N2MessageTransferReqData.N2InfoContainer.SmInfo == (models2.N2SmInformation{}) {
+	//	return true
+	//} else {
+	//	return false
+	//}
+	return false
 }
 
 //TS 29.518 5.2.2.3.1.2 判断当前pdu会话的接入类型

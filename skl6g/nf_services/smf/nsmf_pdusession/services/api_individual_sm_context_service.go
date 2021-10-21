@@ -96,7 +96,7 @@ func UpdateN1N2MessageTransfer() error {
 		PduSessionId: 567,
 		N1MessageContainer: models_amf.N1MessageContainer{
 			N1MessageClass:   models_amf.SM,
-			N1MessageContent: models_amf.RefToBinaryData{ContentId: "123"},
+			N1MessageContent: models_amf.RefToBinaryData{ContentId: []byte("123")},
 		},
 		N2InfoContainer: models_amf.N2InfoContainer{
 			N2InformationClass: models_amf.N2InformationClass(models_amf.SM),

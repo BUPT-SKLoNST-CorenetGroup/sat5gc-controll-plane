@@ -1,61 +1,147 @@
-{"level":"INFO","ts":"2021-10-21T17:17:40.155+0800","caller":"handler/init.go:95","msg":"[AMFContext]Initialization"}
-{"level":"INFO","ts":"2021-10-21T17:17:40.155+0800","caller":"handler/routers.go:15","msg":"[AMF]Customized Function Routers Registration"}
-{"level":"INFO","ts":"2021-10-21T17:17:40.155+0800","caller":"services/routers.go:31","msg":"[AMF]Services Routers Registration"}
-{"level":"INFO","ts":"2021-10-21T17:17:40.155+0800","caller":"namf_communication/namf_communication.go:26","msg":"[AMF]Bind IP Address","ip":"","port":"8082"}
-{"level":"INFO","ts":"2021-10-21T17:17:40.155+0800","caller":"service/service.go:29","msg":"[SCTP]Resolved address '127.0.0.1' to 127.0.0.1"}
-{"level":"INFO","ts":"2021-10-21T17:17:40.157+0800","caller":"service/service.go:59","msg":"[SCTP]Listen on 127.0.0.1:38412"}
-{"level":"INFO","ts":"2021-10-21T17:18:07.459+0800","caller":"service/service.go:89","msg":"[SCTP]Set default sent param successfully"}
-{"level":"INFO","ts":"2021-10-21T17:18:07.459+0800","caller":"service/service.go:100","msg":"[SCTP]Subscribe SCTP event DATA_IO successfully"}
-{"level":"INFO","ts":"2021-10-21T17:18:07.459+0800","caller":"service/service.go:110","msg":"[SCTP]Set read buffer to 8192 bytes"}
-{"level":"INFO","ts":"2021-10-21T17:18:07.459+0800","caller":"service/service.go:113","msg":"[SCTP] SCTP Accept from: 127.0.0.1:34888"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:07.460+0800","caller":"service/service.go:136","msg":"[SCTP]Read 72 bytes"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:07.460+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 15 00 44 00 00 04 00  1b 00 09 00 02 f8 39 50  |...D..........9P|\n00000010  00 00 00 01 00 52 40 17  0a 00 55 45 52 41 4e 53  |.....R@...UERANS|\n00000020  49 4d 2d 67 6e 62 2d 32  30 38 2d 39 33 2d 31 00  |IM-gnb-208-93-1.|\n00000030  66 00 10 00 00 00 00 01  00 02 f8 39 00 00 10 08  |f..........9....|\n00000040  01 02 03 00 15 40 01 40                           |.....@.@|\n"}
-{"level":"INFO","ts":"2021-10-21T17:18:07.460+0800","caller":"handler/HandleNGSetupRequest.go:19","msg":"HandleNGSetupRequest"}
-{"level":"INFO","ts":"2021-10-21T17:18:07.460+0800","caller":"message/send.go:12","msg":"[NGAP]send NGSetupResponse to 127.0.0.1:34888"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:07.460+0800","caller":"service/service.go:185","msg":"send 57 bytes"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.360+0800","caller":"service/service.go:136","msg":"[SCTP]Read 89 bytes"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.360+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 0f 40 55 00 00 05 00  55 00 02 00 01 00 26 00  |..@U....U.....&.|\n00000010  27 26 7e 00 41 79 00 0d  01 02 f8 39 00 00 00 00  |'&~.Ay.....9....|\n00000020  00 00 00 00 30 10 01 00  2e 04 f0 f0 f0 f0 2f 05  |....0........./.|\n00000030  04 01 01 02 03 53 01 00  00 79 40 13 50 02 f8 39  |.....S...y@.P..9|\n00000040  00 00 00 01 00 02 f8 39  00 00 01 e5 1b ae d1 00  |.......9........|\n00000050  5a 40 01 20 00 70 40 01  00                       |Z@. .p@..|\n"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.360+0800","caller":"handler/HandleInitialUEMessage.go:20","msg":"HandleInitialUEMessage"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.360+0800","caller":"handler/HandleInitialUEMessage.go:57","msg":"[NGAP]Initial UE Message: rrc establishment cause is 4"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.360+0800","caller":"handler/HandleInitialUEMessage.go:62","msg":"Trigger initial Context Setup Procedure"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.360+0800","caller":"handler/HandleRegistrationRequest.go:22","msg":"[NAS]handle Registration Request"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.360+0800","caller":"handler/HandleRegistrationRequest.go:100","msg":"[NAS]SUCI = suci-0-208-93-0-0-0-0000000005"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.360+0800","caller":"nas/init.go:79","msg":"UE has SUCI / SUPI"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.360+0800","caller":"message/send.go:50","msg":"[NAS] Send Authentication Request"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.360+0800","caller":"message/send.go:34","msg":"[NGAP]send DownLink NAS Transport to 127.0.0.1:34888"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.360+0800","caller":"service/service.go:185","msg":"send 66 bytes"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.361+0800","caller":"service/service.go:136","msg":"[SCTP]Read 68 bytes"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.361+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 40 00 00 04 00  0a 00 02 00 01 00 55 00  |..@@..........U.|\n00000010  02 00 01 00 26 00 16 15  7e 00 57 2d 10 a0 53 bc  |....&...~.W-..S.|\n00000020  0b 16 5e 60 2f c6 96 e5  46 2c 45 28 8c 00 79 40  |..^`/...F,E(..y@|\n00000030  13 50 02 f8 39 00 00 00  01 00 02 f8 39 00 00 01  |.P..9.......9...|\n00000040  e5 1b ae d1                                       |....|\n"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.361+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.361+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.361+0800","caller":"handler/HandleAuthenticationResponse.go:18","msg":"[NAS]handle Authentication Response"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.361+0800","caller":"handler/HandleAuthenticationResponse.go:40","msg":"ue.DerivateKamf()"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.361+0800","caller":"nas/init.go:119","msg":"[NAS]AuthSuccess"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.361+0800","caller":"nas/init.go:97","msg":"[NAS]start security mode"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.361+0800","caller":"message/send.go:64","msg":"[NAS] Send Security Mode Command"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.361+0800","caller":"message/send.go:34","msg":"[NGAP]send DownLink NAS Transport to 127.0.0.1:34888"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.361+0800","caller":"service/service.go:185","msg":"send 45 bytes"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.362+0800","caller":"service/service.go:136","msg":"[SCTP]Read 110 bytes"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.362+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 6a 00 00 04 00  0a 00 02 00 01 00 55 00  |..@j..........U.|\n00000010  02 00 01 00 26 00 40 3f  7e 04 f8 74 5a c4 00 7e  |....&.@?~..tZ..~|\n00000020  00 5e 77 00 09 45 73 80  61 21 85 61 51 f1 71 00  |.^w..Es.a!.aQ.q.|\n00000030  26 7e 00 41 79 00 0d 01  02 f8 39 00 00 00 00 00  |&~.Ay.....9.....|\n00000040  00 00 00 30 10 01 00 2e  04 f0 f0 f0 f0 2f 05 04  |...0........./..|\n00000050  01 01 02 03 53 01 00 00  79 40 13 50 02 f8 39 00  |....S...y@.P..9.|\n00000060  00 00 01 00 02 f8 39 00  00 01 e5 1b ae d1        |......9.......|\n"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.362+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.362+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.362+0800","caller":"handler/HandleRegistrationRequest.go:22","msg":"[NAS]handle Registration Request"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.362+0800","caller":"handler/HandleRegistrationRequest.go:100","msg":"[NAS]SUCI = suci-0-208-93-0-0-0-0000000005"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.362+0800","caller":"handler/HandleRegistrationRequest.go:145","msg":"[NAS]Registration Type = InitialRegistration"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.362+0800","caller":"handler/HandleRegistrationRequest.go:170","msg":"[NAS]handle InitialRegistration"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.362+0800","caller":"message/send.go:13","msg":"[NAS]Send Registration Accept"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.362+0800","caller":"message/send.go:23","msg":"[NGAP]send NGSetupResponse to 127.0.0.1:34888"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.362+0800","caller":"service/service.go:185","msg":"send 149 bytes"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.362+0800","caller":"service/service.go:136","msg":"[SCTP]Read 19 bytes"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.362+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  20 0e 00 0f 00 00 02 00  0a 00 02 00 01 00 55 00  | .............U.|\n00000010  02 00 01                                          |...|\n"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.565+0800","caller":"service/service.go:136","msg":"[SCTP]Read 57 bytes"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.565+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 35 00 00 04 00  0a 00 02 00 01 00 55 00  |..@5..........U.|\n00000010  02 00 01 00 26 00 0b 0a  7e 02 1c 7c 82 9b 01 7e  |....&...~..|...~|\n00000020  00 43 00 79 40 13 50 02  f8 39 00 00 00 01 00 02  |.C.y@.P..9......|\n00000030  f8 39 00 00 01 e5 1b ae  d1                       |.9.......|\n"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.565+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.565+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.565+0800","caller":"service/service.go:136","msg":"[SCTP]Read 101 bytes"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.565+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 61 00 00 04 00  0a 00 02 00 01 00 55 00  |..@a..........U.|\n00000010  02 00 01 00 26 00 37 36  7e 02 54 7b 89 55 02 7e  |....&.76~.T{.U.~|\n00000020  00 67 01 00 15 2e 01 01  c1 ff ff 91 a1 28 01 00  |.g...........(..|\n00000030  7b 00 07 80 00 0a 00 00  0d 00 12 01 81 22 04 01  |{............\"..|\n00000040  01 02 03 25 09 08 69 6e  74 65 72 6e 65 74 00 79  |...%..internet.y|\n00000050  40 13 50 02 f8 39 00 00  00 01 00 02 f8 39 00 00  |@.P..9.......9..|\n00000060  01 e5 1b ae d1                                    |.....|\n"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.565+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
-{"level":"DEBUG","ts":"2021-10-21T17:18:09.566+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.566+0800","caller":"handler/HandleULNASTransport.go:18","msg":"[NAS]handle Registration Request"}
-{"level":"INFO","ts":"2021-10-21T17:18:09.568+0800","caller":"nasfunc/func_commonProcedureReq.go:200","msg":"[AMF]Pdu Session Establishment Step 3:Send Pdu Session Create SM Context Request"}
-{"level":"FATAL","ts":"2021-10-21T17:18:09.568+0800","caller":"nasfunc/func_commonProcedureReq.go:208","msg":"[AMF]Io Util Read All Err","error":"read tcp 127.0.0.1:55346->127.0.0.1:8084: read: connection reset by peer"}
+{"level":"INFO","ts":"2021-10-21T19:36:50.678+0800","caller":"handler/init.go:95","msg":"[AMFContext]Initialization"}
+{"level":"INFO","ts":"2021-10-21T19:36:50.678+0800","caller":"handler/routers.go:15","msg":"[AMF]Customized Function Routers Registration"}
+{"level":"INFO","ts":"2021-10-21T19:36:50.678+0800","caller":"services/routers.go:31","msg":"[AMF]Services Routers Registration"}
+{"level":"INFO","ts":"2021-10-21T19:36:50.678+0800","caller":"namf_communication/namf_communication.go:26","msg":"[AMF]Bind IP Address","ip":"","port":"8082"}
+{"level":"INFO","ts":"2021-10-21T19:36:50.678+0800","caller":"service/service.go:29","msg":"[SCTP]Resolved address '127.0.0.1' to 127.0.0.1"}
+{"level":"INFO","ts":"2021-10-21T19:36:50.678+0800","caller":"service/service.go:59","msg":"[SCTP]Listen on 127.0.0.1:38412"}
+{"level":"INFO","ts":"2021-10-21T19:37:28.811+0800","caller":"service/service.go:89","msg":"[SCTP]Set default sent param successfully"}
+{"level":"INFO","ts":"2021-10-21T19:37:28.811+0800","caller":"service/service.go:100","msg":"[SCTP]Subscribe SCTP event DATA_IO successfully"}
+{"level":"INFO","ts":"2021-10-21T19:37:28.811+0800","caller":"service/service.go:110","msg":"[SCTP]Set read buffer to 8192 bytes"}
+{"level":"INFO","ts":"2021-10-21T19:37:28.811+0800","caller":"service/service.go:113","msg":"[SCTP] SCTP Accept from: 127.0.0.1:58236"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:28.811+0800","caller":"service/service.go:136","msg":"[SCTP]Read 72 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:28.812+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 15 00 44 00 00 04 00  1b 00 09 00 02 f8 39 50  |...D..........9P|\n00000010  00 00 00 01 00 52 40 17  0a 00 55 45 52 41 4e 53  |.....R@...UERANS|\n00000020  49 4d 2d 67 6e 62 2d 32  30 38 2d 39 33 2d 31 00  |IM-gnb-208-93-1.|\n00000030  66 00 10 00 00 00 00 01  00 02 f8 39 00 00 10 08  |f..........9....|\n00000040  01 02 03 00 15 40 01 40                           |.....@.@|\n"}
+{"level":"INFO","ts":"2021-10-21T19:37:28.812+0800","caller":"handler/HandleNGSetupRequest.go:19","msg":"HandleNGSetupRequest"}
+{"level":"INFO","ts":"2021-10-21T19:37:28.812+0800","caller":"message/send.go:12","msg":"[NGAP]send NGSetupResponse to 127.0.0.1:58236"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:28.812+0800","caller":"service/service.go:185","msg":"send 57 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.724+0800","caller":"service/service.go:136","msg":"[SCTP]Read 89 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.724+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 0f 40 55 00 00 05 00  55 00 02 00 01 00 26 00  |..@U....U.....&.|\n00000010  27 26 7e 00 41 79 00 0d  01 02 f8 39 00 00 00 00  |'&~.Ay.....9....|\n00000020  00 00 00 00 30 10 01 00  2e 04 f0 f0 f0 f0 2f 05  |....0........./.|\n00000030  04 01 01 02 03 53 01 00  00 79 40 13 50 02 f8 39  |.....S...y@.P..9|\n00000040  00 00 00 01 00 02 f8 39  00 00 01 e5 1b cf 79 00  |.......9......y.|\n00000050  5a 40 01 20 00 70 40 01  00                       |Z@. .p@..|\n"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.725+0800","caller":"handler/HandleInitialUEMessage.go:20","msg":"HandleInitialUEMessage"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.725+0800","caller":"handler/HandleInitialUEMessage.go:57","msg":"[NGAP]Initial UE Message: rrc establishment cause is 4"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.725+0800","caller":"handler/HandleInitialUEMessage.go:62","msg":"Trigger initial Context Setup Procedure"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.725+0800","caller":"handler/HandleRegistrationRequest.go:22","msg":"[NAS]handle Registration Request"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.725+0800","caller":"handler/HandleRegistrationRequest.go:100","msg":"[NAS]SUCI = suci-0-208-93-0-0-0-0000000005"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.725+0800","caller":"nas/init.go:79","msg":"UE has SUCI / SUPI"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.725+0800","caller":"message/send.go:49","msg":"[NAS] Send Authentication Request"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.725+0800","caller":"message/send.go:34","msg":"[NGAP]send DownLink NAS Transport to 127.0.0.1:58236"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.725+0800","caller":"service/service.go:185","msg":"send 66 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.725+0800","caller":"service/service.go:136","msg":"[SCTP]Read 68 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.725+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 40 00 00 04 00  0a 00 02 00 01 00 55 00  |..@@..........U.|\n00000010  02 00 01 00 26 00 16 15  7e 00 57 2d 10 a0 53 bc  |....&...~.W-..S.|\n00000020  0b 16 5e 60 2f c6 96 e5  46 2c 45 28 8c 00 79 40  |..^`/...F,E(..y@|\n00000030  13 50 02 f8 39 00 00 00  01 00 02 f8 39 00 00 01  |.P..9.......9...|\n00000040  e5 1b cf 79                                       |...y|\n"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.725+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.726+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.726+0800","caller":"handler/HandleAuthenticationResponse.go:18","msg":"[NAS]handle Authentication Response"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.726+0800","caller":"handler/HandleAuthenticationResponse.go:40","msg":"ue.DerivateKamf()"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.726+0800","caller":"nas/init.go:119","msg":"[NAS]AuthSuccess"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.726+0800","caller":"nas/init.go:97","msg":"[NAS]start security mode"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.726+0800","caller":"message/send.go:63","msg":"[NAS] Send Security Mode Command"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.726+0800","caller":"message/send.go:34","msg":"[NGAP]send DownLink NAS Transport to 127.0.0.1:58236"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.726+0800","caller":"service/service.go:185","msg":"send 45 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.726+0800","caller":"service/service.go:136","msg":"[SCTP]Read 110 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.726+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 6a 00 00 04 00  0a 00 02 00 01 00 55 00  |..@j..........U.|\n00000010  02 00 01 00 26 00 40 3f  7e 04 f8 74 5a c4 00 7e  |....&.@?~..tZ..~|\n00000020  00 5e 77 00 09 45 73 80  61 21 85 61 51 f1 71 00  |.^w..Es.a!.aQ.q.|\n00000030  26 7e 00 41 79 00 0d 01  02 f8 39 00 00 00 00 00  |&~.Ay.....9.....|\n00000040  00 00 00 30 10 01 00 2e  04 f0 f0 f0 f0 2f 05 04  |...0........./..|\n00000050  01 01 02 03 53 01 00 00  79 40 13 50 02 f8 39 00  |....S...y@.P..9.|\n00000060  00 00 01 00 02 f8 39 00  00 01 e5 1b cf 79        |......9......y|\n"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.726+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.726+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.726+0800","caller":"handler/HandleRegistrationRequest.go:22","msg":"[NAS]handle Registration Request"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.726+0800","caller":"handler/HandleRegistrationRequest.go:100","msg":"[NAS]SUCI = suci-0-208-93-0-0-0-0000000005"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.726+0800","caller":"handler/HandleRegistrationRequest.go:145","msg":"[NAS]Registration Type = InitialRegistration"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.726+0800","caller":"handler/HandleRegistrationRequest.go:170","msg":"[NAS]handle InitialRegistration"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.726+0800","caller":"message/send.go:13","msg":"[NAS]Send Registration Accept"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.726+0800","caller":"message/send.go:23","msg":"[NGAP]send NGSetupResponse to 127.0.0.1:58236"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.727+0800","caller":"service/service.go:185","msg":"send 149 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.727+0800","caller":"service/service.go:136","msg":"[SCTP]Read 19 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.727+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  20 0e 00 0f 00 00 02 00  0a 00 02 00 01 00 55 00  | .............U.|\n00000010  02 00 01                                          |...|\n"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.929+0800","caller":"service/service.go:136","msg":"[SCTP]Read 57 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.929+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 35 00 00 04 00  0a 00 02 00 01 00 55 00  |..@5..........U.|\n00000010  02 00 01 00 26 00 0b 0a  7e 02 1c 7c 82 9b 01 7e  |....&...~..|...~|\n00000020  00 43 00 79 40 13 50 02  f8 39 00 00 00 01 00 02  |.C.y@.P..9......|\n00000030  f8 39 00 00 01 e5 1b cf  79                       |.9......y|\n"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.929+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.929+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.929+0800","caller":"service/service.go:136","msg":"[SCTP]Read 101 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.929+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 61 00 00 04 00  0a 00 02 00 01 00 55 00  |..@a..........U.|\n00000010  02 00 01 00 26 00 37 36  7e 02 54 7b 89 55 02 7e  |....&.76~.T{.U.~|\n00000020  00 67 01 00 15 2e 01 01  c1 ff ff 91 a1 28 01 00  |.g...........(..|\n00000030  7b 00 07 80 00 0a 00 00  0d 00 12 01 81 22 04 01  |{............\"..|\n00000040  01 02 03 25 09 08 69 6e  74 65 72 6e 65 74 00 79  |...%..internet.y|\n00000050  40 13 50 02 f8 39 00 00  00 01 00 02 f8 39 00 00  |@.P..9.......9..|\n00000060  01 e5 1b cf 79                                    |....y|\n"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.929+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:29.929+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
+{"level":"INFO","ts":"2021-10-21T19:37:29.930+0800","caller":"handler/HandleULNASTransport.go:18","msg":"[NAS]handle Registration Request"}
+{"level":"INFO","ts":"2021-10-21T19:37:32.933+0800","caller":"nasfunc/func_commonProcedureReq.go:201","msg":"[AMF]Pdu Session Establishment Step 3:Send Pdu Session Create SM Context Request"}
+{"level":"INFO","ts":"2021-10-21T19:37:32.933+0800","caller":"nasfunc/func_commonProcedureReq.go:217","msg":"[AMF]{\"smContextId\":\"\",\"sNssai\":{\"sst\":0},\"upCnxState\":{},\"n2SmInfo\":{\"contentId\":\"\"},\"recoveryTime\":\"0001-01-01T00:00:00Z\"}\nPduSessionId is 0,SmContextId is "}
+{"level":"DEBUG","ts":"2021-10-21T19:37:46.441+0800","caller":"service/service.go:136","msg":"[SCTP]Read 101 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:46.441+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 61 00 00 04 00  0a 00 02 00 01 00 55 00  |..@a..........U.|\n00000010  02 00 01 00 26 00 37 36  7e 02 f9 21 b5 c6 03 7e  |....&.76~..!...~|\n00000020  00 67 01 00 15 2e 01 01  c1 ff ff 91 a1 28 01 00  |.g...........(..|\n00000030  7b 00 07 80 00 0a 00 00  0d 00 12 01 81 22 04 01  |{............\"..|\n00000040  01 02 03 25 09 08 69 6e  74 65 72 6e 65 74 00 79  |...%..internet.y|\n00000050  40 13 50 02 f8 39 00 00  00 01 00 02 f8 39 00 00  |@.P..9.......9..|\n00000060  01 e5 1b cf 8a                                    |.....|\n"}
+{"level":"INFO","ts":"2021-10-21T19:37:46.442+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
+{"level":"DEBUG","ts":"2021-10-21T19:37:46.442+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
+{"level":"INFO","ts":"2021-10-21T19:37:46.442+0800","caller":"handler/HandleULNASTransport.go:18","msg":"[NAS]handle Registration Request"}
+{"level":"DEBUG","ts":"2021-10-21T19:38:02.457+0800","caller":"service/service.go:136","msg":"[SCTP]Read 101 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:38:02.457+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 61 00 00 04 00  0a 00 02 00 01 00 55 00  |..@a..........U.|\n00000010  02 00 01 00 26 00 37 36  7e 02 fe e3 f7 73 04 7e  |....&.76~....s.~|\n00000020  00 67 01 00 15 2e 01 01  c1 ff ff 91 a1 28 01 00  |.g...........(..|\n00000030  7b 00 07 80 00 0a 00 00  0d 00 12 01 81 22 04 01  |{............\"..|\n00000040  01 02 03 25 09 08 69 6e  74 65 72 6e 65 74 00 79  |...%..internet.y|\n00000050  40 13 50 02 f8 39 00 00  00 01 00 02 f8 39 00 00  |@.P..9.......9..|\n00000060  01 e5 1b cf 9a                                    |.....|\n"}
+{"level":"INFO","ts":"2021-10-21T19:38:02.457+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
+{"level":"DEBUG","ts":"2021-10-21T19:38:02.457+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
+{"level":"INFO","ts":"2021-10-21T19:38:02.457+0800","caller":"handler/HandleULNASTransport.go:18","msg":"[NAS]handle Registration Request"}
+{"level":"DEBUG","ts":"2021-10-21T19:38:18.473+0800","caller":"service/service.go:136","msg":"[SCTP]Read 101 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:38:18.473+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 61 00 00 04 00  0a 00 02 00 01 00 55 00  |..@a..........U.|\n00000010  02 00 01 00 26 00 37 36  7e 02 53 8b ee 3f 05 7e  |....&.76~.S..?.~|\n00000020  00 67 01 00 15 2e 01 01  c1 ff ff 91 a1 28 01 00  |.g...........(..|\n00000030  7b 00 07 80 00 0a 00 00  0d 00 12 01 81 22 04 01  |{............\"..|\n00000040  01 02 03 25 09 08 69 6e  74 65 72 6e 65 74 00 79  |...%..internet.y|\n00000050  40 13 50 02 f8 39 00 00  00 01 00 02 f8 39 00 00  |@.P..9.......9..|\n00000060  01 e5 1b cf aa                                    |.....|\n"}
+{"level":"INFO","ts":"2021-10-21T19:38:18.473+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
+{"level":"DEBUG","ts":"2021-10-21T19:38:18.473+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
+{"level":"INFO","ts":"2021-10-21T19:38:18.473+0800","caller":"handler/HandleULNASTransport.go:18","msg":"[NAS]handle Registration Request"}
+{"level":"DEBUG","ts":"2021-10-21T19:38:34.489+0800","caller":"service/service.go:136","msg":"[SCTP]Read 101 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:38:34.489+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 61 00 00 04 00  0a 00 02 00 01 00 55 00  |..@a..........U.|\n00000010  02 00 01 00 26 00 37 36  7e 02 9e 53 4e a9 06 7e  |....&.76~..SN..~|\n00000020  00 67 01 00 15 2e 01 01  c1 ff ff 91 a1 28 01 00  |.g...........(..|\n00000030  7b 00 07 80 00 0a 00 00  0d 00 12 01 81 22 04 01  |{............\"..|\n00000040  01 02 03 25 09 08 69 6e  74 65 72 6e 65 74 00 79  |...%..internet.y|\n00000050  40 13 50 02 f8 39 00 00  00 01 00 02 f8 39 00 00  |@.P..9.......9..|\n00000060  01 e5 1b cf ba                                    |.....|\n"}
+{"level":"INFO","ts":"2021-10-21T19:38:34.489+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
+{"level":"DEBUG","ts":"2021-10-21T19:38:34.489+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
+{"level":"INFO","ts":"2021-10-21T19:38:34.489+0800","caller":"handler/HandleULNASTransport.go:18","msg":"[NAS]handle Registration Request"}
+{"level":"INFO","ts":"2021-10-21T19:41:09.900+0800","caller":"service/service.go:124","msg":"[SCTP]Read EOF from client"}
+{"level":"INFO","ts":"2021-10-21T19:41:10.848+0800","caller":"service/service.go:89","msg":"[SCTP]Set default sent param successfully"}
+{"level":"INFO","ts":"2021-10-21T19:41:10.848+0800","caller":"service/service.go:100","msg":"[SCTP]Subscribe SCTP event DATA_IO successfully"}
+{"level":"INFO","ts":"2021-10-21T19:41:10.848+0800","caller":"service/service.go:110","msg":"[SCTP]Set read buffer to 8192 bytes"}
+{"level":"INFO","ts":"2021-10-21T19:41:10.848+0800","caller":"service/service.go:113","msg":"[SCTP] SCTP Accept from: 127.0.0.1:39718"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:10.848+0800","caller":"service/service.go:136","msg":"[SCTP]Read 72 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:10.848+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 15 00 44 00 00 04 00  1b 00 09 00 02 f8 39 50  |...D..........9P|\n00000010  00 00 00 01 00 52 40 17  0a 00 55 45 52 41 4e 53  |.....R@...UERANS|\n00000020  49 4d 2d 67 6e 62 2d 32  30 38 2d 39 33 2d 31 00  |IM-gnb-208-93-1.|\n00000030  66 00 10 00 00 00 00 01  00 02 f8 39 00 00 10 08  |f..........9....|\n00000040  01 02 03 00 15 40 01 40                           |.....@.@|\n"}
+{"level":"INFO","ts":"2021-10-21T19:41:10.848+0800","caller":"handler/HandleNGSetupRequest.go:19","msg":"HandleNGSetupRequest"}
+{"level":"INFO","ts":"2021-10-21T19:41:10.848+0800","caller":"message/send.go:12","msg":"[NGAP]send NGSetupResponse to 127.0.0.1:39718"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:10.848+0800","caller":"service/service.go:185","msg":"send 57 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.031+0800","caller":"service/service.go:136","msg":"[SCTP]Read 89 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.031+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 0f 40 55 00 00 05 00  55 00 02 00 01 00 26 00  |..@U....U.....&.|\n00000010  27 26 7e 00 41 79 00 0d  01 02 f8 39 00 00 00 00  |'&~.Ay.....9....|\n00000020  00 00 00 00 30 10 01 00  2e 04 f0 f0 f0 f0 2f 05  |....0........./.|\n00000030  04 01 01 02 03 53 01 00  00 79 40 13 50 02 f8 39  |.....S...y@.P..9|\n00000040  00 00 00 01 00 02 f8 39  00 00 01 e5 1b d0 58 00  |.......9......X.|\n00000050  5a 40 01 20 00 70 40 01  00                       |Z@. .p@..|\n"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.031+0800","caller":"handler/HandleInitialUEMessage.go:20","msg":"HandleInitialUEMessage"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.031+0800","caller":"handler/HandleInitialUEMessage.go:57","msg":"[NGAP]Initial UE Message: rrc establishment cause is 4"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.031+0800","caller":"handler/HandleInitialUEMessage.go:62","msg":"Trigger initial Context Setup Procedure"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.031+0800","caller":"handler/HandleRegistrationRequest.go:22","msg":"[NAS]handle Registration Request"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.031+0800","caller":"handler/HandleRegistrationRequest.go:100","msg":"[NAS]SUCI = suci-0-208-93-0-0-0-0000000005"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.031+0800","caller":"nas/init.go:79","msg":"UE has SUCI / SUPI"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.031+0800","caller":"message/send.go:49","msg":"[NAS] Send Authentication Request"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.031+0800","caller":"message/send.go:34","msg":"[NGAP]send DownLink NAS Transport to 127.0.0.1:39718"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.031+0800","caller":"service/service.go:185","msg":"send 66 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.031+0800","caller":"service/service.go:136","msg":"[SCTP]Read 68 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.031+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 40 00 00 04 00  0a 00 02 00 02 00 55 00  |..@@..........U.|\n00000010  02 00 01 00 26 00 16 15  7e 00 57 2d 10 a0 53 bc  |....&...~.W-..S.|\n00000020  0b 16 5e 60 2f c6 96 e5  46 2c 45 28 8c 00 79 40  |..^`/...F,E(..y@|\n00000030  13 50 02 f8 39 00 00 00  01 00 02 f8 39 00 00 01  |.P..9.......9...|\n00000040  e5 1b d0 58                                       |...X|\n"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.031+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.031+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.031+0800","caller":"handler/HandleAuthenticationResponse.go:18","msg":"[NAS]handle Authentication Response"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.032+0800","caller":"handler/HandleAuthenticationResponse.go:40","msg":"ue.DerivateKamf()"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.032+0800","caller":"nas/init.go:119","msg":"[NAS]AuthSuccess"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.032+0800","caller":"nas/init.go:97","msg":"[NAS]start security mode"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.032+0800","caller":"message/send.go:63","msg":"[NAS] Send Security Mode Command"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.032+0800","caller":"message/send.go:34","msg":"[NGAP]send DownLink NAS Transport to 127.0.0.1:39718"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.032+0800","caller":"service/service.go:185","msg":"send 45 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.032+0800","caller":"service/service.go:136","msg":"[SCTP]Read 110 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.032+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 6a 00 00 04 00  0a 00 02 00 02 00 55 00  |..@j..........U.|\n00000010  02 00 01 00 26 00 40 3f  7e 04 f8 74 5a c4 00 7e  |....&.@?~..tZ..~|\n00000020  00 5e 77 00 09 45 73 80  61 21 85 61 51 f1 71 00  |.^w..Es.a!.aQ.q.|\n00000030  26 7e 00 41 79 00 0d 01  02 f8 39 00 00 00 00 00  |&~.Ay.....9.....|\n00000040  00 00 00 30 10 01 00 2e  04 f0 f0 f0 f0 2f 05 04  |...0........./..|\n00000050  01 01 02 03 53 01 00 00  79 40 13 50 02 f8 39 00  |....S...y@.P..9.|\n00000060  00 00 01 00 02 f8 39 00  00 01 e5 1b d0 58        |......9......X|\n"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.032+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.032+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.032+0800","caller":"handler/HandleRegistrationRequest.go:22","msg":"[NAS]handle Registration Request"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.032+0800","caller":"handler/HandleRegistrationRequest.go:100","msg":"[NAS]SUCI = suci-0-208-93-0-0-0-0000000005"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.032+0800","caller":"handler/HandleRegistrationRequest.go:145","msg":"[NAS]Registration Type = InitialRegistration"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.032+0800","caller":"handler/HandleRegistrationRequest.go:170","msg":"[NAS]handle InitialRegistration"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.032+0800","caller":"message/send.go:13","msg":"[NAS]Send Registration Accept"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.032+0800","caller":"message/send.go:23","msg":"[NGAP]send NGSetupResponse to 127.0.0.1:39718"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.032+0800","caller":"service/service.go:185","msg":"send 149 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.032+0800","caller":"service/service.go:136","msg":"[SCTP]Read 19 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.032+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  20 0e 00 0f 00 00 02 00  0a 00 02 00 02 00 55 00  | .............U.|\n00000010  02 00 01                                          |...|\n"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.233+0800","caller":"service/service.go:136","msg":"[SCTP]Read 57 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.233+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 35 00 00 04 00  0a 00 02 00 02 00 55 00  |..@5..........U.|\n00000010  02 00 01 00 26 00 0b 0a  7e 02 1c 7c 82 9b 01 7e  |....&...~..|...~|\n00000020  00 43 00 79 40 13 50 02  f8 39 00 00 00 01 00 02  |.C.y@.P..9......|\n00000030  f8 39 00 00 01 e5 1b d0  58                       |.9......X|\n"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.233+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.233+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.233+0800","caller":"service/service.go:136","msg":"[SCTP]Read 101 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.234+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 61 00 00 04 00  0a 00 02 00 02 00 55 00  |..@a..........U.|\n00000010  02 00 01 00 26 00 37 36  7e 02 54 7b 89 55 02 7e  |....&.76~.T{.U.~|\n00000020  00 67 01 00 15 2e 01 01  c1 ff ff 91 a1 28 01 00  |.g...........(..|\n00000030  7b 00 07 80 00 0a 00 00  0d 00 12 01 81 22 04 01  |{............\"..|\n00000040  01 02 03 25 09 08 69 6e  74 65 72 6e 65 74 00 79  |...%..internet.y|\n00000050  40 13 50 02 f8 39 00 00  00 01 00 02 f8 39 00 00  |@.P..9.......9..|\n00000060  01 e5 1b d0 58                                    |....X|\n"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.234+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:12.234+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
+{"level":"INFO","ts":"2021-10-21T19:41:12.234+0800","caller":"handler/HandleULNASTransport.go:18","msg":"[NAS]handle Registration Request"}
+{"level":"INFO","ts":"2021-10-21T19:41:15.239+0800","caller":"nasfunc/func_commonProcedureReq.go:201","msg":"[AMF]Pdu Session Establishment Step 3:Send Pdu Session Create SM Context Request"}
+{"level":"INFO","ts":"2021-10-21T19:41:15.239+0800","caller":"nasfunc/func_commonProcedureReq.go:217","msg":"[AMF]{\"smContextId\":\"\",\"sNssai\":{\"sst\":0},\"upCnxState\":{},\"n2SmInfo\":{\"contentId\":\"\"},\"recoveryTime\":\"0001-01-01T00:00:00Z\"}\nPduSessionId is 0,SmContextId is "}
+{"level":"DEBUG","ts":"2021-10-21T19:41:28.046+0800","caller":"service/service.go:136","msg":"[SCTP]Read 101 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:28.046+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 61 00 00 04 00  0a 00 02 00 02 00 55 00  |..@a..........U.|\n00000010  02 00 01 00 26 00 37 36  7e 02 f9 21 b5 c6 03 7e  |....&.76~..!...~|\n00000020  00 67 01 00 15 2e 01 01  c1 ff ff 91 a1 28 01 00  |.g...........(..|\n00000030  7b 00 07 80 00 0a 00 00  0d 00 12 01 81 22 04 01  |{............\"..|\n00000040  01 02 03 25 09 08 69 6e  74 65 72 6e 65 74 00 79  |...%..internet.y|\n00000050  40 13 50 02 f8 39 00 00  00 01 00 02 f8 39 00 00  |@.P..9.......9..|\n00000060  01 e5 1b d0 68                                    |....h|\n"}
+{"level":"INFO","ts":"2021-10-21T19:41:28.046+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:28.046+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
+{"level":"INFO","ts":"2021-10-21T19:41:28.046+0800","caller":"handler/HandleULNASTransport.go:18","msg":"[NAS]handle Registration Request"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:44.062+0800","caller":"service/service.go:136","msg":"[SCTP]Read 101 bytes"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:44.062+0800","caller":"service/service.go:137","msg":"[SCTP]Packet content: 00000000  00 2e 40 61 00 00 04 00  0a 00 02 00 02 00 55 00  |..@a..........U.|\n00000010  02 00 01 00 26 00 37 36  7e 02 fe e3 f7 73 04 7e  |....&.76~....s.~|\n00000020  00 67 01 00 15 2e 01 01  c1 ff ff 91 a1 28 01 00  |.g...........(..|\n00000030  7b 00 07 80 00 0a 00 00  0d 00 12 01 81 22 04 01  |{............\"..|\n00000040  01 02 03 25 09 08 69 6e  74 65 72 6e 65 74 00 79  |...%..internet.y|\n00000050  40 13 50 02 f8 39 00 00  00 01 00 02 f8 39 00 00  |@.P..9.......9..|\n00000060  01 e5 1b d0 78                                    |....x|\n"}
+{"level":"INFO","ts":"2021-10-21T19:41:44.062+0800","caller":"handler/HandleUplinkNASTransport.go:20","msg":"HandleUplinkNASTransport"}
+{"level":"DEBUG","ts":"2021-10-21T19:41:44.062+0800","caller":"handler/HandleUplinkNASTransport.go:53","msg":"只是防止未使用的变量错误4"}
+{"level":"INFO","ts":"2021-10-21T19:41:44.062+0800","caller":"handler/HandleULNASTransport.go:18","msg":"[NAS]handle Registration Request"}

@@ -139,13 +139,14 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error {
 			N2InformationClass: models_amf.N2SM,
 			RanInfo: models_amf.N2RanInformation{
 				N2InfoContent: models_amf.N2InfoContent{
-					NgapData:   models_amf.RefToBinaryData{ContentId: string(SmContextCreateData.PduSessionId)},
+					NgapData:   models_amf.RefToBinaryData{ContentId: []byte{byte(SmContextCreateData.PduSessionId)}},
 					NgapIeType: models_amf.PDU_RES_SETUP_REQ,
 				},
 			},
 		},
 		SmContextId: smContextStruct.PduSessionId[SmContextCreateData.PduSessionId],
 	}
+	fmt.Println("pdusession id is :", SmContextCreateData.PduSessionId)
 	amfAdrress := fmt.Sprintf("https://%s:%s/namf-comm/v1/ue-contexts/%s/n1-n2-messages", destIp,
 		destPort, SmContextCreateData.G5GUTI)
 	//返回消息(Json格式)
@@ -160,8 +161,10 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error {
 		fmt.Println("SMF send NasMessage failed", err)
 		return err
 	}
+
 	defer resp.Body.Close()
 	body, err := ioutil.ReadAll(resp.Body)
+	fmt.Println("StatusCode ", resp.StatusCode)
 	fmt.Println("body " + string(body))
 	if err != nil {
 		fmt.Println("ioutill readall err", err)

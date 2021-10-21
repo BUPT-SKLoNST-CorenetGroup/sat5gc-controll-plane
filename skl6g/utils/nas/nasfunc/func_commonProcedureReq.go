@@ -49,6 +49,7 @@ func CommonProcedureULNASTransport(ue *models.AMFUe, nasMessage *NasMessage, fiv
 			smContextCreateData.Dnn = nasMessage.Dnn
 			smContextCreateData.RequestType = models2.RequestType(nasMessage.RequestType)
 			smContextCreateData.G5GUTI = handler.TransferG5_GUTI(ue.Guti)
+			handler.AMFContext.Ue[smContextCreateData.G5GUTI] = ue
 			//1) UL NAS TRANSPORT message中没有Old PDU session ID IE
 			if nasMessage.OldPduSessionId == 0xff {
 				//AMF从SMF处收到了重分配请求指示
@@ -222,7 +223,6 @@ func CommonProcedureULNASTransport(ue *models.AMFUe, nasMessage *NasMessage, fiv
 
 			//fmt.Printf("PduSessionId is %d,SmContextId is %s\ntest succeed\n",smContextCreatedData.PduSessionId,
 			//	smContextCreatedData.SmContextId)
-			message.SendDLNasTransport(ue, utils.PDUSessionEstablishmentAccept)
 
 			return nil
 		}

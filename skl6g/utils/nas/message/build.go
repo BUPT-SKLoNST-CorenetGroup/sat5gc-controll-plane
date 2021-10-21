@@ -7,6 +7,7 @@ package message
 */
 import "C"
 import (
+	"fmt"
 	"source/skl6g/nf_services/amf/models"
 	AMFHandler "source/skl6g/nf_services/amf/namf_communication/handler"
 	"source/skl6g/utils/nas/utils"
@@ -132,7 +133,7 @@ func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args .
 	switch messageType {
 	case utils.PDUSessionEstablishmentAccept:
 		{
-			nasMsg := args[0].(string)
+			nasMsg := args[0].([]byte)
 			/*
 				pduSessionId := args[0].(int)
 				//payloadContainerType := args[1].(utils.PayloadContainer)
@@ -300,7 +301,14 @@ func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args .
 				pduLen := int(encodeBuf.len)
 				return C.GoBytes(unsafe.Pointer(&encodeBuf.buffer), C.int(pduLen)), pduLen, nil
 			*/
-			return []byte(nasMsg), len(nasMsg), nil
+			for _, y := range nasMsg {
+				if y < 16 {
+					fmt.Printf("%x", 0)
+				}
+				fmt.Printf("%x", uint(y))
+			}
+			fmt.Println()
+			return nasMsg, len(nasMsg), nil
 		}
 
 	}
