@@ -33,14 +33,13 @@ func SendDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ..
 	switch messageType {
 	case utils.PDUSessionEstablishmentAccept:
 		{
-			p := args[0].(int)
-			nasMsg, msgLen, err := BuildDLNasTransport(ue, messageType, p)
+			data := args[0].(string)
+			nasMsg, msgLen, err := BuildDLNasTransport(ue, messageType, data)
 			if err != nil {
 				AMFHandler.Logger.Error("[NAS]Send DL Nas Transport err", zap.Error(err))
 				return err
 			}
-			NGAPMessage.SendPDUSessionResourceSetupRequest(ue.AMFRan, ue, nasMsg[0:msgLen])
-			//测试通过！！
+			NGAPMessage.SendPDUSessionResourceSetupRequest(ue.AMFRan, ue, nasMsg[0:msgLen]) //测试通过！！
 		}
 	}
 	return nil
