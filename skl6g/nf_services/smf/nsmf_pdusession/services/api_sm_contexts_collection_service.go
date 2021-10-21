@@ -162,6 +162,7 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error {
 	}
 	defer resp.Body.Close()
 	body, err := ioutil.ReadAll(resp.Body)
+	fmt.Println("body " + string(body))
 	if err != nil {
 		fmt.Println("ioutill readall err", err)
 		return err

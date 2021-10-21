@@ -30,7 +30,7 @@ func main() {
 	certFilePath := "./auth/cert.pem"
 	ketFilePath := "./auth/key.pem"
 	//go e.StartTLS(AMFAddress, certFilePath, ketFilePath)
-	e.StartTLS(AMFAddress, certFilePath, ketFilePath)
+	go e.StartTLS(AMFAddress, certFilePath, ketFilePath)
 	//启动ngap server
 	service2.Run(config2.NgapIPList, 38412, ngap2.Dispatch)
 }

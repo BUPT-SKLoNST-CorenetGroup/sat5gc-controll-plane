@@ -48,6 +48,7 @@ func CommonProcedureULNASTransport(ue *models.AMFUe, nasMessage *NasMessage, fiv
 			smContextCreateData.SNssai = models2.Snssai(*nasMessage.Snssai)
 			smContextCreateData.Dnn = nasMessage.Dnn
 			smContextCreateData.RequestType = models2.RequestType(nasMessage.RequestType)
+			smContextCreateData.G5GUTI = handler.TransferG5_GUTI(ue.Guti)
 			//1) UL NAS TRANSPORT message中没有Old PDU session ID IE
 			if nasMessage.OldPduSessionId == 0xff {
 				//AMF从SMF处收到了重分配请求指示
@@ -193,7 +194,7 @@ func CommonProcedureULNASTransport(ue *models.AMFUe, nasMessage *NasMessage, fiv
 				handler.Logger.Fatal("[AMF]Json Marshal Err", zap.Error(err))
 			}
 			reader := bytes.NewReader(smContextCreateDataJson)
-			resp, err := http.Post(SmfSelection(),
+			resp, err := http.Post(SmfSelection()+"/1",
 				"application/json;charset=utf-8",
 				reader)
 			handler.Logger.Info("[AMF]Pdu Session Establishment Step 3:Send Pdu Session Create SM Context Request")
@@ -221,6 +222,8 @@ func CommonProcedureULNASTransport(ue *models.AMFUe, nasMessage *NasMessage, fiv
 
 			//fmt.Printf("PduSessionId is %d,SmContextId is %s\ntest succeed\n",smContextCreatedData.PduSessionId,
 			//	smContextCreatedData.SmContextId)
+			message.SendDLNasTransport(ue, utils.PDUSessionEstablishmentAccept)
+
 			return nil
 		}
 	}

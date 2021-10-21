@@ -30,7 +30,7 @@ func BuildDLNasTransport(messageType utils.MessageType, args ...interface{}) (st
 	switch messageType {
 	case utils.PDUSessionEstablishmentAccept:
 		{
-			pduSessionId := args[0].(int)
+			pduSessionId := args[0].(int32)
 			//payloadContainerType := args[1].(utils.PayloadContainer)
 			//n1MessageContainer := args[2].(models.N1MessageContainer)
 			var messagePDUSessionEstablishmentAccept *C.struct_MessageDLNASTransport

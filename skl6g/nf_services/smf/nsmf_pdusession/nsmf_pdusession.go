@@ -6,13 +6,18 @@ import (
 )
 
 func main() {
-
 	e := echo.New()
 	e.POST("/sm-contexts", services.PostSmContexts)
 	//e.POST("sm-contexts", services.SendPfcpEstablishmentRequestPackage)
 	services.Init()
 
 	services.ServicesRouterRegistration(e.Group(""))
+	//certFilePath := "./auth/cert.pem"
+	//ketFilePath := "./auth/key.pem"
+	//smfIP := ""
+	//SMFAddress := smfIP + ":" + "8084"
+	//e.StartTLS(SMFAddress, certFilePath, ketFilePath)
+
 	e.Start(":8084")
 	//e.GET("/request", func(c echo.Context) error {
 	//	req := c.Request()
