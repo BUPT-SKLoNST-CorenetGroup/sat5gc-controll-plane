@@ -16,8 +16,13 @@ import (
 	"fmt"
 	"github.com/labstack/echo"
 	"io/ioutil"
+	"log"
 	http "net/http"
-	//models2 "source/skl6g/nf_services/amf/models"
+	"source/skl6g/utils/pfcp/N4/dispatcher"
+	"source/skl6g/utils/pfcp/N4/transport"
+	"source/skl6g/utils/pfcp/N4/udp"
+	"source/skl6g/utils/pfcp/context"
+
 	"source/skl6g/nf_services/smf/models"
 	models_amf "source/skl6g/nf_services/smf/models_amf"
 	"source/skl6g/nf_services/smf/nsmf_pdusession/handler"
@@ -99,6 +104,20 @@ func PostSmContexts(c echo.Context) error {
 		return c.JSON(returncode, SmContextCreateErrorJson)
 	}
 
+	//step 10 - smf -- pfcp by n4
+	flag := 0
+	switch SmContextCreateData.RequestType {
+	case models.RequestType(models.INITIAL_REQUEST):
+		{
+			err := N4SessionEstablishment()
+			if err != nil {
+				fmt.Println("n4 session establishment error: ", err)
+			} else {
+				flag = 1
+			}
+		}
+	}
+
 	//step 11
 	err = c.JSON(returncode, &SmContextCreatedData)
 	if err != nil {
@@ -109,7 +128,64 @@ func PostSmContexts(c echo.Context) error {
 	time.Sleep(3 * time.Second)
 
 	fmt.Println()
-	err = N1N2MessageTransfer(SmContextCreateData)
+	switch flag {
+	case 1:
+		err = N1N2MessageTransfer(SmContextCreateData)
+		if err != nil {
+			fmt.Println("N1 N2 message transfer err: ", err)
+		}
+	case 0:
+		fmt.Println("Establishment of n4 failed!")
+		return nil
+	}
+	return nil
+}
+
+//N4SessionEstablishment
+//step 10 - N4 N4 Session Establishment/Modification Request/Response
+func N4SessionEstablishment() error {
+	fmt.Println("access N4 Session Establishment!")
+	log.Printf("Another thread beginning")
+	udp.Run(dispatcher.Dispatch, "127.0.0.1:8805")
+	nodeId := "127.0.0.2"
+	upf := context.NewUPF(nodeId)
+	transport.SendPfcpAssociationSetupRequest(nodeId)
+	time.Sleep(time.Second * 5)
+	if upf.UPFStatus == context.AssociatedSetUpSuccess {
+		go func() {
+			ticker := time.NewTicker(time.Second * 5)
+
+			for {
+				<-ticker.C
+				transport.SendPfcpHeartbeatRequest(nodeId)
+				time.Sleep(time.Second * 1)
+				if upf.UPFStatus == context.HeartbeatSettingUp {
+					log.Printf("heartbeat successful!")
+				}
+			}
+		}()
+	}
+	time.Sleep(time.Second * 10)
+	if upf.UPFStatus == context.HeartbeatSettingUp {
+		cpNodeId := "127.0.0.1" // smf ip
+		upNodeId := "127.0.0.2" // upf ip
+		var CpSeid uint64 = 0
+		//var CpSeid uint64 = uint64(ueIpNum)
+		sm_context := context.NewSMContext(CpSeid)
+		pfcpcontext := context.NewPfcpContext(cpNodeId, sm_context.LocalSEID)
+		log.Printf("pfcpcontext.NodeId = %s", pfcpcontext.NodeID)
+		transport.SendPfcpSessionEstablishmentRequest(upNodeId, pfcpcontext)
+		//transport.SendPfcpSessionEstablishmentRequest(nodeId)
+		time.Sleep(time.Second * 3)
+		if upf.UPFStatus == context.SessionEstablishSuccess {
+			pfcpcontext.CPDRs.PDI.UEIPAddress = "60.60.0.1"
+			//pfcpcontext.CPDRs.PDI.UEIPAddress = CreateUeIp(ueIpNum)
+			transport.SendPfcpSessionModificationRequest(nodeId, pfcpcontext)
+		}
+	}
+	//for {
+	//	time.Sleep(time.Second * 1)
+	//}
 	return nil
 }
 
