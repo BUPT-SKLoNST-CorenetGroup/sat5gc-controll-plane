@@ -2,8 +2,13 @@ package handler
 
 /*
 #cgo LDFLAGS: -lnas
+<<<<<<< HEAD
 #include "../../../../utils/nas/nasMessage.h"
 #include "../../../../utils/nas/nasEncode.h"
+=======
+#include "source/skl6g/utils/nas/nasMessage.h"
+#include "source/skl6g/utils/nas/nasEncode.h"
+>>>>>>> 971fdadb51e9aae94cc3029ddda64fba94c102bf
 */
 import "C"
 import (
@@ -108,14 +113,14 @@ func BuildDLNasTransport(messageType utils.MessageType, args ...interface{}) (st
 			pduAddress.pduAddressIEI = 0x29
 			pduAddress.length = 0x05
 			pduAddress.pduSessionType = C.IPV4
-			pduAddress.pduAddressInformation = 0x3c3c0001
+			pduAddress.pduAddressInformation = 0x3c3c0001 //TODO
 
 			//snssai
 			var snssai *C.struct_SNSSAI
 			snssai = (*C.struct_SNSSAI)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_SNSSAI)))
 			snssai.snssaiIEI = 0x22
 			snssai.lengthofSNNASI = C.SST_AND_SD
-			snssai.sstValue = 0x01010203
+			snssai.sstValue = 0x01010203 //TODO
 
 			//qosFlowDescription
 			var qosFlowDescription *C.struct_QoSFlowDescription
