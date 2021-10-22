@@ -1,15 +1,16 @@
 package handler
 
 import (
+	"fmt"
 	"github.com/wmnsk/go-pfcp/message"
 	"log"
 	"net"
 	"source/skl6g/utils/pfcp/N4/transport"
 	"source/skl6g/utils/pfcp/context"
-	"source/skl6g/utils/pfcp/gtp"
+	"strconv"
 )
 
-func HandlePfcpHeartbeatRequest(msg message.Message, addr *net.Addr){
+func HandlePfcpHeartbeatRequest(msg message.Message, addr *net.Addr) {
 	hbreq, ok := msg.(*message.HeartbeatRequest) // get the parsed message data's heartbeat
 	if !ok {
 		log.Printf("got unexpected message: %s", msg.MessageTypeName())
@@ -25,7 +26,7 @@ func HandlePfcpHeartbeatRequest(msg message.Message, addr *net.Addr){
 	transport.SendPfcpHeartbeatResponse("127.0.0.1")
 }
 
-func HandlePfcpHeartbeatResponse(msg message.Message, addr *net.Addr){
+func HandlePfcpHeartbeatResponse(msg message.Message, addr *net.Addr) {
 	hbres, ok := msg.(*message.HeartbeatResponse) // get the parsed message data's heartbeat
 	if !ok {
 		log.Printf("got unexpected message: %s", msg.MessageTypeName())
@@ -42,7 +43,7 @@ func HandlePfcpHeartbeatResponse(msg message.Message, addr *net.Addr){
 }
 
 //Association set up
-func HandlePfcpAssociationSetupRequest(msg message.Message, addr *net.Addr){
+func HandlePfcpAssociationSetupRequest(msg message.Message, addr *net.Addr) {
 	hbreq, ok := msg.(*message.AssociationSetupRequest) // get the parsed message data's heartbeat
 	if !ok {
 		log.Printf("got unexpected message: %s", msg.MessageTypeName())
@@ -77,7 +78,7 @@ func HandlePfcpAssociationSetupResponse(msg message.Message, addr *net.Addr) {
 
 	nodeId, err := hbreq.NodeID.NodeID()
 	if err != nil {
-		log.Printf("type the err: %s",  err)
+		log.Printf("type the err: %s", err)
 	}
 	upf := context.RetrieveUPFNodeByNodeID(nodeId)
 	upf.UPFStatus = context.AssociatedSetUpSuccess
@@ -101,7 +102,7 @@ func HandlePfcpSessionEstablishmentRequest(msg message.Message, addr *net.Addr) 
 	//deal with the request message
 	CpNodeId, err := hbreq.NodeID.NodeID()
 	if err != nil {
-		log.Printf("type the err: %s",  err)
+		log.Printf("type the err: %s", err)
 	}
 
 	SmfSeid := hbreq.SEID()
@@ -118,8 +119,8 @@ func HandlePfcpSessionEstablishmentRequest(msg message.Message, addr *net.Addr) 
 
 	pfcpcontext.CPDRs.PDRID = 0x05
 	pfcpcontext.CPDRs.PDI.LocalFTeid.Teid = 0x01
-	pfcpcontext.CPDRs.PDI.LocalFTeid.Ipv4Address = "127.0.0.2"
-	pfcpcontext.CPDRs.PDI.UEIPAddress = "127.0.0.2"
+	pfcpcontext.CPDRs.PDI.LocalFTeid.Ipv4Address = context.Upaddr
+	pfcpcontext.CPDRs.PDI.UEIPAddress = "60.60.0.10"
 
 	transport.SendPfcpSessionEstablishmentResponse(CpNodeId, pfcpcontext)
 }
@@ -134,7 +135,7 @@ func HandlePfcpSessionEstablishmentResponse(msg message.Message, addr *net.Addr)
 
 	nodeId, err := hbres.NodeID.NodeID()
 	if err != nil {
-		log.Printf("type the err: %s",  err)
+		log.Printf("type the err: %s", err)
 	}
 
 	upf := context.RetrieveUPFNodeByNodeID(nodeId)
@@ -152,19 +153,38 @@ func HandlePfcpSessionModificationRequest(msg message.Message, addr *net.Addr) {
 
 	nodeId, err := hbreq.NodeID.NodeID()
 	if err != nil {
-		log.Printf("type the err: %s",  err)
+		log.Printf("type the err: %s", err)
 	}
 
 	SmfSeid := hbreq.SEID()
-	//SmfSmContext := context.GetSMContextBySEID(SmfSeid)
-	Smfpfcpcontext := context.FindPfcpcontextByNodeID(nodeId, SmfSeid)
+	fmt.Println(SmfSeid)
 
-	UpNodeIp := "172.0.0.2"
+	//SmfSmContext := context.GetSMContextBySEID(SmfSeid)
+	//Smfpfcpcontext := SmfSmContext.PFCPContext[nodeId]
+
+	//Smfpfcpcontext := context.FindPfcpcontextByNodeID(nodeId, SmfSeid)
+
+	ueaddr := createUeIp(context.IPnum)
+	context.IPnum++
+	Smfpfcpcontext := context.NewPfcpContext(nodeId, 1)
+	Smfpfcpcontext.CPDRs.PDI.LocalFTeid.Ipv4Address = context.RANaddr
+	Smfpfcpcontext.CPDRs.PDI.LocalFTeid.Teid = 1
+	Smfpfcpcontext.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.Teid = 0x01
+	Smfpfcpcontext.CPDRs.PDI.UEIPAddress = ueaddr
+	fmt.Println(Smfpfcpcontext.CPDRs.PDI.UEIPAddress)
+
+	UpNodeIp := context.Upaddr
 	var UpfSeid uint64 = 1
 	sm_context := context.NewSMContext(UpfSeid)
 	pfcpcontext := context.NewPfcpContext(UpNodeIp, sm_context.LocalSEID)
+	pfcpcontext.CPDRs.PDI.UEIPAddress = ueaddr
 
-	gtp.GTP_U(Smfpfcpcontext, pfcpcontext)
+	//sm_context := context.GetSMContextBySEID(UpfSeid)
+	//pfcpcontext := sm_context.PFCPContext[UpNodeIp]
+	fmt.Println(pfcpcontext.CPDRs.PDI.UEIPAddress)
+
+	//gtp.Add_GTP_U(Smfpfcpcontext, pfcpcontext)
+	//gtp.Del_GTP_U(Smfpfcpcontext, pfcpcontext)
 
 	transport.SendPfcpSessionModificationResponse(nodeId, pfcpcontext)
 }
@@ -173,12 +193,19 @@ func HandlePfcpSessionModificationResponse(msg message.Message, addr *net.Addr) 
 	ty := msg.MessageTypeName()
 	log.Printf("got: %s", ty)
 
-	nodeId := "127.0.0.2"
+	nodeId := context.Upaddr
 	upf := context.RetrieveUPFNodeByNodeID(nodeId)
 	upf.UPFStatus = context.SessionModifiedSuccess
 }
 
-
+func createUeIp(ipNum int) string {
+	//ueIpList := []string{strconv.Itoa(rand.Intn(100)), strconv.Itoa(rand.Intn(100)),
+	//	strconv.Itoa(rand.Intn(100)), strconv.Itoa(rand.Intn(10)),}
+	//ueIp := ueIpList[0] + "." + ueIpList[1] + "." + ueIpList[2] + "." + ueIpList[3]
+	ueIpList := []int{60, 60, 0 + ipNum/100, ipNum % 100}
+	ueIp := strconv.Itoa(ueIpList[0]) + "." + strconv.Itoa(ueIpList[1]) + "." + strconv.Itoa(ueIpList[2]) + "." + strconv.Itoa(ueIpList[3])
+	return ueIp
+}
 
 //----------------------
 func HandlePfcpPfdManagementRequest(msg message.Message, addr *net.Addr) {
@@ -186,7 +213,7 @@ func HandlePfcpPfdManagementRequest(msg message.Message, addr *net.Addr) {
 	transport.SendPfcpPfdManagementResponse("127.0.0.1")
 }
 
-func HandlePfcpPfdManagementResponse(msg message.Message, addr *net.Addr) []byte{
+func HandlePfcpPfdManagementResponse(msg message.Message, addr *net.Addr) []byte {
 	log.Printf("PFCP PFD Management Response handling is not implemented")
 	tmp := []byte{1}
 	return tmp
@@ -197,7 +224,7 @@ func HandlePfcpAssociationUpdateRequest(msg message.Message, addr *net.Addr) {
 	transport.SendPfcpAssociationUpdateResponse("127.0.0.1")
 }
 
-func HandlePfcpAssociationUpdateResponse(msg message.Message, addr *net.Addr) []byte{
+func HandlePfcpAssociationUpdateResponse(msg message.Message, addr *net.Addr) []byte {
 	log.Printf("PFCP Association Update Response handling is not implemented")
 	tmp := []byte{1}
 	return tmp
@@ -208,7 +235,7 @@ func HandlePfcpAssociationReleaseRequest(msg message.Message, addr *net.Addr) {
 	transport.SendPfcpAssociationReleaseResponse("127.0.0.1")
 }
 
-func HandlePfcpAssociationReleaseResponse(msg message.Message, addr *net.Addr) []byte{
+func HandlePfcpAssociationReleaseResponse(msg message.Message, addr *net.Addr) []byte {
 	log.Printf("PFCP Association Update Response handling is not implemented") // modify
 	tmp := []byte{1}
 	return tmp
@@ -219,7 +246,7 @@ func HandlePfcpSessionDeletionResquest(msg message.Message, addr *net.Addr) {
 	transport.SendPfcpSessionDeletionResponse("127.0.0.1")
 }
 
-func HandlePfcpSessionDeletionResponse(msg message.Message, addr *net.Addr) []byte{
+func HandlePfcpSessionDeletionResponse(msg message.Message, addr *net.Addr) []byte {
 	log.Printf("PFCP Association Update Response handling is not implemented") // modify
 	tmp := []byte{1}
 	return tmp
@@ -230,7 +257,7 @@ func HandlePfcpSessionSetDeletionRequest(msg message.Message, addr *net.Addr) {
 	transport.SendPfcpSessionSetDeletionResponse("127.0.0.1")
 }
 
-func HandlePfcpSessionSetDeletionResponse(msg message.Message, addr *net.Addr) []byte{
+func HandlePfcpSessionSetDeletionResponse(msg message.Message, addr *net.Addr) []byte {
 	log.Printf("PFCP Session Set Deletion Response handling is not implemented")
 	tmp := []byte{1}
 	return tmp
@@ -241,25 +268,25 @@ func HandlePfcpSessionReportRequest(msg message.Message, addr *net.Addr) {
 	transport.SendPfcpSessionReportResponse("127.0.0.1")
 }
 
-func HandlePfcpSessionReportResponse(msg message.Message, addr *net.Addr) []byte{
+func HandlePfcpSessionReportResponse(msg message.Message, addr *net.Addr) []byte {
 	log.Printf("PFCP Session Report Response handling is not implemented")
 	tmp := []byte{1}
 	return tmp
 }
 
-func HandlePfcpVersionNotSupportedResponse(msg message.Message, addr *net.Addr) []byte{
+func HandlePfcpVersionNotSupportedResponse(msg message.Message, addr *net.Addr) []byte {
 	log.Printf("PFCP Version Not Support Response handling is not implemented")
 	tmp := []byte{1}
 	return tmp
 }
 
-func HandlePfcpNodeReportRequest(msg message.Message, addr *net.Addr) []byte{
+func HandlePfcpNodeReportRequest(msg message.Message, addr *net.Addr) []byte {
 	log.Printf("PFCP Node Report Request handling is not implemented")
 	tmp := []byte{1}
 	return tmp
 }
 
-func HandlePfcpNodeReportResponse(msg message.Message, addr *net.Addr) []byte{
+func HandlePfcpNodeReportResponse(msg message.Message, addr *net.Addr) []byte {
 	log.Printf("PFCP Node Report Response handling is not implemented")
 	tmp := []byte{1}
 	return tmp

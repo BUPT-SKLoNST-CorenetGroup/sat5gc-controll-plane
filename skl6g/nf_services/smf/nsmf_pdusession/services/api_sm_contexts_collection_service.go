@@ -18,15 +18,14 @@ import (
 	"io/ioutil"
 	"log"
 	http "net/http"
-	"source/skl6g/utils/pfcp/N4/dispatcher"
-	"source/skl6g/utils/pfcp/N4/transport"
-	"source/skl6g/utils/pfcp/N4/udp"
-	"source/skl6g/utils/pfcp/context"
-
 	"source/skl6g/nf_services/smf/models"
 	models_amf "source/skl6g/nf_services/smf/models_amf"
 	"source/skl6g/nf_services/smf/nsmf_pdusession/handler"
 	"source/skl6g/utils/nas/utils"
+	"source/skl6g/utils/pfcp/N4/dispatcher"
+	"source/skl6g/utils/pfcp/N4/transport"
+	"source/skl6g/utils/pfcp/N4/udp"
+	"source/skl6g/utils/pfcp/context"
 	"time"
 )
 
@@ -120,6 +119,8 @@ func PostSmContexts(c echo.Context) error {
 	//	} else {
 	//		flag = 1
 	//	}
+	//default:
+	//	fmt.Println("Error request type!")
 	//}
 
 	//step 11
@@ -149,12 +150,13 @@ func PostSmContexts(c echo.Context) error {
 //step 10 - N4 N4 Session Establishment/Modification Request/Response
 func N4SessionEstablishment() error {
 	fmt.Println("access N4 Session Establishment!")
+	addrsip := context.Cpaddr + ":8805"
 	log.Printf("Another thread beginning")
-	udp.Run(dispatcher.Dispatch, "127.0.0.1:8805")
-	nodeId := "127.0.0.2"
+	udp.Run(dispatcher.Dispatch, addrsip)
+	nodeId := context.Upaddr
 	upf := context.NewUPF(nodeId)
 	transport.SendPfcpAssociationSetupRequest(nodeId)
-	time.Sleep(time.Second * 5)
+	time.Sleep(time.Second * 2)
 	if upf.UPFStatus == context.AssociatedSetUpSuccess {
 		go func() {
 			ticker := time.NewTicker(time.Second * 5)
@@ -171,21 +173,16 @@ func N4SessionEstablishment() error {
 	}
 	time.Sleep(time.Second * 10)
 	if upf.UPFStatus == context.HeartbeatSettingUp {
-		cpNodeId := "127.0.0.1" // smf ip
-		upNodeId := "127.0.0.2" // upf ip
+		cpNodeId := context.Cpaddr
+		upNodeId := context.Upaddr
 		var CpSeid uint64 = 0
-		//var CpSeid uint64 = uint64(ueIpNum)
 		sm_context := context.NewSMContext(CpSeid)
 		pfcpcontext := context.NewPfcpContext(cpNodeId, sm_context.LocalSEID)
 		log.Printf("pfcpcontext.NodeId = %s", pfcpcontext.NodeID)
 		transport.SendPfcpSessionEstablishmentRequest(upNodeId, pfcpcontext)
-		//transport.SendPfcpSessionEstablishmentRequest(nodeId)
-		time.Sleep(time.Second * 3)
-		if upf.UPFStatus == context.SessionEstablishSuccess {
-			pfcpcontext.CPDRs.PDI.UEIPAddress = "60.60.0.1"
-			//pfcpcontext.CPDRs.PDI.UEIPAddress = CreateUeIp(ueIpNum)
-			transport.SendPfcpSessionModificationRequest(nodeId, pfcpcontext)
-		}
+		time.Sleep(time.Second * 2)
+		pfcpcontext.CPDRs.PDI.UEIPAddress = "60.60.0.10"
+		transport.SendPfcpSessionModificationRequest(nodeId, pfcpcontext)
 	}
 	//for {
 	//	time.Sleep(time.Second * 1)
@@ -245,7 +242,6 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error {
 	defer resp.Body.Close()
 	body, err := ioutil.ReadAll(resp.Body)
 	fmt.Println("StatusCode ", resp.StatusCode)
-	fmt.Println("body " + string(body))
 	if err != nil {
 		fmt.Println("ioutill readall err", err)
 		return err

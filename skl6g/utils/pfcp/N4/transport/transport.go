@@ -9,6 +9,7 @@ import (
 	"source/skl6g/utils/pfcp/context"
 	"time"
 )
+
 //type Callback func(hbreq []byte, addr net.Addr)
 
 func SendPfcpHeartbeatRequest(ipaddr string) {
@@ -23,21 +24,21 @@ func SendPfcpHeartbeatRequest(ipaddr string) {
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
 	udp.SendPfcp(hbreq, addr)
 }
 
-func SendPfcpHeartbeatResponse(ipaddr string){
+func SendPfcpHeartbeatResponse(ipaddr string) {
 	hbres, err := message.NewHeartbeatResponse(seq, ie.NewRecoveryTimeStamp(time.Now())).Marshal()
 	if err != nil {
 		log.Fatal(err)
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -46,7 +47,7 @@ func SendPfcpHeartbeatResponse(ipaddr string){
 
 func SendPfcpAssociationSetupRequest(ipaddr string) {
 	hbreq, err := message.NewAssociationSetupRequest(seq,
-		ie.NewNodeID(cpaddr, "", ""),
+		ie.NewNodeID(context.Cpaddr, "", ""),
 		ie.NewRecoveryTimeStamp(time.Now()),
 		ie.NewUPFunctionFeatures(0x01, 0x02),
 		ie.NewCPFunctionFeatures(0x3f),
@@ -65,17 +66,17 @@ func SendPfcpAssociationSetupRequest(ipaddr string) {
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
 	udp.SendPfcp(hbreq, addr)
 }
 
-func SendPfcpAssociationSetupResponse(ipaddr string){
+func SendPfcpAssociationSetupResponse(ipaddr string) {
 	hbres, err := message.NewAssociationSetupResponse(
 		seq,
-		ie.NewNodeID(upaddr, "", "go-pfcp.epc.3gppnetwork.org"),
+		ie.NewNodeID(context.Upaddr, "", "go-pfcp.epc.3gppnetwork.org"),
 		ie.NewCause(ie.CauseRequestAccepted),
 		ie.NewRecoveryTimeStamp(time.Now()),
 		ie.NewUPFunctionFeatures(0x01, 0x02),
@@ -91,7 +92,7 @@ func SendPfcpAssociationSetupResponse(ipaddr string){
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -110,7 +111,7 @@ func SendPfcpSessionEstablishmentRequest(ipaddr string, ctx *context.PFCPSession
 		ie.NewFSEID(ctx.LocalSEID, net.ParseIP("127.0.0.1"), nil),
 		ie.NewRecoveryTimeStamp(time.Now()),
 		ie.NewCreatePDR(
-			ie.NewPDRID(ctx.CPDRs.PDRID),   //0xffff
+			ie.NewPDRID(ctx.CPDRs.PDRID), //0xffff
 			ie.NewPrecedence(ctx.CPDRs.Precedence),
 			ie.NewPDI(
 				ie.NewSourceInterface(ctx.CPDRs.PDI.SourceInterface),
@@ -131,7 +132,7 @@ func SendPfcpSessionEstablishmentRequest(ipaddr string, ctx *context.PFCPSession
 			ie.NewForwardingParameters(
 				ie.NewDestinationInterface(ctx.CPDRs.FAR.ForwardingParameters.DestinationInterface),
 				ie.NewNetworkInstance(ctx.CPDRs.FAR.ForwardingParameters.NetworkInstance),
-				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation, 0x11223344, "127.0.0.1", "", 0, 0, 0),
+				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.Teid, "127.0.0.1", "", ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.PortNumber, 0, 0),
 				ie.NewForwardingPolicy(ctx.CPDRs.FAR.ForwardingParameters.ForwardingPolicyID),
 			),
 			ie.NewBARID(0xff),
@@ -143,14 +144,14 @@ func SendPfcpSessionEstablishmentRequest(ipaddr string, ctx *context.PFCPSession
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
 	udp.SendPfcp(hbreq, addr)
 }
 
-func SendPfcpSessionEstablishmentResponse(ipaddr string, ctx *context.PFCPSessionContext){
+func SendPfcpSessionEstablishmentResponse(ipaddr string, ctx *context.PFCPSessionContext) {
 	var mp uint8 = 1
 	var seid uint64 = 1
 	var seq uint32 = 2
@@ -158,7 +159,7 @@ func SendPfcpSessionEstablishmentResponse(ipaddr string, ctx *context.PFCPSessio
 	log.Printf("NodeId: %s", ctx.NodeID)
 	hbres, err := message.NewSessionEstablishmentResponse(
 		mp, fo, seid, seq, pri,
-		ie.NewNodeID(upaddr, "", "go-pfcp.epc.3gppnetwork.org"),
+		ie.NewNodeID(context.Upaddr, "", "go-pfcp.epc.3gppnetwork.org"),
 		ie.NewCause(ie.CauseRequestAccepted),
 		ie.NewOffendingIE(ie.Cause),
 		ie.NewFSEID(ctx.LocalSEID, net.ParseIP("127.0.0.2"), nil),
@@ -172,7 +173,7 @@ func SendPfcpSessionEstablishmentResponse(ipaddr string, ctx *context.PFCPSessio
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -206,7 +207,7 @@ func SendPfcpSessionModificationRequest(ipaddr string, ctx *context.PFCPSessionC
 			ie.NewForwardingParameters(
 				ie.NewDestinationInterface(ctx.CPDRs.FAR.ForwardingParameters.DestinationInterface),
 				ie.NewNetworkInstance(ctx.CPDRs.FAR.ForwardingParameters.NetworkInstance),
-				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation, 0x11223344, "127.0.0.1", "", 0, 0, 0),
+				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.Teid, "127.0.0.1", "", ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.PortNumber, 0, 0),
 				ie.NewForwardingPolicy(ctx.CPDRs.FAR.ForwardingParameters.ForwardingPolicyID),
 			),
 			ie.NewBARID(0xff),
@@ -231,17 +232,17 @@ func SendPfcpSessionModificationRequest(ipaddr string, ctx *context.PFCPSessionC
 			ie.NewUpdateForwardingParameters(
 				ie.NewDestinationInterface(ctx.UPDRs.FAR.ForwardingParameters.DestinationInterface),
 				ie.NewNetworkInstance(ctx.UPDRs.FAR.ForwardingParameters.NetworkInstance),
-				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation, 0x01, "127.0.0.1", "", 0, 0, 0),
+				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.Teid, "127.0.0.1", "", ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.PortNumber, 0, 0),
 			),
 			ie.NewBARID(0xff),
 		),
-		ie.NewNodeID(cpaddr, "", "go-pfcp.epc.3gppnetwork.org")).Marshal()
+		ie.NewNodeID(context.Cpaddr, "", "go-pfcp.epc.3gppnetwork.org")).Marshal()
 	if err != nil {
 		log.Fatal(err)
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -266,7 +267,7 @@ func SendPfcpSessionModificationResponse(ipaddr string, ctx *context.PFCPSession
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -319,7 +320,7 @@ func SendPfcpAssociationUpdateRequest(ipaddr string) {
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -338,7 +339,7 @@ func SendPfcpAssociationUpdateResponse(ipaddr string) {
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -354,7 +355,7 @@ func SendPfcpAssociationReleaseRequest(ipaddr string) {
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -371,7 +372,7 @@ func SendPfcpAssociationReleaseResponse(ipaddr string) {
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -386,7 +387,7 @@ func SendPfcpSessionDeletionRequest(ipaddr string) {
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -436,7 +437,7 @@ func SendPfcpSessionDeletionResponse(ipaddr string) {
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -454,7 +455,7 @@ func SendPfcpSessionSetDeletionRequest(ipaddr string) {
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -473,7 +474,7 @@ func SendPfcpSessionSetDeletionResponse(ipaddr string) {
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -568,7 +569,7 @@ func SendPfcpSessionReportRequest(ipaddr string) {
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -597,7 +598,7 @@ func SendPfcpSessionReportResponse(ipaddr string) {
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -618,7 +619,7 @@ func SendPfcpPfdManagementRequest(ipaddr string) {
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 
@@ -643,7 +644,7 @@ func SendPfcpPfdManagementResponse(ipaddr string) {
 	}
 
 	addr := &net.UDPAddr{
-		IP: net.ParseIP(ipaddr),
+		IP:   net.ParseIP(ipaddr),
 		Port: PFCP_PORT,
 	}
 

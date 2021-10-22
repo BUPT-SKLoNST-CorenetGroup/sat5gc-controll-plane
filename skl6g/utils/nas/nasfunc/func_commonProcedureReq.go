@@ -47,7 +47,7 @@ func CommonProcedureULNASTransport(ue *models.AMFUe, nasMessage *NasMessage, fiv
 			smContextCreateData.PduSessionId = nasMessage.PduSessionId
 			smContextCreateData.SNssai = models2.Snssai(*nasMessage.Snssai)
 			smContextCreateData.Dnn = nasMessage.Dnn
-			smContextCreateData.RequestType = models2.RequestType(nasMessage.RequestType)
+			smContextCreateData.RequestType = models2.RequestType(models2.INITIAL_REQUEST)
 			smContextCreateData.G5GUTI = handler.TransferG5_GUTI(ue.Guti)
 			handler.AMFContext.Ue[smContextCreateData.G5GUTI] = ue
 			//1) UL NAS TRANSPORT message中没有Old PDU session ID IE
