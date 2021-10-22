@@ -106,17 +106,21 @@ func PostSmContexts(c echo.Context) error {
 
 	//step 10 - smf -- pfcp by n4
 	flag := 0
-	switch SmContextCreateData.RequestType {
-	case models.RequestType(models.INITIAL_REQUEST):
-		{
-			err := N4SessionEstablishment()
-			if err != nil {
-				fmt.Println("n4 session establishment error: ", err)
-			} else {
-				flag = 1
-			}
-		}
+	err = N4SessionEstablishment()
+	if err != nil {
+		fmt.Println("n4 session establishment error: ", err)
+	} else {
+		flag = 1
 	}
+	//switch SmContextCreateData.RequestType {
+	//case models.RequestType(models.INITIAL_REQUEST):
+	//	err := N4SessionEstablishment()
+	//	if err != nil {
+	//		fmt.Println("n4 session establishment error: ", err)
+	//	} else {
+	//		flag = 1
+	//	}
+	//}
 
 	//step 11
 	err = c.JSON(returncode, &SmContextCreatedData)
@@ -304,60 +308,3 @@ func SubscriptSmContexts(ExtAmfEventSubscription models_amf.ExtAmfEventSubscript
 	}
 	return nil
 }
-
-// SendNASInfoToPfcp - transfer nas to pfcp
-//func SendNASInfoToPfcp(c echo.Context, ue *models2.AMFUe, messageType utils.MessageType, args ...interface{}) error{
-//	fmt.Println("access SendNASInfoToPfcp")
-//	/*-----------------------------------request----------------------------------*/
-//	p := args[0].(int)
-//	nasMsg, msgLen, err := message.BuildDLNasTransport(ue, messageType, p)
-//	var PFCPSessionContext = context.PFCPSessionContext{
-//
-//	}
-//	return nil
-//}
-
-// SendPfcpEstablishmentRequestPackage - step 10
-//func SendPfcpEstablishmentRequestPackage(c echo.Context) error {
-//	//TODO transport.xxx()
-//	fmt.Println("access SendPfcpEstablishmentRequestPackage!")
-//	/*----------------------------------simulate SmContextCreateData---------------------------------*/
-//	var smContextCreateData = models.SmContextCreateData{
-//		RequestType: models.RequestType(models.INITIAL_REQUEST),
-//		Supi: "123",
-//	}
-//
-//	/*-----------------------------------create smContext----------------------------------*/
-//	var nodeId string
-//	var localSEID uint64
-//	var smContext smcontext.SmContext
-//	//var tunnel string
-//
-//	nodeId = srcIp
-//	localSEID = 0
-//	smContext = smcontext.SmContext{
-//		LocalSEID: 0,
-//		PFCPContext: nil,
-//	}
-//	smContextStruct.LocalSEID[smContext.LocalSEID] = &smContext
-//	//tunnel = "0"
-//	if smContextCreateData.RequestType == models.RequestType(models.INITIAL_REQUEST) {
-//		sendPfcpSessionEstablishmentRequest(nodeId, localSEID)
-//	} else {
-//		sendPfcpSessionModifyRequest(nodeId, localSEID)
-//	}
-//
-//	return nil
-//}
-//
-////sendPfcpSessionEstablishmentRequest - 模拟李卓代码
-//func sendPfcpSessionEstablishmentRequest(nodeId string, localSEID uint64)error{
-//
-//	return nil
-//}
-//
-////sendPfcpSessionEstablishmentRequest - 模拟李卓代码
-//func sendPfcpSessionModifyRequest(nodeId string, localSEID uint64)error{
-//
-//	return nil
-//}
