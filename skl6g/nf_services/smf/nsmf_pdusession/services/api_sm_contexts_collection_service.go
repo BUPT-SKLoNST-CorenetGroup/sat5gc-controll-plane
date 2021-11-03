@@ -204,7 +204,7 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error {
 	var err error
 
 	/*-------------------------------request------------------------------*/
-	contentId, _, _ := handler.BuildDLNasTransport(utils.PDUSessionEstablishmentAccept, SmContextCreateData.PduSessionId)
+	contentId, _, _ := handler.BuildDLNasTransport(utils.PDUSessionEstablishmentAccept, SmContextCreateData.PduSessionId, ueIp)
 	var N1N2MessageTransferReqData = models_amf.N1N2MessageTransferReqData{
 		PduSessionId: SmContextCreateData.PduSessionId,
 		SkipInd:      false,

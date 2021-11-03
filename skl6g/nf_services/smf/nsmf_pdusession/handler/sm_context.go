@@ -108,8 +108,9 @@ func BuildDLNasTransport(messageType utils.MessageType, args ...interface{}) ([]
 			pduAddress.pduAddressIEI = 0x29
 			pduAddress.length = 0x05
 			pduAddress.pduSessionType = C.IPV4
-			pduAddress.pduAddressInformation = 0x3c3c0001 //TODO
-
+			//pduAddress.pduAddressInformation = 0x3c3c0001 //TODO
+			pduAddressInformationTemp := args[1].(int32)
+			pduAddress.pduAddressInformation = (C.uint32_t)(pduAddressInformationTemp)
 			//snssai
 			var snssai *C.struct_SNSSAI
 			snssai = (*C.struct_SNSSAI)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_SNSSAI)))
