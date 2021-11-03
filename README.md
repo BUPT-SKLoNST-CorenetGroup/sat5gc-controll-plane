@@ -69,7 +69,7 @@ go mod download
 
 ### 2.1 推荐环境
 
-> - OS：Ubuntu 20.04
+> - OS：Ubuntu 18.04 (暂定，具体由UPF的要求决定)
 > - GO 1.16.5 linux/amd64
 > - gcc version 9.3.0 or higher
 > - cmake version 3.20.5 or higher
@@ -82,9 +82,9 @@ go mod download
 ```shell
 # for ngap:
 cd ./skl6g/utils/ngap
+sudo cp -r asn /usr/local/include/
 gcc -fPIC -shared *.c ./asn/*.c ./utils/*.c -o libngap.so  
 sudo cp libngap.so /usr/lib/libngap.so
-sudo cp -r asn /usr/local/include/
 
 # for nas:
 gcc -fPIC -shared nasDecode.c nasEncode.c nasMessage.c aes.c -o libnas.so
