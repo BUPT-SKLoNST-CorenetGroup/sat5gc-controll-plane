@@ -51,10 +51,10 @@ func upf_context_to_rule(upfsc, ransc *context.PFCPSessionContext) string {
 	var prefix, result string
 	link_paras := map[string]string{}
 
-	prefix = "echo " + config.OsPassword + " |${EXEC_NS2}"
+	prefix = "${EXEC_NS2}"
 	link_paras["&"] = ""
 
-	//result+= add_in_GTP(prefix,"gtp5g-link","","gtp5gtest","",link_paras)+"sleep 0.1\n"
+	result += add_in_GTP(prefix, "gtp5g-link", "", "gtp5gtest", "", link_paras) + "sleep 0.1\n"
 
 	//far
 	pdr1 := ransc.CPDRs
@@ -160,8 +160,7 @@ func ran_context_to_rule(upfsc, ransc *context.PFCPSessionContext) string {
  *******************************************/
 
 func Add_GTP_U(ran_side, upf_side *context.PFCPSessionContext) {
-
-	config_path := "/home/wyh/桌面/project/src/source/skl6g/utils/pfcp/N4/handler/config.json"
+	config_path := "/home/aqzyy1998/source/skl6g/utils/pfcp/N4/handler/config.json"
 
 	// open config
 	config_file, err := os.Open(config_path)
@@ -193,10 +192,10 @@ func Add_GTP_U(ran_side, upf_side *context.PFCPSessionContext) {
 	//todo:
 	fmt.Println("************ 0 ************")
 
-	bash_head := "#!/bin/bash\n" + "NS2=\"ns2\"\n\n"
+	bash_head := "#!/bin/bash\n\n" //+"NS2=\"ns2\"\n\n"
 
 	//NF_CIDR:="NF_CIDR=10.200.0.0/16\n"//+upf_side.PDRs[1].PDI.UEIPAddress.String()
-	DN_CIDR := config.DN_CIDR + "\n"
+	//DN_CIDR:=config.DN_CIDR+"\n"
 
 	UE_CIDR := "UE_CIDR=" + ran_side.CPDRs.PDI.UEIPAddress[:8] + "0/24\n\n" //"UE_CIDR=60.60.0.0/24\n\n"
 
@@ -204,28 +203,28 @@ func Add_GTP_U(ran_side, upf_side *context.PFCPSessionContext) {
 	UPF_IP := "UPF_IP=" + upf_side.UPDRs.PDI.LocalFTeid.Ipv4Address + "\n\n" //"UPF_IP=10.200.200.101\n"
 
 	UE_IP := "UE_IP=" + upf_side.UPDRs.PDI.UEIPAddress + "\n" //60.60.0.10\n\n"
-	DN_IP := config.DN_IP + "\n\n"
+	//DN_IP:=config.DN_IP+"\n\n"
 
 	//IUPF_IP:="IUPF_IP=10.200.200.51\n"
 	//AUPF_IP:="AUPF_IP=${UPF_IP}\n\n"
 
-	netns := "EXEC_NS2=\"sudo -S ip netns exec ${NS2}\"\n\n"
+	netns := "EXEC_NS2=\"sudo ip netns exec ns2\"\n\n"
 
 	// RAN
-	RANPart := "echo \"############### RAN Part ###############\"\n"
-	RANPart += ran_context_to_rule(upf_side, ran_side)
-	RANPart += "echo " + config.OsPassword + " |sudo -S ip r add ${DN_CIDR} dev gtp5gtest \n\n"
+	//RANPart := "echo \"############### RAN Part ###############\"\n"
+	//RANPart+= ran_context_to_rule(upf_side,ran_side)
+	//RANPart+= "echo "+ config.OsPassword +" |sudo -S ip r add ${DN_CIDR} dev gtp5gtest \n\n"
 
 	// UPF
 	UPFPart := "echo \"############### UPF Part ###############\"\n"
 	UPFPart += upf_context_to_rule(upf_side, ran_side)
-	UPFPart += "echo " + config.OsPassword + " |${EXEC_NS2} ip r add ${UE_CIDR} dev gtp5gtest\n\n"
+	//UPFPart+= "${EXEC_NS2} ip r add ${UE_CIDR} dev gtp5gtest\n\n"
 
 	//todo: test!!!
-	UPFPart += "ping -c5 -I 60.60.0.10 60.60.1.10\n"
+	//UPFPart+="ping -c5 -I 60.60.0.10 60.60.1.10\n"
 
 	// write to bash
-	_, err = bash_file.WriteString(bash_head + DN_CIDR + UE_CIDR + RAN_IP + UPF_IP + UE_IP + DN_IP + netns + RANPart + UPFPart) //IUPF_IP + AUPF_IP
+	_, err = bash_file.WriteString(bash_head + UE_CIDR + RAN_IP + UPF_IP + UE_IP + netns + UPFPart) //IUPF_IP + AUPF_IP
 	if err != nil {
 		return
 	}
@@ -238,10 +237,10 @@ func Add_GTP_U(ran_side, upf_side *context.PFCPSessionContext) {
 
 	// run
 	bash_file.Close()
-	output, err := exec.Command(bash_path).CombinedOutput()
+	output, err := exec.Command("/bin/sh", "-c", "sudo /home/aqzyy1998/setup-tunnel.sh").CombinedOutput()
 
 	if err != nil {
-		fmt.Println("Error when running command.  Output:")
+		fmt.Println("Error when running command. Output:")
 		fmt.Println(string(output))
 		fmt.Printf("Got command status: %s\n", err.Error())
 	}
@@ -266,8 +265,8 @@ func Del_GTP_U(upf_side, ran_side *context.PFCPSessionContext) {
 	bash_content := "#!/bin/bash\n" + "echo \"############## Stopping ##############\"\n" +
 		"sleep 1\necho " + config.OsPassword + " |sudo -S killall -15 gtp5g-link\nsleep 1\n" +
 		"echo " + config.OsPassword + " |sudo -S ip link del gtp5gtest\n" +
-		"echo " + config.OsPassword + " |sudo -S ip link del veth0\n" +
-		"echo " + config.OsPassword + " |sudo -S ip netns del ns2\n" +
+		//"echo "+ config.OsPassword +" |sudo -S ip link del veth0\n" +
+		//"echo "+ config.OsPassword +" |sudo -S ip netns del ns2\n" +
 		"echo " + config.OsPassword + " |sudo -S ip addr del " + upf_side.UPDRs.PDI.UEIPAddress + "/32 dev lo\n"
 
 	// write to bash
@@ -347,6 +346,4 @@ func Del_GTP_U(upf_side, ran_side *context.PFCPSessionContext) {
 	Add_GTP_U(upfsc, ransc)
 	//Del_GTP_U(upfsc, ransc)
 	//Modify_GTP_U(upfsc,upfsc)
-
-
 }*/

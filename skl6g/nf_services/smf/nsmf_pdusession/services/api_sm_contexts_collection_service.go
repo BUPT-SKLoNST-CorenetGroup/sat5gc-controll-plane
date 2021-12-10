@@ -18,14 +18,15 @@ import (
 	"io/ioutil"
 	"log"
 	http "net/http"
+	"source/skl6g/nf_services/smf"
 	"source/skl6g/nf_services/smf/models"
 	models_amf "source/skl6g/nf_services/smf/models_amf"
 	"source/skl6g/nf_services/smf/nsmf_pdusession/handler"
+	"source/skl6g/nf_services/smf/pfcp/N4/dispatcher"
+	"source/skl6g/nf_services/smf/pfcp/N4/transport"
+	"source/skl6g/nf_services/smf/pfcp/N4/udp"
+	"source/skl6g/nf_services/smf/pfcp/context"
 	"source/skl6g/utils/nas/utils"
-	"source/skl6g/utils/pfcp/N4/dispatcher"
-	"source/skl6g/utils/pfcp/N4/transport"
-	"source/skl6g/utils/pfcp/N4/udp"
-	"source/skl6g/utils/pfcp/context"
 	"time"
 )
 
@@ -149,11 +150,10 @@ func PostSmContexts(c echo.Context) error {
 //N4SessionEstablishment
 //step 10 - N4 N4 Session Establishment/Modification Request/Response
 func N4SessionEstablishment() error {
-	fmt.Println("access N4 Session Establishment!")
-	addrsip := context.Cpaddr + ":8805"
+	fmt.Println("N4 Session Establishment!")
 	log.Printf("Another thread beginning")
-	udp.Run(dispatcher.Dispatch, addrsip)
-	nodeId := context.Upaddr
+	udp.Run(dispatcher.Dispatch, smf.Cpaddr+":8805")
+	nodeId := smf.Upaddr
 	upf := context.NewUPF(nodeId)
 	transport.SendPfcpAssociationSetupRequest(nodeId)
 	time.Sleep(time.Second * 2)
@@ -173,15 +173,15 @@ func N4SessionEstablishment() error {
 	}
 	time.Sleep(time.Second * 10)
 	if upf.UPFStatus == context.HeartbeatSettingUp {
-		cpNodeId := context.Cpaddr
-		upNodeId := context.Upaddr
+		cpNodeId := smf.Cpaddr
+		upNodeId := smf.Upaddr
 		var CpSeid uint64 = 0
 		sm_context := context.NewSMContext(CpSeid)
 		pfcpcontext := context.NewPfcpContext(cpNodeId, sm_context.LocalSEID)
 		log.Printf("pfcpcontext.NodeId = %s", pfcpcontext.NodeID)
 		transport.SendPfcpSessionEstablishmentRequest(upNodeId, pfcpcontext)
 		time.Sleep(time.Second * 2)
-		pfcpcontext.CPDRs.PDI.UEIPAddress = "60.60.0.10"
+		//pfcpcontext.CPDRs.PDI.UEIPAddress = "60.60.0.10"
 		transport.SendPfcpSessionModificationRequest(nodeId, pfcpcontext)
 	}
 	//for {
@@ -204,7 +204,7 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error {
 	var err error
 
 	/*-------------------------------request------------------------------*/
-	contentId, _, _ := handler.BuildDLNasTransport(utils.PDUSessionEstablishmentAccept, SmContextCreateData.PduSessionId, ueIp)
+	contentId, _, _ := handler.BuildDLNasTransport(utils.PDUSessionEstablishmentAccept, SmContextCreateData.PduSessionId, smf.UeIp)
 	var N1N2MessageTransferReqData = models_amf.N1N2MessageTransferReqData{
 		PduSessionId: SmContextCreateData.PduSessionId,
 		SkipInd:      false,
@@ -224,8 +224,8 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error {
 		SmContextId: smContextStruct.PduSessionId[SmContextCreateData.PduSessionId],
 	}
 	fmt.Println("pdusession id is :", SmContextCreateData.PduSessionId)
-	amfAdrress := fmt.Sprintf("https://%s:%s/namf-comm/v1/ue-contexts/%s/n1-n2-messages", destIp,
-		destPort, SmContextCreateData.G5GUTI)
+	amfAdrress := fmt.Sprintf("http://%s:%s/namf-comm/v1/ue-contexts/%s/n1-n2-messages", smf.AmfIp,
+		smf.DestPort, SmContextCreateData.G5GUTI)
 	//返回消息(Json格式)
 	N1N2MessageTransferReqDataJson, err := json.Marshal(N1N2MessageTransferReqData)
 	reader := bytes.NewReader(N1N2MessageTransferReqDataJson)

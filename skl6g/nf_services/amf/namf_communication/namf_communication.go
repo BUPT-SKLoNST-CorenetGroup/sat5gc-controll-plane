@@ -21,16 +21,16 @@ func main() {
 	//注册标准接口服务
 	communication2.NewRouter(e.Group(""))
 	//启动http server, 并监听8080端口，冒号（:）前面为空的意思就是绑定网卡所有Ip地址，本机支持的所有ip地址都可以访问
-	amfIP := ""
+	amfIP := config2.Ip
 	AMFAddress := amfIP + ":" + amfPort
 	handler2.Logger.Info("[AMF]Bind IP Address",
 		zap.String("ip", amfIP),
 		zap.String("port", amfPort),
 	)
-	certFilePath := "./auth/cert.pem"
-	ketFilePath := "./auth/key.pem"
+	//certFilePath := "./auth/cert.pem"
+	//ketFilePath := "./auth/key.pem"
 	//go e.StartTLS(AMFAddress, certFilePath, ketFilePath)
-	go e.StartTLS(AMFAddress, certFilePath, ketFilePath)
+	go e.Start(AMFAddress)
 	//启动ngap server
 	service2.Run(config2.NgapIPList, 38412, ngap2.Dispatch)
 }

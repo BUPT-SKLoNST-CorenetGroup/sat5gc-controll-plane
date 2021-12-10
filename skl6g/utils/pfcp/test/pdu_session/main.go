@@ -7,10 +7,10 @@ import (
 	"source/skl6g/utils/pfcp/context"
 )
 
-func main(){
+func main() {
 	udp.Run(dispatcher.Dispatch, "127.0.0.1:8805")
-	cpNodeId := "127.0.0.1"
-	upNodeId := "127.0.0.2"
+	cpNodeId := context.Cpaddr
+	upNodeId := context.Upaddr
 	var CpSeid uint64 = 1
 	sm_context := context.NewSMContext(CpSeid)
 	pfcpcontext := context.NewPfcpContext(cpNodeId, sm_context.LocalSEID)

@@ -75,8 +75,8 @@ func NewPdi() (pdi *PDI) {
 
 func newLocalFTeid() (FTeid *LocalFTeid) {
 	FTeid = new(LocalFTeid)
-	FTeid.Teid = 0x00
-	FTeid.Ipv4Address = Upaddr
+	FTeid.Teid = 0x01
+	FTeid.Ipv4Address = UPFaddr
 	return FTeid
 }
 func NewFar() (far *FAR) {
@@ -100,7 +100,7 @@ func NewForwardingParameters() (forwardingParameters *ForwardingParameters) {
 func NewOuterHeaderCreation() (outerHeaderCreation *OuterHeaderCreation) {
 	outerHeaderCreation = new(OuterHeaderCreation)
 	outerHeaderCreation.OuterHeaderCreationDescription = 0x01
-	outerHeaderCreation.Teid = 0
+	outerHeaderCreation.Teid = 1
 	outerHeaderCreation.PortNumber = 2152
 	return outerHeaderCreation
 }
@@ -117,7 +117,7 @@ func NewBar() (bar *BAR) {
 func UpdatePdr(pdrid uint16) (pdr *PDR) {
 	pdr = new(PDR)
 	pdr.PDRID = pdrid
-	pdr.Precedence = 0x01
+	pdr.Precedence = 0x02
 	pdr.PDI = UpdatePdi()
 	pdr.OuterHeaderRemoval = NewOuterHeaderRemoval()
 	pdr.FAR = UpdateFar()
@@ -156,7 +156,7 @@ func UpdateForwardingParameters() (forwardingParameters *ForwardingParameters) {
 func UpdateOuterHeaderCreation() (outerHeaderCreation *OuterHeaderCreation) {
 	outerHeaderCreation = new(OuterHeaderCreation)
 	outerHeaderCreation.OuterHeaderCreationDescription = 0x01
-	outerHeaderCreation.Teid = 0
+	outerHeaderCreation.Teid = 1
 	outerHeaderCreation.PortNumber = 2152
 	return outerHeaderCreation
 }
