@@ -10,6 +10,5 @@ import (
 )
 
 func HandleRegistrationComplete(ue *models.AMFUe, accessType models.AccessType, procedureCode unsafe.Pointer, plainMsg unsafe.Pointer) {
-
-	//todo 停止timer 3550
+	//todo stop timer 3550
 }

@@ -32,47 +32,44 @@
 #include "encode.h"
 
 
-//功能：根据messageType获取procedurePresent的值
-//返回值：procedurePresent值
-//参数：ngap pdu type，messagetype
+//@brief：get procedurePresent according to messageType
+//@ret：procedurePresent value
+//@param: ngap pdu type, messagetype
 int getProcedurePresent(int NgapPduType, enum NGAPMessageType msgType);
 
-//功能：根据msgType向对应的pduValue中加入ie,默认ie顺序正确
-//返回值：无
-//参数：pduValue，ie ,messagetype
+//@brief: add IEs to pduValue according to messageType, IEs order must be correct.
+//@ret: void
+//@param: pduValue, ie ,messagetype
 void addProtocolIE(void *pduValue, void *IE, enum NGAPMessageType msgType);
 
-//功能：根据messageType获取ProcedureCriticality的值
-//返回值：ProcedureCriticality的值
-//参数：ngap pdu type，messagetype
+//@brief: get ProcedureCriticality according to messageType
+//@ret: ProcedureCriticality value
+//@param: ngap pdu type, messagetype
 Criticality_t getProcedureCriticality(int NgapPduType, enum NGAPMessageType msgType);
 
-//功能：根据messageType新建一个NGAP
-//返回值：指向initatingMessage/succsessfuloutcome/unsuccessfuloutcome 的指针
-//参数：ngap pdu type， procedureCode，messageType，指向ngap pdu中对应value的指针（未分配内存）
+//@brief: build NGAP message according to messageType
+//@ret: a pointer to initatingMessage/succsessfuloutcome/unsuccessfuloutcome
+//@param: ngap pdu type, procedureCode, messageType, a pointer to ngap pdu's value (unallocated)
 void *
 newDescFromMessageType(int NgapPduType, ProcedureCode_t procedureCode, enum NGAPMessageType msgType, void **pDesc);
 
-//功能：根据ngap pdu type，procedure code, messageType, IEs新建一个NGAP PDU, 默认IEs符合ASN definition order
-//返回值：指向NGAP PDU的指针
-//参数：ngap pdu type， procedureCode，messageType，IE的指针数组，IEs数组长度
+//@brief: build a NGAP PDU, and IEs must conform to ASN definition order
+//@ret: a pointer to NGAP PDU
+//@param: ngap pdu type, procedureCode, messageType, IEs, IEs length
 NGAP_PDU_t *
 newNgapMsgPDU(int NgapPduType, ProcedureCode_t procedureCode, enum NGAPMessageType msgType, void *IEs[], int length);
 
-//功能：生成对应的NGSetupResponse
-//返回值：指向NGAP_PDU_t的指针
-//参数:len一定要填写
+//@brief: build NGSetupResponse
+//@ret: a pointer to NGAP_PDU_t
+//@param: PLMNSupportLen is needed
 NGAP_PDU_t *newNGSetupResponse(ServedGUAMIItem_t *servedGuamiItem[], int servedGuamiLen, const char *AMFName,
                                RelativeAMFCapacity_t relativeAMFCapacity, PLMNSupportItem_t *PLMNSupportItem[],
                                int PLMNSupportLen);
 
 
-//功能：go语言调用的函数，创建NGSetupResponse的NGAP消息
-//返回值：指向NGAP PDU的指针
-//参数：相同前缀的值一定要保证是相互对应的，否则会出错。guami开头的数组长度都应该一样。
-//plmnSupportLen为plmnSupport_plmnidentity[]长度
-//plmnSupport_sliceSupportLen指的是每一个plmnidentity支持多少个SliceSupprotItem，该item按顺序存储在nssai[]中
-//38.413规定 PLMN Support Item不超过12， Served GUAMI Item不超过256，SliceSupprotItem不超过1024，但是本函数不做检查。
+//@brief: a function to build NGSetupResponse in go
+//@ret: a pointer to NGAP_PDU_t
+//@param: user should make sure the lengths are correct.
 NGAP_PDU_t *go_buildNGSetupResponse(const char *amfName,
                                     ngap_PLMNIDENTITY guami_plmnidentity[], int guami_amfRegionID[],
                                     int guami_amfSetID[], int guami_amfPointer[], int guamiLen,
@@ -80,19 +77,19 @@ NGAP_PDU_t *go_buildNGSetupResponse(const char *amfName,
                                     ngap_PLMNIDENTITY plmnSupport_plmnidentity[], int plmnSupportLen,
                                     const int plmnSupport_sliceSupportLen[], ngap_NSSAI nssai[]);
 
-//功能：生成对应的DownlinkNASTransport
-//返回值：指向NGAP_PDU_t的指针
-//参数:
+//@brief: build DownlinkNASTransport
+//@ret: a pointer to NGAP_PDU_t
+//@param:
 NGAP_PDU_t *newDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu, int nasLen);
 
-//功能：go语言调用的函数，创建DownlinkNASTransport的NGAP消息
-//返回值：指向NGAP_PDU_t的指针
-//参数:
+//@brief: a function to build DownlinkNASTransport in go
+//@ret: a pointer to NGAP_PDU_t
+//@param:
 NGAP_PDU_t *go_buildDownlinkNASTransport(int64_t amfUeNgapId, uint64_t ranUeNgapId, const char *nasPdu, int nasLen);
 
-//功能：生成对应的InitialContextSetupRequest
-//返回值：指向NGAP_PDU_t的指针
-//参数:
+//@brief: build InitialContextSetupRequest
+//@ret: a pointer to NGAP_PDU_t
+//@param:
 NGAP_PDU_t *
 newInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PLMNIDENTITY guami_plmnidentity,
                               int guami_amfRegionID, int guami_amfSetID, int guami_amfPointer,
@@ -102,9 +99,9 @@ newInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PL
                               const char *nasPdu, int nasLen);
 
 
-//功能：go语言调用的函数，创建InitialContextSetupRequest的NGAP消息
-//返回值：指向NGAP_PDU_t的指针
-//参数:
+//@brief: a function to build InitialContextSetupRequest in go
+//@ret: a pointer to NGAP_PDU_t
+//@param:
 NGAP_PDU_t *
 go_buildInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ngap_PLMNIDENTITY guami_plmnidentity,
                                    int guami_amfRegionID, int guami_amfSetID, int guami_amfPointer,
@@ -113,13 +110,17 @@ go_buildInitialContextSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, ng
                                    int EIA3, uint8_t *securityKey, ngap_PLMNIDENTITY servingPLMN,
                                    uint64_t maskedIMEISV, const char *nasPdu, int nasLen);
 
-//参数可以再斟酌一下,特别是pduSessionResourceSetupRequestTransfer ：未完成
+//@brief: build PDUSessionResourceSetupRequest
+//@ret: a pointer to NGAP_PDU_t
+//@param:
 NGAP_PDU_t *newPDUSessionResourceSetupRequest(int64_t amfUeNgapId, uint64_t ranUeNgapId, long *pduSessionId,
                                               const char **pDUSessionNAS_PDU, int *nasLen, ngap_NSSAI *snssai,
                                               OCTET_STRING_t **pduSessionResourceSetupRequestTransfer,
                                               int PDUSessionResourceSetupRequestListSUReqLen);
 
-//暂时只支持qosCharacteristic中的Dynamic5QI参数,
+//@brief: build PDUSessionResourceSetupRequestTransfer, only support Dynamic5QI in qosCharacteristic
+//@ret: -1 for error
+//@param:
 int
 buildPDUSessionResourceSetupRequestTransfer(OCTET_STRING_t *result, const uint8_t *transportLayerAddress,
                                             const uint8_t *gtpTEID, PDUSessionType_t pduSessionType,
@@ -129,6 +130,9 @@ buildPDUSessionResourceSetupRequestTransfer(OCTET_STRING_t *result, const uint8_
                                             Pre_emptionVulnerability_t *preEmptionVulnerability,
                                             int qosFlowSetupRequestLen);
 
+//@brief: a function to build PDUSessionResourceSetupRequest in go
+//@ret: a pointer to NGAP_PDU_t
+//@param:
 NGAP_PDU_t *go_buildPDUSessionResourceSetupRequest(long amfUeNgapId, unsigned long ranUeNgapId, long *pduSessionId,
                                                    const char **pDUSessionNAS_PDU, int *nasLen, ngap_NSSAI *snssai,
                                                    const uint8_t **transportLayerAddress, const uint8_t **gtpTEID,

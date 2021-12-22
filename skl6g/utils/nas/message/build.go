@@ -20,13 +20,13 @@ func BuildRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) ([]
 	registrationAccept.securityHeaderType = C.NOT_PROTECTED
 	registrationAccept.messageType = C.REGISTRATION_ACCEPT
 
-	//设置registrationResult
+	//registrationResult
 	var registrationResult *C.struct_FiveGSRegistrationResult
 	registrationResult = (*C.struct_FiveGSRegistrationResult)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_FiveGSRegistrationResult)))
-	registrationResult.ieId = 0x00 //不应该有这个值啊？！
+	registrationResult.ieId = 0x00
 	registrationResult.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
 	*registrationResult.length = 0x01
-	registrationResult.smsstatus = C.SMS_NOT_ALLOWED //todo SMS相关的目前都是not Supported
+	registrationResult.smsstatus = C.SMS_NOT_ALLOWED
 	if accessType == models.G3PP_ACCESS {
 		registrationResult.resultVal = 0x01
 	} else if accessType == models.NON_3_GPP_ACCESS {
@@ -34,11 +34,11 @@ func BuildRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) ([]
 	}
 	registrationAccept.fiveGSRegistrationResult = registrationResult
 
-	//设置5GS mobile identity
+	//5GS mobile identity
 	var mobileIdentity *C.struct_FiveGSMobileIdentity
 	mobileIdentity = (*C.struct_FiveGSMobileIdentity)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_FiveGSMobileIdentity)))
 	mobileIdentity.ieId = C.FIVEGS_MOBILE_IDENTITY
-	mobileIdentity.supiFormat = C.IMSI //todo 其实是需要判断的
+	mobileIdentity.supiFormat = C.IMSI //need check
 	if ue.Guti.Tmsi != "" {            //if guti is not null
 		mobileIdentity.typeIdentity = C.FIVEG_GUTI
 		mobileIdentity.mcc = C.uint16_t(utils.SetMCC(ue.Guti.PlmnId.Mcc, ue.Guti.PlmnId.Mnc))                        //类型转换 uint16
@@ -55,8 +55,8 @@ func BuildRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) ([]
 	registrationAccept.fiveG_GUTI = mobileIdentity
 
 	//TAI List
-	if len(ue.RegistrationArea) >= 0 { //todo 判断逻辑应该是>0, 使用ngap中gnb传送的loacation地址作为Registration Area
-		//todo 暂时是写死的，需要修改
+	if len(ue.RegistrationArea) >= 0 {
+		//hardcoded
 		var taiList *C.struct_FiveGSTrackingAreaIdentityList
 		taiList = (*C.struct_FiveGSTrackingAreaIdentityList)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_FiveGSTrackingAreaIdentityList)))
 		taiList.ieId = C.FIVEGS_TRACKING_AREA_IDENTITY_LIST
@@ -71,7 +71,7 @@ func BuildRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) ([]
 	}
 
 	//Allowed Nssai
-	if len(ue.AllowedNssai.AllowedSnssaiList) > 0 { //todo 目前是写死的
+	if len(ue.AllowedNssai.AllowedSnssaiList) > 0 { //hardcoded
 		var allowedNssai *C.struct_NSSAI
 		allowedNssai = (*C.struct_NSSAI)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_NSSAI)))
 		allowedNssai.ieId = C.ALLOWED_NSSAI
@@ -84,11 +84,11 @@ func BuildRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) ([]
 
 	//GPRS Timer 3 - T3512 value
 	if accessType == models.G3PP_ACCESS && ue.T3512Value != 0 {
-		//todo 目前是写死的
+		//hardcoded now
 		var GPRST3512Value *C.struct_GPRSTimer2
 		GPRST3512Value = (*C.struct_GPRSTimer2)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_GPRSTimer2)))
 		GPRST3512Value.ieId = 0x5e
-		GPRST3512Value.val = 0x06 //十分钟为单位
+		GPRST3512Value.val = 0x06 //in 10 minutes
 		GPRST3512Value.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
 		*GPRST3512Value.length = 0x01
 		registrationAccept.T3512 = GPRST3512Value
@@ -96,11 +96,11 @@ func BuildRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) ([]
 
 	//GPRS Timer 2 - T3502 value
 	if ue.T3502Value != 0 {
-		//todo 目前是写死的
+		//hardcoded now
 		var GPRST3502Value *C.struct_GPRSTimer2
 		GPRST3502Value = (*C.struct_GPRSTimer2)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_GPRSTimer2)))
 		GPRST3502Value.ieId = 0x16
-		GPRST3502Value.val = 0x2c //1秒为单位
+		GPRST3502Value.val = 0x2c //in one second
 		GPRST3502Value.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
 		*GPRST3502Value.length = 0x01
 		registrationAccept.T3502 = GPRST3502Value
@@ -108,9 +108,8 @@ func BuildRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) ([]
 
 	var encodeBuf *C.struct_EncodeBuffer
 	encodeBuf = (*C.struct_EncodeBuffer)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_EncodeBuffer)))
-	//C.messageRegistrationAcceptEncode(encodeBuf, registrationAccept) //Encode planMsg
-	//todo 判断是否需要security header
-	//构造security protected message
+
+	//set security protected message
 	var secureMessage *C.struct_SecureNasMessage
 	secureMessage = (*C.struct_SecureNasMessage)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_SecureNasMessage)))
 	secureMessage.extendedProtocolDiscriminator = C.MOBILITY_MANAGEMENT_MESSAGES
@@ -124,8 +123,6 @@ func BuildRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) ([]
 	var pduLen = int(encodeBuf.len)
 	return C.GoBytes(unsafe.Pointer(&encodeBuf.buffer), C.int(pduLen)), pduLen, nil
 
-	//tmp := []byte{0x01, 0x02}
-	//return tmp, nil
 }
 
 func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ...interface{}) ([]byte, int, error) {
@@ -133,8 +130,7 @@ func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args .
 	case utils.PDUSessionEstablishmentAccept:
 		{
 			pduSessionId := args[0].(int)
-			//payloadContainerType := args[1].(utils.PayloadContainer)
-			//n1MessageContainer := args[2].(models.N1MessageContainer)
+
 			var messagePDUSessionEstablishmentAccept *C.struct_MessageDLNASTransport
 			messagePDUSessionEstablishmentAccept = (*C.struct_MessageDLNASTransport)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_MessageDLNASTransport)))
 			messagePDUSessionEstablishmentAccept.extendedProtocolDiscriminator = C.MOBILITY_MANAGEMENT_MESSAGES
@@ -282,9 +278,8 @@ func BuildDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args .
 
 			var encodeBuf *C.struct_EncodeBuffer
 			encodeBuf = (*C.struct_EncodeBuffer)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_EncodeBuffer)))
-			//C.messageRegistrationAcceptEncode(encodeBuf, registrationAccept) //Encode planMsg
-			//todo 判断是否需要security header
-			//构造security protected message
+
+			//set security protected message
 			var secureMessage *C.struct_SecureNasMessage
 			secureMessage = (*C.struct_SecureNasMessage)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_SecureNasMessage)))
 			secureMessage.extendedProtocolDiscriminator = C.MOBILITY_MANAGEMENT_MESSAGES
@@ -316,15 +311,15 @@ func BuildAuthenticationRequest(ue *models.AMFUe, accessType models.AccessType) 
 	abba.ieId = 0x00 //
 	abba.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
 	*(abba.length) = 0x02
-	abba.abba = 0x0000 //?C.uint8_t(ue.ABBA)
+	abba.abba = 0x0000
 	authenticationRequest.abba = abba
 
 	//authenticationParameterRAND
 	var authenticationParameterRAND *C.struct_AuthenticationParameterRAND
 	authenticationParameterRAND = (*C.struct_AuthenticationParameterRAND)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_AuthenticationParameterRAND)))
 	authenticationParameterRAND.ieId = C.AUTHENTICATION_PARAMETER_RAND
-	authenticationParameterRAND.rand1 = 0xa78e3f8e04feaa84 //修改0xa78e3f8e04feaa84
-	authenticationParameterRAND.rand2 = 0x723299f140bc56d3 //修改0x723299f140bc56d3
+	authenticationParameterRAND.rand1 = 0xa78e3f8e04feaa84
+	authenticationParameterRAND.rand2 = 0x723299f140bc56d3
 	authenticationRequest.authenticationParameterRAND = authenticationParameterRAND
 
 	//authenticationParameterAUTN
@@ -333,9 +328,9 @@ func BuildAuthenticationRequest(ue *models.AMFUe, accessType models.AccessType) 
 	authenticationParameterAUTN.ieId = C.AUTHENTICATION_PARAMETER_AUTN
 	authenticationParameterAUTN.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
 	*authenticationParameterAUTN.length = 0x10
-	authenticationParameterAUTN.sqnXorAk = 0xe880178ec357 //修改 0xe880178ec357
-	authenticationParameterAUTN.amf = 0x8000              //修改 0x8000
-	authenticationParameterAUTN.mac = 0x1f6869dd87f7479e  //修改 0x1f6869dd87f7479e
+	authenticationParameterAUTN.sqnXorAk = 0xe880178ec357
+	authenticationParameterAUTN.amf = 0x8000
+	authenticationParameterAUTN.mac = 0x1f6869dd87f7479e
 	authenticationRequest.authenticationParameterAUTN = authenticationParameterAUTN
 
 	//eapMessage
@@ -369,13 +364,13 @@ func BuildSecurityModeCommand(ue *models.AMFUe, accessType models.AccessType) ([
 	replayedUESecurityCapability.length = (*C.uint8_t)(unsafe.Pointer(C.calloc(1, C.sizeof_uint8_t)))
 	*replayedUESecurityCapability.length = 0x04
 	// 5G-EA0	128-5G-EA1	128-5G-EA2	128-5G-EA3	5G-EA4	5G-EA5	5G-EA6	5G-EA7
-	replayedUESecurityCapability.capabilitySet1 = 0xf0 //0xF0  C.uint8_t(ue.SecurityCapability5GEA)
+	replayedUESecurityCapability.capabilitySet1 = 0xf0
 	// 5G-IA0	128-5G-IA1	128-5G-IA2	128-5G-IA3	5G-IA4	5G-IA5	5G-IA6	5G-IA7
-	replayedUESecurityCapability.capabilitySet2 = 0xf0 //C.uint8_t(ue.SecurityCapability5GIA)
+	replayedUESecurityCapability.capabilitySet2 = 0xf0
 	// EEA0	128-EEA1	128-EEA2	128-EEA3	EEA4	EEA5	EEA6	EEA7
-	replayedUESecurityCapability.capabilitySet3 = 0xf0 //C.uint8_t(ue.SecurityCapabilityEEA)
+	replayedUESecurityCapability.capabilitySet3 = 0xf0
 	// EIA0	128-EIA1	128-EIA2	128-EIA3	EIA4	EIA5	EIA6	EIA7
-	replayedUESecurityCapability.capabilitySet4 = 0xf0 //C.uint8_t(ue.SecurityCapabilityEIA)
+	replayedUESecurityCapability.capabilitySet4 = 0xf0
 	securityModeCommand.replayedUESecurityCapability = replayedUESecurityCapability
 
 	var imeisv *C.struct_IMEISVRequest
@@ -395,7 +390,7 @@ func BuildSecurityModeCommand(ue *models.AMFUe, accessType models.AccessType) ([
 	var encodeBuf *C.struct_EncodeBuffer
 	encodeBuf = (*C.struct_EncodeBuffer)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_EncodeBuffer)))
 
-	//构造security protected message
+	//set security protected message
 	var secureMessage *C.struct_SecureNasMessage
 	secureMessage = (*C.struct_SecureNasMessage)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_SecureNasMessage)))
 	secureMessage.extendedProtocolDiscriminator = C.MOBILITY_MANAGEMENT_MESSAGES
@@ -408,5 +403,4 @@ func BuildSecurityModeCommand(ue *models.AMFUe, accessType models.AccessType) ([
 
 	var pduLen = int(encodeBuf.len)
 	return C.GoBytes(unsafe.Pointer(&encodeBuf.buffer), C.int(pduLen)), pduLen, nil
-	//return nil, 0, nil
 }

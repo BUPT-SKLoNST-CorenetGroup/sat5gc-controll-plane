@@ -8,7 +8,6 @@ import (
 	NGAPMessage "source/skl6g/utils/ngap/message"
 )
 
-//todo 参数可以后面再斟酌一下
 func SendRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) {
 	AMFHandler.Logger.Info("[NAS]Send Registration Accept")
 
@@ -22,11 +21,10 @@ func SendRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) {
 	if ue.UeContextRequest {
 		NGAPMessage.SendInitialContextSetupRequest(ue.AMFRan, ue, accessType, nasMsg[0:msgLen])
 	} else {
-		//todo 发送DownLinkNasTransport
 		AMFHandler.Logger.Error("[NAS]Unsuppoted without UeContextRequest")
 	}
 
-	//todo 各种Timer设置
+	//todo set Timers
 }
 
 func SendDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ...interface{}) error {
@@ -40,7 +38,6 @@ func SendDLNasTransport(ue *models.AMFUe, messageType utils.MessageType, args ..
 				return err
 			}
 			NGAPMessage.SendPDUSessionResourceSetupRequest(ue.AMFRan, ue, nasMsg[0:msgLen])
-			//测试通过！！
 		}
 	}
 	return nil

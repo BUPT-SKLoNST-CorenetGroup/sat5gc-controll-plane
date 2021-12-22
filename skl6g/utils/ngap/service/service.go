@@ -12,8 +12,6 @@ import (
 	"sync"
 )
 
-//以后加一个init(),放在run前面，读取对应的参数？InitMsg？
-
 const NGAP_PPID uint32 = 0x3c000000
 const readBufSize uint32 = 8192
 
@@ -40,9 +38,8 @@ func Run(addresses []string, port int, handler Handler) {
 	log.Printf("raw addr: %+v\n", addr.ToRawSockAddrBuf())
 
 	go ListenAndServe(addr, handler)
-	//todo 这样写肯定是不行的
-	for true {
 
+	for true {
 	}
 }
 
@@ -87,7 +84,6 @@ func ListenAndServe(addr *sctp.SCTPAddr, handler Handler) {
 			continue
 		} else {
 			handler2.Logger.Info("[SCTP]Set default sent param successfully")
-			//log.Printf("Set default sent param[value: %+v] successfully", rcvInfo)
 		}
 
 		if err := conn.SubscribeEvents(sctp.SCTP_EVENT_DATA_IO); err != nil {
@@ -138,9 +134,6 @@ func ListenAndServe(addr *sctp.SCTPAddr, handler Handler) {
 
 				handler(conn, buf[0:n])
 			}
-
-			// if AMF call Stop() (terminate?!), then conn.Close() will return "bad file descriptor" error
-			// because conn has been closed inside Stop()
 			if err := conn.Close(); err != nil && err.Error() != "bad file descriptor" {
 				handler2.Logger.Error("[SCTP]error to close: " + err.Error())
 			}
@@ -184,10 +177,5 @@ func Send2RAN(ran *models2.AMFRan, msg []byte) {
 	} else {
 		handler2.Logger.Debug("send " + strconv.Itoa(length) + " bytes")
 	}
-	return
-}
-
-//todo: 将报文发送至UE，与send2RAN区别在于首先获取对应ue的ran信息，如果没有则报错
-func send2UE() {
 	return
 }

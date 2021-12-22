@@ -7,7 +7,6 @@
 #include <TransportLayerAddress.h>
 
 enum NGAPMessageType {
-    //似乎不全？
     AMFConfigurationUpdate = 0,
     HandoverCancel,
     HandoverRequired,
@@ -154,12 +153,12 @@ int setEUTRAIntegrityProtectionAlgorithms(BIT_STRING_t *result, int EIA1, int EI
 int setMaskedIMEISV(BIT_STRING_t *result, uint64_t MaskedIMEISV);
 
 //security[]数组一共256位，即长度固定为32，如果数组长度大于32，默认只读取前32个uint8
+//only get the first 256 bit, which is 32 uint8
 int setSecurityKey(BIT_STRING_t *result, uint8_t securitykey[]);
 
-//ipv4的数组一定是长度为4的
+//ipv4.length must be 4
 int ipv42BIT_STRING_t(BIT_STRING_t* result, const uint8_t * ipv4);
 
-//从OCTET_STRING中提取plmnidentity
 ngap_PLMNIDENTITY* getPlmnIdentity(OCTET_STRING_t *result);
 
 int setTransportLayerAddress(TransportLayerAddress_t* transportLayerAddress, const uint8_t* ipv4);

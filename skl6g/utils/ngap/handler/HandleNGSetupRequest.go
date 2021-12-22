@@ -61,7 +61,6 @@ func HandleNGSetupRequest(ran *models2.AMFRan, pdu unsafe.Pointer) {
 		return
 	}
 
-	//todo: add all stuff to AMFRan, defaultPagingDRX暂时未添加
 	ran.RanNodeName = C.GoStringN((*C.char)(unsafe.Pointer(rANNodeName.buf)),(C.int)(rANNodeName.size))
 
 	ran.RanID.GNbId.GNBValue = C.GoStringN((*C.char)(unsafe.Pointer(globalgGNBIDGnbid.buf)), (C.int)(globalgGNBIDGnbid.size))
@@ -69,13 +68,13 @@ func HandleNGSetupRequest(ran *models2.AMFRan, pdu unsafe.Pointer) {
 	ran.RanID.GNbId.BitLength = bitLength
 
 
-	//todo: 根据cause(还没有)，判断是否发送对应的NGSetupFailure报文：38.412 8.7.1.4 Abnormal Conditions
+	//todo: TS 38.412 8.7.1.4 Abnormal Conditions
 	if true {
 		message.SendNGSetupResponse(ran)
 	}
 }
 
-//todo: 将supportTAList加入对应的rancontext中
+//todo: add supportTAList
 func addSupportTAList2Ran(ran *models2.AMFRan, supportedTAList *C.SupportedTAList_t) bool {
 	return true
 }

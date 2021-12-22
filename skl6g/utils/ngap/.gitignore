@@ -6,6 +6,12 @@ vendor/
 # Visual Studio Code
 .vscode/
 
+./utils/test.c
+./utils/test.h
+./main.c
+./main.go
+./new_amf.log
+
 ### Go template
 # Binaries for programs and plugins
 *.exe

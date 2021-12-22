@@ -35,7 +35,7 @@ func HandleInitialUEMessage(ran *models2.AMFRan, pdu unsafe.Pointer) {
 	ranuengapid := int64(*rANUENGAPID)
 	ranUE := handler2.RANUEFindbyRANUENGAPID(ran, ranuengapid)
 
-	//todo: 如果ranUE包含在ran中，但是AMFue中并没有对应的值，则需要对其清楚ranUE的信息并重新建立ranUE
+    //todo: ranUE in ran but not in AMFue, release ranUE and rebuild it.
 
 	if ranUE == nil {
 		var err error
@@ -44,12 +44,11 @@ func HandleInitialUEMessage(ran *models2.AMFRan, pdu unsafe.Pointer) {
 		if err != nil {
 			handler2.Logger.Error("[NGAP] newRANUE Error: "+err.Error())
 		}
-		//todo: 如果有其他optional的字段的话，还有有其他逻辑
-		//todo: 如何添加AMFUE到AMFcontext中
-	}
-	//todo: 如何添加AMFUE到AMFcontext中
+		//todo: deal with other optional values
 
-	//todo: 更新UserLocationInformation
+	}
+
+	//todo: update UserLocationInformation
 
 	rRCEstablishmentCause := C.getInitialUEMessage_RRCEstablishmentCause(msg)
 	if rRCEstablishmentCause != nil {
@@ -65,7 +64,7 @@ func HandleInitialUEMessage(ran *models2.AMFRan, pdu unsafe.Pointer) {
 		ranUE.UeContextRequest = false
 	}
 
-	//todo: 也许需要存储对应的intialUEMESSAGE
+	//todo: storage intialUEMessage
 
 
 
@@ -73,7 +72,6 @@ func HandleInitialUEMessage(ran *models2.AMFRan, pdu unsafe.Pointer) {
 	if nASPDU == nil {
 		handler2.Logger.Error("[NGAP]Initial UE Message: lack of NAS PDU")
 	} else {
-		//todo: handle NAS 提供参数（ranUE，ngap_TYPE C.long, nasPDU）
 		var procedureCode C.int = 15
 		nas.HandleNAS(ranUE, unsafe.Pointer(&procedureCode), C.GoBytes(unsafe.Pointer(nASPDU.buf), C.int(nASPDU.size)))
 	}

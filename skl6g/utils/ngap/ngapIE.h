@@ -63,19 +63,15 @@ RANNodeName_t *getNGSetupRequest_RANNodeName_ranNodeName(NGAP_PDU_t *pdu);
 PagingDRX_t *getNGSetupRequest_PagingDRX_pagingDRX(NGAP_PDU_t *pdu);
 
 // Initial UE Message 
-//zbw add
+ 
 RAN_UE_NGAP_ID_t *getInitialUEMessage_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu);
 
-//zbw add
 NAS_PDU_t *getInitialUEMessage_NAS_PDU(NGAP_PDU_t *pdu);
 
-//zbw add
 UserLocationInformationNR_t *getInitialUEMessage_UserLocationInformationNR(NGAP_PDU_t *pdu);
 
-//zbw add
 RRCEstablishmentCause_t *getInitialUEMessage_RRCEstablishmentCause(NGAP_PDU_t *pdu);
 
-//zbw add
 UEContextRequest_t *getInitialUEMessage_UEContextRequest(NGAP_PDU_t *pdu);
 
 // Uplink NAS Transport

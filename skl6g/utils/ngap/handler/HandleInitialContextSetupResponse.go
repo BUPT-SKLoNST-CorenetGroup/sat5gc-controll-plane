@@ -14,7 +14,8 @@ import (
 	handler2 "source/skl6g/nf_services/amf/namf_communication/handler"
 	"unsafe"
 )
-//UERANSIM目前暂时只有amfuengapid和ranuengapid这两个参数，所以就只判断这两个参数
+
+//just check amfuenagpid and ranuengapid
 func HandleInitialContextSetupResponse(ran *models2.AMFRan, pdu unsafe.Pointer) {
 	handler2.Logger.Info("[NGAP]HandleInitialContextSetupResponse")
 	if ran == nil {
@@ -32,7 +33,7 @@ func HandleInitialContextSetupResponse(ran *models2.AMFRan, pdu unsafe.Pointer) 
 		return
 	}
 
-	//todo: 判断 AMFUENGAPID是不是已经在对应的amfran中，如果不在则报错。
+	//todo: check AMFUENGAPID is in the list of AMFRAN
 
 	rANUENGAPID := C.getInitialContextResponse_RAN_UE_NGAP_ID(msg)
 	if rANUENGAPID == nil {
@@ -44,7 +45,7 @@ func HandleInitialContextSetupResponse(ran *models2.AMFRan, pdu unsafe.Pointer) 
 		return
 	}
 
-	//todo: 根据38413 8.3.1.2 和 9.2.2.2 这个response应该还可以有其他的值需要处理，例如PDU Session
-	// Resource Setup Response List 或者 PDU Session Resource Failed to Setup List
+	//todo: TS 38413 8.3.1.2 9.2.2.2 need deal with more values
+
 	return
 }
