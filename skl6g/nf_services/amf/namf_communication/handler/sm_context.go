@@ -1,13 +1,16 @@
 package handler
 
 /********************************
-**             概要             **
-**        Pdu会话建立step 5      **
+**       Standard procedure    **
+**   Pdu Session Establishment **
+**           step 5            **
 *********************************/
 
+
 /********************************************
-**                  标准流程                 **
-**              Pdu会话建立step 5            **
+**            Standard procedure           **
+**        Pdu Session Establishment        **
+**                 step 5                  **
 **  Pdu Session Create SM Context Response **
 **                 SMF--->AMF              **
 ********************************************/
@@ -28,7 +31,7 @@ import (
 func HandleSmContextCreatedData(c echo.Context) error {
 	var smContextCreatedData models3.SmContextCreatedData
 	ueContextId := c.Param("ueContextId")
-	/*------------------------------解包------------------------------*/
+	/*------------------------------ioutil------------------------------*/
 	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
 		c.String(http.StatusInternalServerError, "AMF Accept SmContextCreatedData Failed")
@@ -40,9 +43,7 @@ func HandleSmContextCreatedData(c echo.Context) error {
 	}
 	c.String(http.StatusOK, "AMF Accept SmContextCreatedData")
 	Logger.Info("[AMF]Accept Pdu Session Establishment Create SM Context Response")
-	//fmt.Println("smContextCreatedData:",string(result))
 
-	//保存pdu session到smContextId的映射
 	smContext := models2.SmContext{
 		SmfID:             smContextCreatedData.SmContextId,
 		SmfUri:            config2.SmfIp + ":" + config2.SmfPort,

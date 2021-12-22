@@ -31,7 +31,6 @@ func N1N2MessageTransfer(c echo.Context) error {
 	pduSessionId := N1N2MessageTransferReqData.PduSessionId
 	amfUe = handler2.AMFContext.Ue[ueContextId]
 
-	//若UEContext不存在，返回CONTEXT_NOT_FOUND
 	if amfUe == nil {
 		ProblemDetails := models2.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
 		ProblemDetailsJson, err := json.Marshal(ProblemDetails)
@@ -93,7 +92,6 @@ func N1N2MessageTransfer(c echo.Context) error {
 		ProblemDetails.Cause = "UE_NOT_REACHABLE"
 	}
 
-	//如果有错误，则返回
 	if returncode != 200 {
 		N1N2MessageTransferError.Error = ProblemDetails
 		return c.JSON(returncode, N1N2MessageTransferError)
@@ -107,16 +105,16 @@ func N1N2MessageTransfer(c echo.Context) error {
 			N1N2MessageTransferRspData.Cause = models2.N1_MSG_NOT_TRANSFERRED
 			returncode = http.StatusOK
 		} else if handler2.InvokedAsynchronousTypeCommunication() {
-			//TODO-1.update the UE context
+			//-1.update the UE context
 			handler2.UpdateUEContext()
-			//TODO-2.store N1 and/or N2 information
+			//-2.store N1 and/or N2 information
 			handler2.StoreN1N2Information()
-			//TODO-3.when the UE becomes reachable initiate communication with the UE and/or 5G-AN
+			//-3.when the UE becomes reachable initiate communication with the UE and/or 5G-AN
 			if handler2.UEIsUnReachable() == false {
 				handler2.InitCommunicationWithUE5GAN()
 			}
-			/*TODO-4.AMF shall provide the URI of the resource in the AMF in the "Location" header of the response
-			  TODO-which contains information regarding the stored N1/N2 message*/
+			/*-4.AMF shall provide the URI of the resource in the AMF in the "Location" header of the response
+			  -which contains information regarding the stored N1/N2 message*/
 			handler2.AMFProvideURIInLocation()
 
 			N1N2MessageTransferRspData.Cause = models2.WAITING_FOR_ASYNCHRONOUS_TRANSFER
@@ -142,33 +140,27 @@ func N1N2MessageTransfer(c echo.Context) error {
 	} else if handler2.GetUEState(amfUeNon3gpp, "Non_3GPP") == "CM-IDLE" &&
 		handler2.GetUEState(amfUe3gpp, "3GPP") == "CM-IDLE" &&
 		amfUeNon3gpp != nil {
-		//TODO 1. All the bullets specified in Case A are applicable.
 
-		//TODO 2. 存储3GPP接入相关的N1/N2信息，且当UE回复服务请求时，应该使用存储的N1/N2消息初始化与UE/5G-AN的通信
 		handler2.StoreN1N2InformationRelatedTo3GPPAccess()
-		//TODO 3. 如果没有收到N2信息且AMF初始化UE传呼，存储与非3GPP接入N1 NAS SM信息，之后当UE回复服
-		//TODO    务请求，AMF应该使用存储的N1信息通过3GPP接入初始化与UE的通信
+
 		handler2.StoreN1NASSMInformationRelatedToNon_3GPPaccess()
-		/*TODO 4. 当UE用List Of Allowed PDU Sessions作为回复且N2信息的非3GPP的PDU会话包含在列表中，通知唤
-		  TODO   起服务操作的SMF，PDU会话的接入类型可以由非3GPP接入变为3GPP接入或者5*/
+
 		if handler2.UEResponseLOAPS() == true && handler2.Non_3GPPPDUSessionOfN2InformationIsInTheList() == true {
 			handler2.InformSMFWhichInvokedTheServiceOperation()
 		} else if handler2.PagingHasFailed() == true || handler2.NASNotificationHasFailed() == true ||
 			(handler2.UEResponseLOAPS() == true && handler2.Non_3GPPPDUSessionOfN2InformationIsInTheList() == false) {
-			/*TODO 5. 当AMF确定了传呼或者NAS Notification已经失败，或者当UE回复List Of Allowed PDU Sessions
-			  TODO-   且N2信息的非3GPP的PDU会话不在列表中，如果提供了Notification URI，则通知唤起服务的NF*/
+
 			if handler2.GetNotificationURI() == true {
 				handler2.InformNFWhichInvokedTheServiceOperation()
 			}
 		}
 	}
 
-	//保存Pdu会话对应的smfId
 	handler2.AMFContext.Ue[ueContextId].SmContextList[pduSessionId].SmfID = N1N2MessageTransferReqData.SmfId
 	handler2.Logger.Info("[AMF]Pdu Session Establishment Step 11:Return N1N2MessageTransfer Service Handled Result")
 	c.JSON(returncode, N1N2MessageTransferRspData)
 
-	//step12——处理N2 Pdu Session Request/Response
+	//step12——handle N2 Pdu Session Request/Response
 	handler2.HandleN2PduSession(N1N2MessageTransferReqData, ueContextId)
 	return nil
 }
