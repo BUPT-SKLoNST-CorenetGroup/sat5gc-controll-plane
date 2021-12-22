@@ -1,27 +1,30 @@
 package handler
 
-/****************************
-**           概要           **
-**       处理NasMessage     **
-****************************/
+/******************************
+**           Abstract        **
+**       Handle NasMessage   **
+*******************************/
 
 /****************************************
-**                 标准流程              **
-**              Pdu会话建立step1         **
+**           Standard procedure            **
+**        Pdu Session Establishment        **
+**                  step1                  **
 **   Pdu Session Establishment Request **
 **                RAN--->AMF           **
 ****************************************/
 
 /********************************************
-**                  标准流程                 **
-**               Pdu会话建立step3            **
+**           Standard procedure            **
+**        Pdu Session Establishment        **
+**                  step3                  **
 **   Pdu Session Create SM Context Request **
 **                 AMF--->SMF              **
 ********************************************/
 
 /********************************************
-**                  标准流程                 **
-**               Pdu会话建立step5            **
+**           Standard procedure            **
+**        Pdu Session Establishment        **
+**                  step5                  **
 **  Pdu Session Create SM Context Response **
 **                 SMF--->AMF              **
 ********************************************/
@@ -38,14 +41,12 @@ import (
 	models2 "source/skl6g/nf_services/smf/models"
 )
 
-//HandleNasMessage customized
-//功能:处理NasMessage
 func HandleNasMessage(c echo.Context) error {
 	var NasMessage models3.NasMessage
 	var smContextCreatedData models2.SmContextCreatedData
 	ueContextId := c.Param("ueContextId")
 
-	/*------------------------------解包------------------------------*/
+	/*------------------------------ioutil------------------------------*/
 	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
 		c.String(http.StatusInternalServerError, "AMF Accept NasMessage Failed")
@@ -62,7 +63,7 @@ func HandleNasMessage(c echo.Context) error {
 	/*------------------------------Pdu Session Establishment Step 1------------------------------*/
 	amfUe := GetAMFUe(ueContextId, NasMessage.AccessType)
 	if NasMessage.PduSessionType == models3.Initial_Request {
-		//PDU Session ID未用于任何已存在的UE的Pdu Sessions中
+
 		for _, y := range amfUe.SmContextList {
 			if y.PduSessionId == NasMessage.PduSessionId {
 				problemDetails := models3.ProblemDetails{
@@ -77,13 +78,13 @@ func HandleNasMessage(c echo.Context) error {
 			}
 		}
 	}
-	//如果NAS message不包含S-NSSAI，则AMF从现有的Allowed NSSAI中确定一个Serving PLMN 的S-NSSAI给该UE
+
 	if len(NasMessage.Snssai) == 0 {
 		NasMessage.Snssai = append(NasMessage.Snssai, GetSnssai())
 	}
-	//Pdu session id与Snssai 对应关系添加到map中
+
 	AMFContext.Ue[ueContextId].SmContextList[NasMessage.PduSessionId].SNssai = NasMessage.Snssai[0]
-	//Pdu session id关联Pdu session access type
+
 	AMFContext.Ue[ueContextId].SmContextList[NasMessage.PduSessionId].AccessType = NasMessage.AccessType
 	/*------------------------------Pdu Session Establishment Step 3------------------------------*/
 	smfAddress := SmfSelection()
@@ -123,16 +124,12 @@ func HandleNasMessage(c echo.Context) error {
 	info := fmt.Sprintf("PduSessionId is %d,SmContextId is %s", smContextCreatedData.PduSessionId,
 		smContextCreatedData.SmContextId)
 	Logger.Info("[AMF]" + (string(body)) + info)
-	//fmt.Println(string(body))
-	//保存pdu session对应的smf id
+
 	AMFContext.Ue[ueContextId].SmContextList[NasMessage.PduSessionId].SmfID = smContextCreatedData.SmContextId
-	//fmt.Printf("PduSessionId is %d,SmContextId is %s\ntest succeed\n",smContextCreatedData.PduSessionId,
-	//	smContextCreatedData.SmContextId)
+
 	return nil
 }
 
-//SmfSelection customized
-//功能:SMF选择
 func SmfSelection() string {
 	return fmt.Sprintf("http://%s:%s/sm-contexts", config2.SmfIp, config2.SmfPort)
 }

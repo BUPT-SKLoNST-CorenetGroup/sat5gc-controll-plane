@@ -1,7 +1,7 @@
 package handler
 
 /*
-*路由注册
+*route registration
  */
 import (
 	"github.com/labstack/echo"

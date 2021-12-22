@@ -37,7 +37,7 @@ func RegistrationStatusUpdate(c echo.Context) error {
 	var ueRegStatusUpdateReqData models2.UeRegStatusUpdateReqData
 	var ueRegStatusUpdateRspData models2.UeRegStatusUpdateRspData
 	var ueContextId = c.Param("ueContextId")
-	/*------------------------------解包------------------------------*/
+	/*------------------------------ioutil------------------------------*/
 	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
 		c.String(http.StatusForbidden, "Old AMF accept UeRegStatusUpdateReqData failed")
@@ -60,22 +60,20 @@ func RegistrationStatusUpdate(c echo.Context) error {
 	}
 	if ueRegStatusUpdateReqData.TransferStatus == models2.TRANSFERRED {
 		if handler2.SendCompleteUEContext(ueContextTransferReqData) {
-			//移除individual ueContext resource
+			//Release individual ueContext resource
 			handler2.ReleaseUEContextResource(ueContextId, accessType)
-			//释放PDU in toReleaseSessionList
+			//Release PDU in toReleaseSessionList
 			handler2.ReleaseToReleaseSessionList(ueRegStatusUpdateReqData.ToReleaseSessionList)
 		}
-		//old amf 没有对non-3GPP接入的new amf发送MM和PDU
-		//保持仅含有MM和PDU的non-3GPP接入的UEContext
+
 		if ueContextTransferReqData.AccessType == models2.NON_3_GPP_ACCESS {
 			if ueContextTransferReqData.Reason == models2.INIT_REG ||
 				(handler2.SendCompleteUEContext(ueContextTransferReqData) &&
 					handler2.GetAMFUe(ueContextId, models2.G3PP_ACCESS) != nil &&
 					handler2.GetAMFUe(ueContextId, models2.NON_3_GPP_ACCESS) != nil &&
 					handler2.N2Relocation(ueContextTransferReqData.PlmnId) == false) {
-				//保持仅含有non-3GPP接入相关的MM和PDU的UEContext（隐含释放3GPP接入的UEContext）
 				handler2.ReleaseUEContextResource(ueContextId, models2.G3PP_ACCESS)
-				//释放PDU in toReleaseSessionList
+				//Release PDU in toReleaseSessionList
 				handler2.ReleaseToReleaseSessionList(ueRegStatusUpdateReqData.ToReleaseSessionList)
 			}
 		}
@@ -83,13 +81,12 @@ func RegistrationStatusUpdate(c echo.Context) error {
 		//keep UEContext,do nothing
 	}
 
-	//结束AM Policy Association 和/或 UE Policy Association
+	//terminate AM Policy Association 和/或 UE Policy Association
 	if ueRegStatusUpdateReqData.PcfReselectedInd == true {
 		//unimplemented
 		handler2.TerminateAMPolicyAssociationOrAndUEPolicyAssociation()
 	}
-	//对于将smfChangeIndication属性设置为“ CHANGED”或“ REMOVED”的smfChangeInfoList属性中列出的所
-	//有PDU会话，源AMF仅应在I-SMF或V-SMF上释放SM上下文
+
 	if len(ueRegStatusUpdateReqData.SmfChangeInfoList) > 0 {
 	}
 
@@ -106,7 +103,7 @@ func ReleaseUEContext(c echo.Context) error { return nil }
 //func (s *IndividualUeContextDocumentApiService) RelocateUEContext(ctx context.Context, ueContextId string, jsonData UeContextRelocateData, binaryDataForwardRelocationRequest *os.File, binaryDataN2Information *os.File, binaryDataN2InformationExt1 *os.File, binaryDataN2InformationExt2 *os.File, binaryDataN2InformationExt3 *os.File, binaryDataN2InformationExt4 *os.File, binaryDataN2InformationExt5 *os.File, binaryDataN2InformationExt6 *os.File, binaryDataN2InformationExt7 *os.File, binaryDataN2InformationExt8 *os.File, binaryDataN2InformationExt9 *os.File, binaryDataN2InformationExt10 *os.File, binaryDataN2InformationExt11 *os.File, binaryDataN2InformationExt12 *os.File, binaryDataN2InformationExt13 *os.File, binaryDataN2InformationExt14 *os.File, binaryDataN2InformationExt15 *os.File, binaryDataN2InformationExt16 *os.File) (ImplResponse, error) {
 func RelocateUEContext(c echo.Context) error { return nil }
 
-//对应UE注册中的4、5步
+
 // UEContextTransfer - Namf_Communication UEContextTransfer service Operation
 //func (s *IndividualUeContextDocumentApiService) UEContextTransfer(ctx context.Context, ueContextId string, ueContextTransferReqData UeContextTransferReqData) (ImplResponse, error) {}
 func UEContextTransfer(c echo.Context) error {
@@ -129,18 +126,14 @@ func UEContextTransfer(c echo.Context) error {
 
 	/*------------------------------主逻辑------------------------------*/
 
-	//根据ueContextId找到对应的UEContext
 	amfUe = handler2.AMFContext.Ue[ueContextId]
 	if handler2.AMFContext.Ue[ueContextId] == nil {
 		problemDetails := models2.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
 		return c.JSON(http.StatusNotFound, problemDetails)
 	}
 
-	//保存请求的ue的UeContextTransferReqData
 	amfUe.UeContextTransferReqData = &ueContextTransferReqData
 
-	//INIT_REG和MOBI_REG需要检查完整性，MOBI_REG_UE_VALIDATED则不用
-	//完整性检测——NAS-MM层
 	if ueContextTransferReqData.Reason == models2.INIT_REG || ueContextTransferReqData.Reason == models2.MOBI_REG {
 		err = handler2.IntegrityCheck(&ueContextTransferReqData)
 		if err != nil {
@@ -149,15 +142,13 @@ func UEContextTransfer(c echo.Context) error {
 		}
 	}
 
-	//Reason类型为INIT_REG或MOBI_REG
+	//INIT_REG or MOBI_REG
 	if ueContextTransferReqData.Reason == models2.INIT_REG {
-		//1.如果UE在（源）AMF中以不同的访问类型注册
-		//2.并且源AMF根据（目标）AMF的PLMN ID确定不能将N2接口重定位到（目标）AMF
-		//  则UE Context只含有supi
+
 		if handler2.GetAMFUe(ueContextId, ueContextTransferReqData.AccessType) == nil &&
 			handler2.N2Relocation(ueContextTransferReqData.PlmnId) == false {
 			ueContext = &models2.UeContext{Supi: amfUe.Supi}
-		} else { //否则，UE Context只把PDU Session Contexts置为空
+		} else {
 			if handler2.GetAMFUe(ueContextId, ueContextTransferReqData.AccessType) == nil {
 				problemDetails := models2.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
 				return c.JSON(http.StatusNotFound, problemDetails)
@@ -166,15 +157,12 @@ func UEContextTransfer(c echo.Context) error {
 			ueContext.SessionContextList = []models2.PduSessionContext{}
 		}
 	} else if ueContextTransferReqData.Reason == models2.MOBI_REG {
-		//1.如果在（源）AMF中为3GPP和非3GPP接入都注册了UE
-		//2.并且源AMF根据（目标）AMF的PLMN ID确定不能将N2接口重定位到非3GPP接入的（目标）AMF
-		//则发送包含有available MM和PDU Session Contexts的以3GPP接入的requested ueContext
 		if handler2.GetAMFUe(ueContextId, models2.G3PP_ACCESS) != nil &&
 			handler2.GetAMFUe(ueContextId, models2.NON_3_GPP_ACCESS) != nil &&
 			ueContextTransferReqData.AccessType == models2.NON_3_GPP_ACCESS &&
 			handler2.N2Relocation(ueContextTransferReqData.PlmnId) == false {
 			ueContext = handler2.TransferAMFUe2UEContext(handler2.GetAMFUe(ueContextId, models2.G3PP_ACCESS))
-		} else { //否则发送包含有available MM和PDU Session Contexts的complete ueContext，这里认为是请求的类型
+		} else {
 			if ueContextTransferReqData.AccessType == models2.G3PP_ACCESS {
 				ueContext = handler2.TransferAMFUe2UEContext(handler2.GetAMFUe(ueContextId, models2.G3PP_ACCESS))
 			} else if ueContextTransferReqData.AccessType == models2.NON_3_GPP_ACCESS {
@@ -182,7 +170,7 @@ func UEContextTransfer(c echo.Context) error {
 			}
 		}
 	} else if ueContextTransferReqData.Reason == models2.MOBI_REG_UE_VALIDATED {
-		//返回值为200，UE Context包含PDU Session Contexts，不包含SeafData
+
 		if handler2.GetAMFUe(ueContextId, ueContextTransferReqData.AccessType) == nil {
 			problemDetails := models2.ProblemDetails{Cause: "CONTEXT_NOT_FOUND"}
 			return c.JSON(http.StatusNotFound, problemDetails)
