@@ -1,15 +1,16 @@
 package handler
 
-/********************************
-**             概要             **
-**  处理N2 Pdu Session Request  **
-*********************************/
+/***********************************
+**             Abstract           **
+**  Handle N2 Pdu Session Request **
+************************************/
 
 /********************************
-**             标准流程          **
-**       Pdu会话建立 step 12     **
-**     N2 Pdu Session Request   **
-**           AMF--->RAN         **
+**       Standard procedure    **
+**   Pdu Session Establishment **
+**           step 12           **
+**     N2 Pdu Session Request  **
+**           AMF--->RAN        **
 *********************************/
 import (
 	"bytes"
@@ -22,8 +23,6 @@ import (
 	"source/skl6g/nf_services/amf/models"
 )
 
-//HandleN2PduSession customized
-//功能:处理N2PduSession
 func HandleN2PduSession(N1N2MessageTransferReqData models.N1N2MessageTransferReqData, ueContextId string) {
 	Logger.Info("[AMF]Send N2 Message Transfer Request")
 	var N2PduSessionRequest = models.N2PduSessionRequest{
