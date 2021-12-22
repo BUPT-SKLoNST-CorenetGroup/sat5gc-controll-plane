@@ -52,7 +52,7 @@ void * getPDUSessionResourceSetupResponseProtocolIE(SuccessfulOutcome_t *msg,Pro
 
 long getInitiatingMessageProcedureCode(NGAP_PDU_t *pdu) {
     if(pdu == NULL) {
-        printf("ERROR: getInitiatingMessageProcedureCode, pdu decode error");
+        printf("ERROR: getInitiatingMessageProcedureCode, pdu decode error\n");
         return -1;
     }
     long procedureCode = (long)pdu->choice.initiatingMessage->procedureCode;
@@ -60,7 +60,6 @@ long getInitiatingMessageProcedureCode(NGAP_PDU_t *pdu) {
     return procedureCode;
 }
 
-//todo
 long getSuccessfulOutcomeProcedureCode(NGAP_PDU_t *pdu) {
     return 1;
 }
@@ -69,43 +68,42 @@ int getPduPresent(NGAP_PDU_t *pdu) {
     return (int)pdu->present;
 }
 
-//zbw add
+
 //NGSetupRequest
 ngap_PLMNIDENTITY *getNGSetupRequest_GlobalGNBID_PLMNIdentity(NGAP_PDU_t *pdu) {
     ngap_PLMNIDENTITY* result = (ngap_PLMNIDENTITY*)calloc(1, sizeof(ngap_PLMNIDENTITY));
     result->MCC = 0;
     result->MNC = 0;
     if(pdu == NULL) {
-        printf("ERROR: getGlobalGNBID_PLMNIdentity, pdu decode error");
+        printf("ERROR: getGlobalGNBID_PLMNIdentity, pdu decode error\n");
         return result;
     }
 
     GlobalRANNodeID_t *globalRANNodeID = (GlobalRANNodeID_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_GlobalRANNodeID);
     if(globalRANNodeID == NULL) {
-        printf("ERROR: getGlobalGNBID_PLMNIdentity");
+        printf("ERROR: getGlobalGNBID_PLMNIdentity\n");
         return result;
     }
     GlobalGNB_ID_t* globalGNB_ID =  globalRANNodeID->choice.globalGNB_ID;
-    //result = (unsigned char *)calloc(globalGNB_ID->gNB_ID.choice.gNB_ID.size, sizeof(unsigned char));
     result = getPlmnIdentity(&globalGNB_ID->pLMNIdentity);
     return result;
 }
 
 BIT_STRING_t *getNGSetupRequest_GlobalGNBID_gnbId(NGAP_PDU_t *pdu) {
-    BIT_STRING_t * result;  //gnb id 应该是22-32个bit，咱们就暂时定为32吧
+    BIT_STRING_t * result;  //gnb id is 32 bit now
     if(pdu == NULL) {
-        printf("ERROR: getGlobalGNBID_gnbId, pdu decode error");
+        printf("ERROR: getGlobalGNBID_gnbId, pdu decode error\n");
         return NULL;
     }
     GlobalRANNodeID_t *globalRANNodeID = (GlobalRANNodeID_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_GlobalRANNodeID);
     if(globalRANNodeID == NULL) {
-        printf("ERROR: getGlobalGNBID_gnbId");
+        printf("ERROR: getGlobalGNBID_gnbId\n");
         return NULL;
     }
     GlobalGNB_ID_t * globalGNB_ID = globalRANNodeID->choice.globalGNB_ID;
     
     if(globalGNB_ID->gNB_ID.choice.gNB_ID.size < 3) {
-        printf("ERROR: getGlobalGNBID_gnbId, gnb-id size error");
+        printf("ERROR: getGlobalGNBID_gnbId, gnb-id size error\n");
         return NULL;
     }
     result = &globalGNB_ID->gNB_ID.choice.gNB_ID;
@@ -114,22 +112,21 @@ BIT_STRING_t *getNGSetupRequest_GlobalGNBID_gnbId(NGAP_PDU_t *pdu) {
 
 PLMNIdentity_t *getNGSetupRequest_GlobalGNBID_gnbIdtest(NGAP_PDU_t *pdu) {
     if(pdu == NULL) {
-        printf("ERROR: getGlobalGNBID_gnbId, pdu decode error");
+        printf("ERROR: getGlobalGNBID_gnbId, pdu decode error\n");
         return NULL;
     }
     GlobalRANNodeID_t *globalRANNodeID = (GlobalRANNodeID_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_GlobalRANNodeID);
     if(globalRANNodeID == NULL) {
-        printf("ERROR: getGlobalGNBID_gnbId");
+        printf("ERROR: getGlobalGNBID_gnbId\n");
         return NULL;
     }
     return &globalRANNodeID->choice.globalGNB_ID->pLMNIdentity;
 }
 
-//zbw add
 SupportedTAList_t *getNGSetupRequest_SupportedTAList(NGAP_PDU_t *pdu){
     SupportedTAList_t *supportedTAList = (SupportedTAList_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_SupportedTAList);
     if(supportedTAList == NULL) {
-        printf("ERROR: supportedTAList");
+        printf("ERROR: supportedTAList\n");
         return NULL;
     }
     return supportedTAList;
@@ -137,7 +134,6 @@ SupportedTAList_t *getNGSetupRequest_SupportedTAList(NGAP_PDU_t *pdu){
 
 
 //InitialUEMessage
-//zbw add
 RAN_UE_NGAP_ID_t *getInitialUEMessage_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu){
     if(pdu == NULL) {
         printf("ERROR: getInitialUEMessage_RAN_UE_NGAP_ID, pdu decode error\n");
@@ -151,7 +147,7 @@ RAN_UE_NGAP_ID_t *getInitialUEMessage_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu){
     return RAN_UE_NGAP_ID;
 }
 
-//zbw add
+
 NAS_PDU_t *getInitialUEMessage_NAS_PDU(NGAP_PDU_t *pdu){
     if(pdu == NULL) {
         printf("ERROR: getInitialUEMessage_NAS_PDU, pdu decode error\n");
@@ -165,7 +161,7 @@ NAS_PDU_t *getInitialUEMessage_NAS_PDU(NGAP_PDU_t *pdu){
     return NAS_PDU;
 }
 
-//zbw add
+
 UserLocationInformationNR_t *getInitialUEMessage_UserLocationInformationNR(NGAP_PDU_t *pdu){
     if(pdu == NULL) {
         printf("ERROR: getInitialUEMessage_UserLocationInformationNR, pdu decode error\n");
@@ -180,7 +176,7 @@ UserLocationInformationNR_t *getInitialUEMessage_UserLocationInformationNR(NGAP_
     return UserLocationInformationNR;
 }
 
-//zbw add
+
 RRCEstablishmentCause_t *getInitialUEMessage_RRCEstablishmentCause(NGAP_PDU_t *pdu){
     if(pdu == NULL) {
         printf("ERROR: getInitialUEMessage_RRCEstablishmentCause, pdu decode error\n");
@@ -194,7 +190,7 @@ RRCEstablishmentCause_t *getInitialUEMessage_RRCEstablishmentCause(NGAP_PDU_t *p
     return RRCEstablishmentCause;
 }
 
-//zbw add
+
 UEContextRequest_t *getInitialUEMessage_UEContextRequest(NGAP_PDU_t *pdu){
     if(pdu == NULL) {
         printf("ERROR: getInitialUEMessage_UEContextRequest, pdu decode error\n");
@@ -212,12 +208,12 @@ UEContextRequest_t *getInitialUEMessage_UEContextRequest(NGAP_PDU_t *pdu){
 //NGSetupRequest
 RANNodeName_t *getNGSetupRequest_RANNodeName_ranNodeName(NGAP_PDU_t *pdu){
     if(pdu == NULL) {
-        printf("ERROR: getNGSetupRequest_RANNodeName_ranNodeName, pdu decode error");
+        printf("ERROR: getNGSetupRequest_RANNodeName_ranNodeName, pdu decode error\n");
         return NULL;
     }
     RANNodeName_t * result = (RANNodeName_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_RANNodeName);
     if(result == NULL){
-        printf("ERROR: getNGSetupRequest_RANNodeName_ranNodeName");
+        printf("ERROR: getNGSetupRequest_RANNodeName_ranNodeName\n");
         return result;
     }
     return result;
@@ -225,12 +221,12 @@ RANNodeName_t *getNGSetupRequest_RANNodeName_ranNodeName(NGAP_PDU_t *pdu){
 
 PagingDRX_t *getNGSetupRequest_PagingDRX_pagingDRX(NGAP_PDU_t *pdu){
     if(pdu == NULL) {
-        printf("ERROR: getNGSetupRequest_PagingDRX_pagingDRX, pdu decode error");
+        printf("ERROR: getNGSetupRequest_PagingDRX_pagingDRX, pdu decode error\n");
         return NULL;
     }
     PagingDRX_t * result = (PagingDRX_t *)getNGSetupRequestProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_DefaultPagingDRX);
     if(result == NULL){
-        printf("ERROR: getNGSetupRequest_PagingDRX_pagingDRX");
+        printf("ERROR: getNGSetupRequest_PagingDRX_pagingDRX\n");
         return result;
     }
     return result;
@@ -241,12 +237,12 @@ PagingDRX_t *getNGSetupRequest_PagingDRX_pagingDRX(NGAP_PDU_t *pdu){
 
 TimeStamp_t *getUplinkNASTransport_tAI_timeStamp(NGAP_PDU_t *pdu){
     if(pdu == NULL){
-        printf("ERROR: getUplinkNASTransport_tAI_timeStamp, pdu decode error");
+        printf("ERROR: getUplinkNASTransport_tAI_timeStamp, pdu decode error\n");
         return NULL;
     }
     UserLocationInformation_t *userLocationInformation = (UserLocationInformation_t *) getUplinkNASTransportProtocolIE(pdu->choice.initiatingMessage,ProtocolIE_ID_id_UserLocationInformation);
     if(userLocationInformation == NULL){
-        printf("ERROR: getUplinkNASTransport_tAI_timeStamp");
+        printf("ERROR: getUplinkNASTransport_tAI_timeStamp\n");
         return NULL;
     }
     return userLocationInformation->choice.userLocationInformationNR->timeStamp;
@@ -254,12 +250,12 @@ TimeStamp_t *getUplinkNASTransport_tAI_timeStamp(NGAP_PDU_t *pdu){
 
 TAC_t *getUplinkNASTransport_tAI_tAC(NGAP_PDU_t *pdu){
     if(pdu == NULL){
-        printf("ERROR: getUplinkNASTransport_tAI_timeStamp, pdu decode error");
+        printf("ERROR: getUplinkNASTransport_tAI_timeStamp, pdu decode error\n");
         return NULL;
     }
     UserLocationInformation_t *userLocationInformation = (UserLocationInformation_t *) getUplinkNASTransportProtocolIE(pdu->choice.initiatingMessage,ProtocolIE_ID_id_UserLocationInformation);
     if(userLocationInformation == NULL){
-        printf("ERROR: getUplinkNASTransport_tAI_timeStamp");
+        printf("ERROR: getUplinkNASTransport_tAI_timeStamp\n");
         return NULL;
     }
     return &userLocationInformation->choice.userLocationInformationNR->tAI.tAC;
@@ -267,12 +263,12 @@ TAC_t *getUplinkNASTransport_tAI_tAC(NGAP_PDU_t *pdu){
 
 PLMNIdentity_t *getUplinkNASTransport_tAI_PLMNIdentity(NGAP_PDU_t *pdu){
     if(pdu == NULL){
-        printf("ERROR: getUplinkNASTransport_tAI_PLMNIdentity, pdu decode error");
+        printf("ERROR: getUplinkNASTransport_tAI_PLMNIdentity, pdu decode error\n");
         return NULL;
     }
     UserLocationInformation_t *userLocationInformation = (UserLocationInformation_t *) getUplinkNASTransportProtocolIE(pdu->choice.initiatingMessage,ProtocolIE_ID_id_UserLocationInformation);
     if(userLocationInformation == NULL){
-        printf("ERROR: getUplinkNASTransport_tAI_PLMNIdentity");
+        printf("ERROR: getUplinkNASTransport_tAI_PLMNIdentity\n");
         return NULL;
     }
     return &userLocationInformation->choice.userLocationInformationNR->tAI.pLMNIdentity;
@@ -280,12 +276,12 @@ PLMNIdentity_t *getUplinkNASTransport_tAI_PLMNIdentity(NGAP_PDU_t *pdu){
 
 NRCellIdentity_t *getUplinkNASTransport_nr_CGI_nRCell(NGAP_PDU_t *pdu){
     if(pdu==NULL){
-        printf("ERROR: getUplinkNASTransport_nr_CGI_nRCell, pdu decode error");
+        printf("ERROR: getUplinkNASTransport_nr_CGI_nRCell, pdu decode error\n");
         return NULL;
     }
     UserLocationInformation_t *userLocationInformation = (UserLocationInformation_t *) getUplinkNASTransportProtocolIE(pdu->choice.initiatingMessage,ProtocolIE_ID_id_UserLocationInformation);
     if(userLocationInformation == NULL){
-        printf("ERROR: getUplinkNASTransport_nr_CGI");
+        printf("ERROR: getUplinkNASTransport_nr_CGI\n");
         return NULL;
     }
     return &userLocationInformation->choice.userLocationInformationNR->nR_CGI.nRCellIdentity;
@@ -293,12 +289,12 @@ NRCellIdentity_t *getUplinkNASTransport_nr_CGI_nRCell(NGAP_PDU_t *pdu){
 
 PLMNIdentity_t *getUplinkNASTransport_nr_CGI(NGAP_PDU_t *pdu){
     if(pdu == NULL){
-        printf("ERROR: getUplinkNASTransport_nr_CGI, pdu decode error");
+        printf("ERROR: getUplinkNASTransport_nr_CGI, pdu decode error\n");
         return NULL;
     }
     UserLocationInformation_t *userLocationInformation = (UserLocationInformation_t *) getUplinkNASTransportProtocolIE(pdu->choice.initiatingMessage,ProtocolIE_ID_id_UserLocationInformation);
     if(userLocationInformation == NULL){
-        printf("ERROR: getUplinkNASTransport_nr_CGI");
+        printf("ERROR: getUplinkNASTransport_nr_CGI\n");
         return NULL;
     }
     return &userLocationInformation->choice.userLocationInformationNR->nR_CGI.pLMNIdentity;
@@ -306,25 +302,25 @@ PLMNIdentity_t *getUplinkNASTransport_nr_CGI(NGAP_PDU_t *pdu){
 
 NAS_PDU_t *getUplinkNASTransport_NAS_PDU(NGAP_PDU_t *pdu){ //OCTET_STRING_t -> uint8 buff
     if(pdu == NULL){
-        printf("ERROR: getUplinkNASTransport_NAS_PDU, pdu decode error");
+        printf("ERROR: getUplinkNASTransport_NAS_PDU, pdu decode error\n");
         return NULL;
     }
     NAS_PDU_t *result = (NAS_PDU_t *) getUplinkNASTransportProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_NAS_PDU);
     if(result == NULL){
-        printf("ERROR: getUplinkNASTransport_NAS_PDU");
+        printf("ERROR: getUplinkNASTransport_NAS_PDU\n");
         return result;
     }
     return result;
 }
 
-RAN_UE_NGAP_ID_t *getUplinkNASTransport_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu){ //unsigned long
+RAN_UE_NGAP_ID_t *getUplinkNASTransport_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu){
     if(pdu == NULL){
-        printf("ERROR: getUplinkNASTransport_RAN_UE_NGAP_ID, pdu decode error");
+        printf("ERROR: getUplinkNASTransport_RAN_UE_NGAP_ID, pdu decode error\n");
         return NULL;
     }
     RAN_UE_NGAP_ID_t *result = (RAN_UE_NGAP_ID_t *) getUplinkNASTransportProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_RAN_UE_NGAP_ID);
     if(result == NULL){
-        printf("ERROR: getUplinkNASTransport_RAN_UE_NGAP_ID");
+        printf("ERROR: getUplinkNASTransport_RAN_UE_NGAP_ID\n");
         return result;
     }
     return result;
@@ -332,12 +328,12 @@ RAN_UE_NGAP_ID_t *getUplinkNASTransport_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu){ //unsig
 
 AMF_UE_NGAP_ID_t *getUplinkNASTransport_AMF_UE_NGAP_ID(NGAP_PDU_t *pdu){
     if(pdu == NULL){
-        printf("ERROR: getUplinkNASTransport_AMF_UE_NGAP_ID, pdu decode error");
+        printf("ERROR: getUplinkNASTransport_AMF_UE_NGAP_ID, pdu decode error\n");
         return NULL;
     }
     AMF_UE_NGAP_ID_t *result = (AMF_UE_NGAP_ID_t *)getUplinkNASTransportProtocolIE(pdu->choice.initiatingMessage, ProtocolIE_ID_id_AMF_UE_NGAP_ID);
     if(result == NULL){
-        printf("ERROR: getUplinkNASTransport_AMF_UE_NGAP_ID");
+        printf("ERROR: getUplinkNASTransport_AMF_UE_NGAP_ID\n");
         return result;
     }
     return result;
@@ -347,12 +343,12 @@ AMF_UE_NGAP_ID_t *getUplinkNASTransport_AMF_UE_NGAP_ID(NGAP_PDU_t *pdu){
 
 RAN_UE_NGAP_ID_t *getInitialContextResponse_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu){
     if(pdu == NULL) {
-        printf("ERROR: getInitialContextResponse_RAN_UE_NGAP_ID, pdu decode error");
+        printf("ERROR: getInitialContextResponse_RAN_UE_NGAP_ID, pdu decode error\n");
         return NULL;
     }
     RAN_UE_NGAP_ID_t *result = (RAN_UE_NGAP_ID_t *) getInitialContextResponseProtocolIE(pdu->choice.successfulOutcome, ProtocolIE_ID_id_RAN_UE_NGAP_ID);
     if(result == NULL){
-        printf("ERROR: getInitialContextResponse_RAN_UE_NGAP_ID");
+        printf("ERROR: getInitialContextResponse_RAN_UE_NGAP_ID\n");
         return result;
     }
     return result;
@@ -360,28 +356,27 @@ RAN_UE_NGAP_ID_t *getInitialContextResponse_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu){
 
 AMF_UE_NGAP_ID_t  *getInitialContextResponse_AMF_UE_NGAP_ID(NGAP_PDU_t *pdu){
     if(pdu == NULL) {
-        printf("ERROR: getInitialContextResponse_AMF_UE_NGAP_ID, pdu decode error");
+        printf("ERROR: getInitialContextResponse_AMF_UE_NGAP_ID, pdu decode error\n");
         return NULL;
     }
     AMF_UE_NGAP_ID_t *result=(AMF_UE_NGAP_ID_t *) getInitialContextResponseProtocolIE(pdu->choice.successfulOutcome, ProtocolIE_ID_id_AMF_UE_NGAP_ID);
     if(result == NULL){
-        printf("ERROR: getInitialContextResponse_AMF_UE_NGAP_ID");
+        printf("ERROR: getInitialContextResponse_AMF_UE_NGAP_ID\n");
         return result;
     }
     return result;
 }
 
 //PDUSessionResourceSetupResponse
-//拿出List中对应pos的值
 
 int getPDUSessionResourceSetupResponse_PDUSessionResourceSetupListSURes_count(NGAP_PDU_t *pdu) {
     if(pdu == NULL) {
-        printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionResourceSetupListSURes_count, pdu decode error");
+        printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionResourceSetupListSURes_count, pdu decode error\n");
         return 0;
     }
     PDUSessionResourceSetupListSURes_t *pduSessionResourceSetupListSuRes = (PDUSessionResourceSetupListSURes_t *) getPDUSessionResourceSetupResponseProtocolIE(pdu->choice.successfulOutcome, ProtocolIE_ID_id_PDUSessionResourceSetupListSURes);
     if(pduSessionResourceSetupListSuRes == NULL){
-        printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionResourceSetupListSURes_count pduSessionResourceSetupListSuRes error" );
+        printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionResourceSetupListSURes_count pduSessionResourceSetupListSuRes error\n" );
         return 0;
     }
     return pduSessionResourceSetupListSuRes->list.count;
@@ -389,37 +384,36 @@ int getPDUSessionResourceSetupResponse_PDUSessionResourceSetupListSURes_count(NG
 
 OCTET_STRING_t *getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer(NGAP_PDU_t *pdu, int pos){
     if(pdu == NULL) {
-        printf("ERROR: getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer, pdu decode error");
+        printf("ERROR: getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer, pdu decode error\n");
         return NULL;
     }
     PDUSessionResourceSetupListSURes_t *pduSessionResourceSetupListSuRes = (PDUSessionResourceSetupListSURes_t *) getPDUSessionResourceSetupResponseProtocolIE(pdu->choice.successfulOutcome, ProtocolIE_ID_id_PDUSessionResourceSetupListSURes);
     if(pduSessionResourceSetupListSuRes == NULL){
-        printf("ERROR: getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer pduSessionResourceSetupListSuRes error" );
+        printf("ERROR: getPDUSessionResourceSetupResponse_pDUSessionResourceSetupResponseTransfer pduSessionResourceSetupListSuRes error\n" );
         return NULL;
     }
     PDUSessionResourceSetupItemSURes_t *pduSessionResourceSetupItemSuRes = pduSessionResourceSetupListSuRes->list.array[pos];
     if(pduSessionResourceSetupItemSuRes == NULL){
-        printf("ERROR: getPDUSessionResourceSetupResponse_PpDUSessionResourceSetupResponseTransfer pduSessionResourceSetupItemSuRes error" );
+        printf("ERROR: getPDUSessionResourceSetupResponse_PpDUSessionResourceSetupResponseTransfer pduSessionResourceSetupItemSuRes error\n" );
         return NULL;
     }
     return &pduSessionResourceSetupItemSuRes->pDUSessionResourceSetupResponseTransfer;
 }
 
 
-//拿出List中对应pos的值
 PDUSessionID_t *getPDUSessionResourceSetupResponse_PDUSessionID(NGAP_PDU_t *pdu, int pos){
     if(pdu == NULL) {
-        printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionID, pdu decode error");
+        printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionID, pdu decode error\n");
         return NULL;
     }
     PDUSessionResourceSetupListSURes_t *pduSessionResourceSetupListSuRes = ( PDUSessionResourceSetupListSURes_t *) getPDUSessionResourceSetupResponseProtocolIE(pdu->choice.successfulOutcome, ProtocolIE_ID_id_PDUSessionResourceSetupListSURes);
     if(pduSessionResourceSetupListSuRes == NULL){
-        printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionID pduSessionResourceSetupListSuRes error" );
+        printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionID pduSessionResourceSetupListSuRes error\n" );
         return NULL;
     }
     PDUSessionResourceSetupItemSURes_t *pduSessionResourceSetupItemSuRes = pduSessionResourceSetupListSuRes->list.array[pos];
     if(pduSessionResourceSetupItemSuRes == NULL){
-        printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionID pduSessionResourceSetupItemSuRes error" );
+        printf("ERROR: getPDUSessionResourceSetupResponse_PDUSessionID pduSessionResourceSetupItemSuRes error\n" );
         return NULL;
     }
     return &pduSessionResourceSetupItemSuRes->pDUSessionID;
@@ -427,12 +421,12 @@ PDUSessionID_t *getPDUSessionResourceSetupResponse_PDUSessionID(NGAP_PDU_t *pdu,
 
 RAN_UE_NGAP_ID_t *getPDUSessionResourceSetupResponse_RAN_UE_NGAP_ID(NGAP_PDU_t *pdu){
     if(pdu == NULL) {
-        printf("ERROR: getPDUSessionResourceSetupResponse_RAN_UE_NGAP_ID, pdu decode error");
+        printf("ERROR: getPDUSessionResourceSetupResponse_RAN_UE_NGAP_ID, pdu decode error\n");
         return NULL;
     }
     RAN_UE_NGAP_ID_t *result = (RAN_UE_NGAP_ID_t *) getPDUSessionResourceSetupResponseProtocolIE(pdu->choice.successfulOutcome, ProtocolIE_ID_id_RAN_UE_NGAP_ID);
     if(result == NULL){
-        printf("ERROR: getPDUSessionResourceSetupResponse_RAN_UE_NGAP_ID");
+        printf("ERROR: getPDUSessionResourceSetupResponse_RAN_UE_NGAP_ID\n");
         return result;
     }
     return result;
@@ -440,12 +434,12 @@ RAN_UE_NGAP_ID_t *getPDUSessionResourceSetupResponse_RAN_UE_NGAP_ID(NGAP_PDU_t *
 
 AMF_UE_NGAP_ID_t *getPDUSessionResourceSetupResponse_AMF_UE_NGAP_ID(NGAP_PDU_t *pdu){
     if(pdu == NULL) {
-        printf("ERROR: getPDUSessionResourceSetupResponse_AMF_UE_NGAP_ID, pdu decode error");
+        printf("ERROR: getPDUSessionResourceSetupResponse_AMF_UE_NGAP_ID, pdu decode error\n");
         return NULL;
     }
     AMF_UE_NGAP_ID_t *result=(AMF_UE_NGAP_ID_t *) getPDUSessionResourceSetupResponseProtocolIE(pdu->choice.successfulOutcome, ProtocolIE_ID_id_AMF_UE_NGAP_ID);
     if(result == NULL){
-        printf("ERROR: getPDUSessionResourceSetupResponse_AMF_UE_NGAP_ID");
+        printf("ERROR: getPDUSessionResourceSetupResponse_AMF_UE_NGAP_ID\n");
         return result;
     }
     return result;

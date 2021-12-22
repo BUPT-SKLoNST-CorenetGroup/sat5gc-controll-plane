@@ -35,22 +35,19 @@ func HandleSecurityModeComplete(ue *models.AMFUe, accessType models.AccessType, 
 	}
 	//TODO: AMF shall set the NAS COUNTs to zero if horizontal derivation of KAMF is performed
 	if securityModeComplete.hascontainer != false {
-		//AMF 应通过将包含在 NAS 消息容器 IE 中的 REGISTRATION REQUEST 消息视为触发该过程的消息来完成正在进行的注册过程。
-		//，则REGISTRATION REQUEST 消息中包含的 5GMM 能力 IE 指示“支持 S1 模式”并且 AMF 支持 N26 接口，AMF
-		//调用dispatch
-		//nas.Dispatch(ue, accessType, procedureCode, plainMsg)
 		plainMsg2 := (*C.struct_DecodeStruct)(plainMsg)
 		msgType := utils.MessageType(plainMsg2.messageType)
 
-		//todo 根据ue的状态调用对应的handler，如果ue在错误的状态遇到了错误的报文，那么要报错
-		// 在ueNAS状态机中设置一个新的event——RecivedGMMMsg，在这个函数中进行判断当前ue的状态是否正确并根据msg type执行不同操作。
+		//TODO if received messages should not be handled in current UE state, raise errors.
 		switch msgType {
 		case utils.RegistrationRequest:
 			if err := HandleRegistrationRequest(ue, accessType, procedureCode, plainMsg); err != nil {
 				return err
 			}
 		case utils.AuthenticationResponse:
-			HandleAuthenticationResponse(ue, accessType, procedureCode, plainMsg)
+			if err := HandleAuthenticationResponse(ue, accessType, procedureCode, plainMsg); err != nil {
+				return err
+			}
 		case utils.SecurityModeComplete:
 			if err := HandleSecurityModeComplete(ue, accessType, procedureCode, plainMsg); err != nil {
 				return err

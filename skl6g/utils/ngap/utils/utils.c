@@ -3,7 +3,7 @@
 
 void setOctetString(OCTET_STRING_t *result, const char *buf, int len) {
     if (OCTET_STRING_fromBuf(result, buf, len) != 0) {
-        fprintf(stderr, "OCTET_STRING_fromBuf 构造错误");
+        fprintf(stderr, "OCTET_STRING_fromBuf format error\n");
     }
 }
 
@@ -46,11 +46,11 @@ int setPlmnIdentity(OCTET_STRING_t *result, const char *MCC, size_t MCCLen, cons
         octet3 = mnc[0];
         octet3 = mnc[1] << 4 | octet3;
     } else {
-        fprintf(stderr, "错误的MNC");
+        fprintf(stderr, "MNC error\n");
     }
     uint8_t buffer[3] = {octet1, octet2, octet3};
     if (OCTET_STRING_fromBuf(result, buffer, 3) == -1) {
-        fprintf(stderr, "OCTET_STRING_fromBuf失败");
+        fprintf(stderr, "OCTET_STRING_fromBuf failure\n");
     }
     return 1;
 }
@@ -82,7 +82,7 @@ int setAmfPointer(BIT_STRING_t *result, int amfPointer) {
 
 int setSd(OCTET_STRING_t *result, const char *sd, int sdLen) {
     if (sdLen != 6) {
-        fprintf(stderr, "sd长度错误，应为6");
+        fprintf(stderr, "sd length error, should be 6\n");
     }
     uint8_t octet1 = 0;
     uint8_t octet2 = 0;
@@ -96,7 +96,7 @@ int setSd(OCTET_STRING_t *result, const char *sd, int sdLen) {
         } else if (sd[i] >= '0' && sd[i] <= '9') {
             tempSst[i] = sd[i] - '0';
         } else {
-            fprintf(stderr, "错误的sd输入");
+            fprintf(stderr, "error sd\n");
         }
     }
     octet1 = (tempSst[0] | octet1) << 4;
@@ -107,14 +107,14 @@ int setSd(OCTET_STRING_t *result, const char *sd, int sdLen) {
     octet3 = octet3 | tempSst[5];
     uint8_t buffer[3] = {octet1, octet2, octet3};
     if (OCTET_STRING_fromBuf(result, buffer, 3) == -1) {
-        fprintf(stderr, "OCTET_STRING_fromBuf失败");
+        fprintf(stderr, "OCTET_STRING_fromBuf failed\n");
     }
     return 1;
 }
 
 int setSst(OCTET_STRING_t *result, const char *sst, int sdLen) {
     if (sdLen != 2) {
-        fprintf(stderr, "sst长度错误，应为2");
+        fprintf(stderr, "sst length error, should be 2\n");
     }
     uint8_t octet1 = 0;
     int tempSd[2];
@@ -126,13 +126,13 @@ int setSst(OCTET_STRING_t *result, const char *sst, int sdLen) {
         } else if (sst[i] >= '0' && sst[i] <= '9') {
             tempSd[i] = sst[i] - '0';
         } else {
-            fprintf(stderr, "错误的sst输入");
+            fprintf(stderr, "error sst\n");
         }
     }
     octet1 = (tempSd[0] | octet1) << 4;
     octet1 = octet1 | tempSd[1];
     if (OCTET_STRING_fromBuf(result, &octet1, 1) == -1) {
-        fprintf(stderr, "OCTET_STRING_fromBuf失败");
+        fprintf(stderr, "OCTET_STRING_fromBuf failed\n");
     }
     return 2;
 }
@@ -211,7 +211,6 @@ int setEUTRAIntegrityProtectionAlgorithms(BIT_STRING_t *result, int EIA1, int EI
     return 1;
 }
 
-//依次复制
 int setSecurityKey(BIT_STRING_t *result, uint8_t *securitykey) {
     result->buf = (uint8_t *) calloc(32, sizeof(uint8_t));
     for(int i = 0; i < 32; i++) {
@@ -222,7 +221,6 @@ int setSecurityKey(BIT_STRING_t *result, uint8_t *securitykey) {
     return 1;
 }
 
-//最高位在buf[0]
 int setMaskedIMEISV(BIT_STRING_t *result, uint64_t MaskedIMEISV) {
     result->buf = (uint8_t *) calloc(8, sizeof(uint8_t));
     for(int i = 7; i >= 0; i--) {
@@ -244,7 +242,6 @@ int ipv42BIT_STRING_t(BIT_STRING_t *result, const uint8_t *ipv4) {
     return 1;
 }
 
-//从OCTET_STRING中提取plmnidentity
 ngap_PLMNIDENTITY* getPlmnIdentity(OCTET_STRING_t *result){
     int MCCLen = 3;
     int MNCLen;
@@ -286,12 +283,12 @@ int setTransportLayerAddress(TransportLayerAddress_t *transportLayerAddress, con
 
 int setGTPTEID(OCTET_STRING_t *result, const uint8_t *gtpTEID, int len) {
     if(len != 4) {
-        fprintf(stderr, "gtpTEID格式错误");
+        fprintf(stderr, "gtpTEID format error\n");
         return -1;
     }
 
     if(OCTET_STRING_fromBuf(result, gtpTEID, 4) == -1) {
-        fprintf(stderr, "OCTET_STRING_fromBuf失败");
+        fprintf(stderr, "OCTET_STRING_fromBuf failed");
     }
     return 1;
 }

@@ -476,7 +476,7 @@ void ieNSSAIEncode(char** stream, struct NSSAI *requestedNSSAI){
     uint8_t snssai_length = requestedNSSAI->S_length;
     **stream = snssai_length;
     (*stream)++;
-//直接定义SSNASI长度为4来进行编码
+//SSNASI length is 4
     **stream = (uint8_t)((0xFF000000 & (requestedNSSAI->SSNASI)) >> 24);
     (*stream) ++;
     **stream = (uint8_t)((0x00FF0000 & (requestedNSSAI->SSNASI)) >> 16);
@@ -640,7 +640,7 @@ void ieAuthenticationParameterAUTNEncode(char** stream, struct AuthenticationPar
 }
 
 
-// TODO
+
 void ieEAPMessageEncode(char** stream, struct EAPMessage *eapMessage){
 
 }
@@ -701,7 +701,7 @@ void ieFiveGSRegistrationResultEncode(char** stream, struct FiveGSRegistrationRe
 
 }
 
-//并不准确，理论上应该是
+
 void ieFiveGSTrackingAreaIdentityListEncode(char** stream, struct FiveGSTrackingAreaIdentityList *fiveGSTrackingAreaIdentityList){
 
     if(fiveGSTrackingAreaIdentityList->ieId != 0x00){

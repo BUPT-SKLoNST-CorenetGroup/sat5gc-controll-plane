@@ -36,7 +36,7 @@ func HandlePDUSessionResourceSetupResponse(ran *models3.AMFRan, pdu unsafe.Point
 		return
 	}
 
-	//todo: 判断 AMFUENGAPID是不是已经在对应的amfran中，如果不在则报错。
+	//todo: check if AMFUENGAPID in amfran
 
 	rANUENGAPID := C.getInitialContextResponse_RAN_UE_NGAP_ID(msg)
 	if rANUENGAPID == nil {
@@ -64,7 +64,6 @@ func HandlePDUSessionResourceSetupResponse(ran *models3.AMFRan, pdu unsafe.Point
 					handler2.Logger.Error("[NGAP]HandleUpdateSMContext error : " + err.Error())
 					return
 				}
-				handler2.Logger.Debug("只是防止未使用的变量错误："+strconv.Itoa(int(PDUSessionID)) + PDUSessionResourceSetupResponseTransfer)
 			}
 
 		}

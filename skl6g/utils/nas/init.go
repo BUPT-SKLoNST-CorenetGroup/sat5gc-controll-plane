@@ -9,7 +9,7 @@ import (
 	"source/skl6g/utils/nas/utils"
 )
 
-//这里的Common Procedure是排除了Auth和SecurityMode的，特指Registered之后的CommonProcedure
+//Common Procedure not concluded Auth and SecurityMode
 
 func InitUEFSM(ue *models.AMFUe) {
 	ue.NASFSM = fsm.NewFSM(
@@ -66,14 +66,10 @@ func Recive5GMMMessage(event *fsm.Event) {
 
 func beforeStartAuth(event *fsm.Event) {
 
-	//ue := event.Args[0].(*models.AMFUe)
-
 }
 
 func startAuth(event *fsm.Event) {
 	ue := event.Args[0].(*models.AMFUe)
-	//oldState := event.Args[1].(string)
-	//messageType := event.Args[2].(utils.MessageType)
 	// Check whether UE has SUCI and SUPI
 	if ue.Supi != "" || len(ue.Suci) != 0 {
 		AMFHandler.Logger.Debug("UE has SUCI / SUPI")
@@ -83,7 +79,6 @@ func startAuth(event *fsm.Event) {
 	} else {
 		// Request UE's SUCI by sending identity request
 	}
-	//
 	ue.ABBA = []uint8{0x00, 0x00} // set ABBA value as described at TS 33.501 Annex A.7.1
 	if ue.AccessType[models.G3PP_ACCESS] {
 		message.SendAuthenticationRequest(ue, models.G3PP_ACCESS)
@@ -98,7 +93,6 @@ func startSecurityMode(event *fsm.Event) {
 	ue := event.Args[0].(*models.AMFUe)
 	if ue.SecurityContextIsValid() {
 		AMFHandler.Logger.Debug("UE has a valid security context - skip security mode control procedure")
-		// todo 这是错的
 		ue.NASFSM.Event("securityModeSuccess", ue, ue.NASFSM.Current())
 	} else {
 		// Select enc/int algorithm based on ue security capability & amf's policy,
@@ -115,7 +109,6 @@ func securityModeSuccess(event *fsm.Event) {
 }
 
 func AuthSuccess(event *fsm.Event) {
-	//ue := event.Args[0].(*models.AMFUe)
 	AMFHandler.Logger.Debug("[NAS]AuthSuccess")
 }
 
@@ -126,23 +119,16 @@ func initRegistrationSuccess(event *fsm.Event) {
 		AMFHandler.Logger.Error("[NAS]FSM获取ue context错误")
 		return
 	}
-	//var oldState string
-	//if oldState, OK := event.Args[1].(string); !OK {
-	//	AMFHandler.Logger.Error("[NAS]FSM获取old state错误")
-	//	return
-	//}
-	//todo Timer设置
+
+	//TODO set Timers
 	if ue.AccessType[models.G3PP_ACCESS] {
 		message.SendRegistrationAccept(ue, models.G3PP_ACCESS)
-	} else {
-		//todo non 3gpp的情况
 	}
 
 }
 
 func commonProcedureReq(event *fsm.Event) {
 	ue := event.Args[0].(*models.AMFUe)
-	//oldState := event.Args[1].(string)
 	messageType := event.Args[2].(utils.MessageType)
 	switch messageType {
 	case utils.ULNASTransport:

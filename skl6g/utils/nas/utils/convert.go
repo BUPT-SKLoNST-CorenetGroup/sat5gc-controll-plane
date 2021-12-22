@@ -4,8 +4,6 @@ import (
 	"strconv"
 )
 
-/* 根据nasMessage.h做的各种转换 */
-//string类型的MCC和MNC转换为对应格式的3个byte
 func SetPlmn(MCC string, MNC string) []byte {
 	MCCLen := len(MCC)
 	MNCLen := len(MNC)
@@ -40,14 +38,11 @@ func SetPlmn(MCC string, MNC string) []byte {
 	return res
 }
 
-//string类型的AMFRegionId转换为对应格式的uint8
 func SetAMFRegionId(amfRegionid string) uint8 {
 	id, _ := strconv.Atoi(amfRegionid)
 	return uint8(id)
 }
 
-//string类型的AMFSetId转换为对应格式的uint16
-//todo 确认编码格式是不是这样的
 func SetAMFSetId(amfSetId string, amfPointer string) uint16 {
 	id, _ := strconv.Atoi(amfSetId)
 	res := uint16(id)
@@ -58,8 +53,6 @@ func SetAMFSetId(amfSetId string, amfPointer string) uint16 {
 	return res
 }
 
-//string类型的AMFPointer转换为对应格式的uint8
-//todo 确认编码格式是不是这样的
 func SetAMFPointer(amfPointer string, amfSetId string) uint8 {
 	id, _ := strconv.Atoi(amfSetId)
 	res := uint8(id)
@@ -70,13 +63,11 @@ func SetAMFPointer(amfPointer string, amfSetId string) uint8 {
 	return res
 }
 
-//string类型的tmsi转换为对应格式的uint32
 func SetTmsi(tmsi string) uint32 {
 	res, _ := strconv.Atoi(tmsi)
 	return uint32(res)
 }
 
-//string类型的MCC转换为对应格式的uint16
 func SetMCC(mcc string, mnc string) uint16 {
 	temp := SetPlmn(mcc, mnc)
 	var res uint16 = 0
@@ -86,7 +77,6 @@ func SetMCC(mcc string, mnc string) uint16 {
 	return res
 }
 
-//string类型的MNC转换为对应格式的uint16
 func SetMNC(mcc string, mnc string) uint16 {
 	temp := SetPlmn(mcc, mnc)
 	var res uint16 = 0

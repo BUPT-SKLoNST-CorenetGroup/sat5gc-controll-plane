@@ -17,7 +17,6 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"source/skl6g/nf_services/amf/models"
 	"source/skl6g/nf_services/amf/namf_communication/handler"
 	"strconv"
@@ -25,9 +24,8 @@ import (
 	"unsafe"
 )
 
-//todo: 部分从AMFcontext中获取,有时间再改
 func BuildNGSetupResponse() ([]byte, error) {
-	var amfName string = handler.AMFContext.Name // "AMF"
+	var amfName string = handler.AMFContext.Name // "AMF" for default
 	var plmnidentity1 [1]C.struct_ngap_PLMNIDENTITY
 	plmnidentity1[0].MCC = C.CString(handler.AMFContext.ServedGUAMIList[0].PlmnId.Mcc)
 	plmnidentity1[0].MCCLen = 3
@@ -48,9 +46,9 @@ func BuildNGSetupResponse() ([]byte, error) {
 	plmnidentity2[0].MNCLen = 2
 	plmnidentity2[0].MNC = C.CString(handler.AMFContext.PlmnSupportList[0].PlmnId.Mnc)
 
+	//hardcode now
 	var plmnSupport_sliceSupportLen = [1]C.int{2}
 	var nssai1 C.struct_ngap_NSSAI
-	//todo : int32 转换成对应的string，当时定义的有问题……
 	nssai1.SST = C.CString("01")
 	nssai1.SSTLen = 2
 	nssai1.SD = C.CString("010203")
@@ -75,14 +73,12 @@ func BuildNGSetupResponse() ([]byte, error) {
 	if buffer == nil {
 		return nil, errors.New("encode error")
 	}
-	//fmt.Printf("%x", C.GoBytes(unsafe.Pointer(buffer), 53))
 
 	msg := C.GoBytes(unsafe.Pointer(buffer), *(*C.int)(unsafe.Pointer(length)))
 	C.free(unsafe.Pointer(buffer))
 	return msg, nil
 }
 
-//todo 构建InitialContextSetupRequest
 func BuildInitialContextSetupRequest(ue *models.AMFUe, accessType models.AccessType, nasMsg []byte) ([]byte, error) {
 	var amfUeNgapId C.long = C.long(ue.AmfUeNgapId)
 	var ranUeNgapId C.ulong = C.ulong(ue.RanUeNgapId)
@@ -100,11 +96,10 @@ func BuildInitialContextSetupRequest(ue *models.AMFUe, accessType models.AccessT
 	var guami_amfSetID C.int = C.int(tmpAmfSetID)
 	var guami_amfPointer C.int = C.int(tmpAmfPointer)
 
-	//todo 这里应该从AMFcontext中获取,目前只获取第一个
+	//todo: get from AMFcontext,but just get the first now
 	amfAllowedNssai := handler.AMFContext.AllowedNssai[0]
 
 	var nssai1 C.struct_ngap_NSSAI
-	//todo : int32 转换成对应的string，当时定义的有问题……
 	tmpSST := strconv.Itoa(int(amfAllowedNssai.Sst))
 	if len(tmpSST) == 1 {
 		tmpSST = "0" + tmpSST
@@ -116,7 +111,7 @@ func BuildInitialContextSetupRequest(ue *models.AMFUe, accessType models.AccessT
 	var allowedNssai = [1]C.struct_ngap_NSSAI{nssai1}
 	var allowedNssaiLen C.int = 1
 
-	//todo 从ue.context中获取
+	//hardcode now
 	var NEA1 C.int = 0
 	var NEA2 C.int = 0
 	var NEA3 C.int = 0
@@ -130,13 +125,12 @@ func BuildInitialContextSetupRequest(ue *models.AMFUe, accessType models.AccessT
 	var EIA2 C.int = 0
 	var EIA3 C.int = 0
 
-	//todo 暂时是定死的，但是不能定死
+	//hardcode now
 	var securityKey = [32]C.uint8_t{0xb1, 0xbc, 0x97, 0xf5, 0x7f, 0x6e, 0x5e, 0xb4, 0x0a, 0xef, 0x75, 0x2c, 0xf3, 0x48, 0xd5,
 		0x4f, 0x3d, 0xca, 0x4b, 0x35, 0xa1, 0x51, 0xbc, 0xfc, 0x34, 0x1c, 0x05, 0x44, 0xa0, 0xad,
 		0x95, 0xc7}
 
-	//id-MobilityRestrictionList
-	//todo 不能定死
+	//hardcode now
 	var plmnIdentity C.struct_ngap_PLMNIDENTITY
 	if accessType == models.G3PP_ACCESS {
 		plmnIdentity.MCC = C.CString("208")
@@ -146,7 +140,6 @@ func BuildInitialContextSetupRequest(ue *models.AMFUe, accessType models.AccessT
 	}
 
 	//masked IMEISV TS 38 413 9.3.1.54; TS 23 003 6.2; TS 23 501 5.9.3
-	//todo 其实不是标准中必须的
 	var maskedIMEISV C.uint64_t
 	if ue.Pei != "" && strings.HasPrefix(ue.Pei, "imeisv") {
 		imeisv := strings.TrimPrefix(ue.Pei, "imeisv-")
@@ -183,19 +176,13 @@ func BuildInitialContextSetupRequest(ue *models.AMFUe, accessType models.AccessT
 	if buffer == nil {
 		return nil, errors.New("encode error")
 	}
-	//fmt.Printf("%x\n", C.GoBytes(unsafe.Pointer(buffer), C.int(*length)))
-	//
-	//fmt.Printf("%x", C.GoBytes(unsafe.Pointer(nasPdu), C.int(len(nasMsg))))
 
 	msg := C.GoBytes(unsafe.Pointer(buffer), *(*C.int)(unsafe.Pointer(length)))
 	C.free(unsafe.Pointer(buffer))
 	return msg, nil
 
-	//tmp := []byte{0x01, 0x02}
-	//return tmp, nil
 }
 
-//DownLink Nas Transport
 func BuildDownLinkNasTransport(ue *models.AMFUe, nasMsg []byte) ([]byte, error) {
 	var amfUeNgapId C.long = C.long(ue.AmfUeNgapId)
 	var ranUeNgapId C.ulong = C.ulong(ue.RanUeNgapId)
@@ -218,12 +205,11 @@ func BuildDownLinkNasTransport(ue *models.AMFUe, nasMsg []byte) ([]byte, error) 
 	return msg, nil
 }
 
-// todo 构建PDUSessionResourceSetupRequest
 func BuildPDUSessionResourceSetupRequest(ue *models.AMFUe, nasMsg []byte) ([]byte, error) {
-	fmt.Println("I am in BuildPDUSessionResourceSetupRequest")
+	//most hardcode now
 	var result *C.OCTET_STRING_t
 	result = (*C.OCTET_STRING_t)(unsafe.Pointer(C.calloc(1, C.sizeof_OCTET_STRING_t)))
-	var transportLayerAddress = [4]C.uint8_t{0x0a, 0xc8, 0xc8, 0x65} //const
+	var transportLayerAddress = [4]C.uint8_t{0x7f, 0x00, 0x00, 0x08} //hardcode now
 	var gtpTEID = [4]C.uint8_t{0, 0, 0, 1}
 
 	var pduSesssionType C.PDUSessionType_t = 0
@@ -239,14 +225,14 @@ func BuildPDUSessionResourceSetupRequest(ue *models.AMFUe, nasMsg []byte) ([]byt
 	preEmptionVulnerability[0] = 0
 	if C.buildPDUSessionResourceSetupRequestTransfer(result, &transportLayerAddress[0], &gtpTEID[0], pduSesssionType,
 		&qosFlowIdentifier[0], &fiveQi[0], &priorityLevelArp[0], &preEmptionCapability[0], &preEmptionVulnerability[0], 1) < 0 {
-		fmt.Println("error")
+		return nil, errors.New("buildPDUSessionResourceSetupRequestTransfer error")
 	}
 
 	var amfUeNgapId C.long = 1
 	var ranUeNgapId C.ulong = 1
 	var pduSessionId [1]C.long
 	pduSessionId[0] = 1
-	pDUSessionNAS_PDU := [1]*C.char{} //const
+	pDUSessionNAS_PDU := [1]*C.char{} //hardcode now
 	pDUSessionNAS_PDU[0] = (*C.char)(C.CBytes(nasMsg))
 	var nasLen [1]C.int
 	nasLen[0] = C.int(len(nasMsg))
@@ -260,24 +246,24 @@ func BuildPDUSessionResourceSetupRequest(ue *models.AMFUe, nasMsg []byte) ([]byt
 	snssai[0] = *nssai1
 	var array_transportLayerAddress = C.allocUint8Array(1)
 	*array_transportLayerAddress = &transportLayerAddress[0]
-	//var array_gtpTEID [1]*C.uint8_t
+
 	var array_gtpTEID = C.allocUint8Array(1)
 	*array_gtpTEID = &gtpTEID[0]
 	var array_pduSessionType [1]C.long
 	array_pduSessionType[0] = pduSesssionType
-	//var array_qosFlowIdentifier [1]*C.long
+
 	var array_qosFlowIdentifier = C.allocLongArray(1)
 	*array_qosFlowIdentifier = &qosFlowIdentifier[0]
-	//var array_fiveQI [1]*C.long
+
 	var array_fiveQI = C.allocLongArray(1)
 	*array_fiveQI = &fiveQi[0]
-	//var array_priorityLevelArp [1]*C.long
+
 	var array_priorityLevelArp = C.allocLongArray(1)
 	*array_priorityLevelArp = &priorityLevelArp[0]
-	//var array_preEmptionCapability [1]*C.long
+
 	var array_preEmptionCapability = C.allocLongArray(1)
 	*array_preEmptionCapability = &preEmptionCapability[0]
-	//var array_preEmptionVulnerability [1]*C.long
+
 	var array_preEmptionVulnerability = C.allocLongArray(1)
 	*array_preEmptionVulnerability = &preEmptionVulnerability[0]
 	var qosFlowSetupRequestLen C.int = 1
@@ -299,12 +285,9 @@ func BuildPDUSessionResourceSetupRequest(ue *models.AMFUe, nasMsg []byte) ([]byt
 	if buffer == nil {
 		return nil, errors.New("encode error")
 	}
-	//fmt.Printf("%x", C.GoBytes(unsafe.Pointer(buffer), 53))
 
 	msg := C.GoBytes(unsafe.Pointer(buffer), *(*C.int)(unsafe.Pointer(length)))
 	C.free(unsafe.Pointer(buffer))
 	return msg, nil
 
-	//tmp := []byte{0x01, 0x02}
-	//return tmp, nil
 }

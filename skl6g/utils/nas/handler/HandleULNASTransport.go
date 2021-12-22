@@ -17,10 +17,6 @@ import (
 func HandleULNASTransport(ue *models.AMFUe, accessType models.AccessType, procedureCode unsafe.Pointer, plainMsg unsafe.Pointer) {
 	AMFHandler.Logger.Info("[NAS]handle Registration Request")
 
-	//if ue == nil {
-	//	Logger.NASLogger.Error("[NAS]UE context is nil")
-	//	return nil,errors.New("UE context is nil")
-	//}
 	plainMsg1 := (*C.struct_DecodeStruct)(plainMsg)
 	ulNasTranportMeg := (*C.struct_ParamULNasTransport)(unsafe.Pointer(plainMsg1.paramULNasTransport))
 	nasMessage := nasfunc.NasMessage{
@@ -33,7 +29,7 @@ func HandleULNASTransport(ue *models.AMFUe, accessType models.AccessType, proced
 			Sd:strconv.FormatUint(uint64(ulNasTranportMeg.sd), 10),
 		},
 		Dnn: C.GoStringN(ulNasTranportMeg.dnn,C.int(ulNasTranportMeg.dnnLen)),//internet
-	}//测试通过
+	}
 	fmt.Println(nasMessage)
 	fmt.Println(nasMessage.Snssai.Sst,nasMessage.Snssai.Sd)
 	fmt.Println(ue.NASFSM.Current())

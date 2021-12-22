@@ -1,10 +1,6 @@
 #include"nasDecode.h"
 
-/*
-    TODO:
-    1. case decode 对应补充
-    2. Decode全部测试
-*/
+
 void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *decodebuffer){
     
     if(decodebuffer == NULL){
@@ -21,7 +17,7 @@ void nasMessageDecode(struct EncodeBuffer *encodeBuffer, struct DecodeStruct *de
         //printf("%u", (uint8_t)decodebuffer->messageType);
         //(encodeBuffer->loc)--;
     }
-    //  目前没有cypher验证，只有完整性验证
+    //  no cypher check, only Integrity Check
     else{
         
         if(!IA_5g128aes_Check(encodeBuffer->loc, encodeBuffer->len)){
@@ -797,7 +793,7 @@ void ieRequestTypeDecode(char **stream, struct DecodeStruct *decodeBuffer){
 
 /*
     TODO:
-    1. 完整性校验实现
+    1. Integrity Check
 */
 bool IA_5g128aes_Check(char* data, uint32_t length){
     return true;
