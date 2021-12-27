@@ -41,7 +41,7 @@ func N1N2MessageTransfer(c echo.Context) error {
 	}
 	amfUe3gpp := handler2.GetAMFUe(ueContextId, models2.G3PP_ACCESS)
 	amfUeNon3gpp := handler2.GetAMFUe(ueContextId, models2.NON_3_GPP_ACCESS)
-	/*------------------------------解包------------------------------*/
+	/*------------------------------ioutil------------------------------*/
 	result, err := ioutil.ReadAll(c.Request().Body)
 	if err != nil {
 		handler2.Logger.Fatal("[AMF]Io Util Read All Err", zap.Error(err))
@@ -52,12 +52,7 @@ func N1N2MessageTransfer(c echo.Context) error {
 	}
 	handler2.Logger.Fatal("[AMF]Pdu Session Establishment Step 11:Receive N1N2MessageTransfer Request")
 	var returncode = 200
-	/*-----------------------------------测试----------------------------------*/
-	//N1N2MessageTransferRspData.Cause = models.N1_N2_TRANSFER_INITIATED
-	//fmt.Println("111 return N1N2MessageTransferRspData")
-	//return c.JSON(returncode,N1N2MessageTransferRspData)
-
-	/*-----------------------------------错误处理----------------------------------*/
+	/*-----------------------------------error handler----------------------------------*/
 	if amfUe3gpp != nil &&
 		handler2.AlreadyExistOngoingHigherORSamePriorityPagingProcedure() {
 		returncode = http.StatusConflict
@@ -97,7 +92,7 @@ func N1N2MessageTransfer(c echo.Context) error {
 		return c.JSON(returncode, N1N2MessageTransferError)
 	}
 
-	/*-----------------------------------主逻辑-----------------------------------*/
+	/*-----------------------------------main logic-----------------------------------*/
 	//TS 29.518 5.2.2.3.1.2 2xx Response Cases case A
 	if handler2.GetUEState(amfUe3gpp, "3GPP") == "CM-IDLE" &&
 		amfUe3gpp != nil {
@@ -131,7 +126,7 @@ func N1N2MessageTransfer(c echo.Context) error {
 			handler2.GetUEState(amfUe3gpp, "3GPP") == "CM-CONNECTED" {
 			N1N2MessageTransferRspData.Cause = models2.N1_N2_TRANSFER_INITIATED
 			returncode = http.StatusOK
-			handler2.InitN1NASSMmessageVia3GPPAccess() //通过3GPP接入初始化N1 NAS SM message transfer
+			handler2.InitN1NASSMmessageVia3GPPAccess()
 		} else if handler2.GetUEState(amfUe3gpp, "3GPP") == "CM-CONNECTED" &&
 			handler2.ExecuteNASNotificationProcedure() {
 			N1N2MessageTransferRspData.Cause = models2.ATTEMPTING_TO_REACH_UE
@@ -164,5 +159,3 @@ func N1N2MessageTransfer(c echo.Context) error {
 	handler2.HandleN2PduSession(N1N2MessageTransferReqData, ueContextId)
 	return nil
 }
-
-//
