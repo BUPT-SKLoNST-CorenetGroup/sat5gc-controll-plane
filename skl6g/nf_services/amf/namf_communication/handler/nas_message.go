@@ -6,9 +6,9 @@ package handler
 *******************************/
 
 /****************************************
-**           Standard procedure            **
-**        Pdu Session Establishment        **
-**                  step1                  **
+**           Standard procedure        **
+**        Pdu Session Establishment    **
+**                  step1              **
 **   Pdu Session Establishment Request **
 **                RAN--->AMF           **
 ****************************************/
