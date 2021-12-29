@@ -6,7 +6,7 @@ cp9——General message format and information elements coding
 
 NAS格式使用标准的L3 message 参考：TS 24.007
 
-<img src="images/image-20210521095312707.png" alt="image-20210521095312707" style="zoom:67%;" />
+<img src="/image-20210521095312707.png" alt="image-20210521095312707" style="zoom:67%;" />
 
 NAS message有两种类型，这里考虑第一种
 
