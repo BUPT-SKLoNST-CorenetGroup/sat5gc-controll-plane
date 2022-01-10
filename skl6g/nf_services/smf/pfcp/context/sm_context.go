@@ -16,17 +16,31 @@ type SMContext struct {
 	//Tunnel    *UPTunnel
 	//BPManager *BPManager
 	//NodeID(string form) to PFCP Session Context
+<<<<<<< HEAD
 	PFCPContext map[string]*PFCPSessionContext
 }
 
 func GetSMContextBySEID(SEID uint64) (smContext *SMContext) {
+=======
+	PFCPContext     map[string]*PFCPSessionContext
+
+}
+
+
+func GetSMContextBySEID (SEID uint64) (smContext *SMContext) {
+>>>>>>> smf
 	if value, ok := seidSMContextMap.Load(SEID); ok {
 		smContext = value.(*SMContext)
 	}
 	return
 }
 
+<<<<<<< HEAD
 func NewSMContext(SEID uint64) (sm_context *SMContext) {
+=======
+
+func NewSMContext (SEID uint64) (sm_context *SMContext){
+>>>>>>> smf
 	sm_context = new(SMContext)
 	sm_context.LocalSEID = SEID
 	seidSMContextMap.Store(SEID, sm_context)
@@ -34,6 +48,13 @@ func NewSMContext(SEID uint64) (sm_context *SMContext) {
 	return sm_context
 }
 
+<<<<<<< HEAD
 func BuildGtpsession(smfcontext *PFCPSessionContext, upfcontext *PFCPSessionContext) {
 	log.Printf("gtp build successful!")
 }
+=======
+
+func BuildGtpsession(smfcontext *PFCPSessionContext, upfcontext *PFCPSessionContext){
+	log.Printf("gtp build successful!")
+}
+>>>>>>> smf

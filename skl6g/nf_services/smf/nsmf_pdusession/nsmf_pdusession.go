@@ -12,5 +12,9 @@ func main() {
 	services.Init()
 
 	services.ServicesRouterRegistration(e.Group(""))
+<<<<<<< HEAD
 	e.Start(config.SmfIp + ":8084")
+=======
+	e.Start(config.SmfIp+":8084")
+>>>>>>> smf
 }

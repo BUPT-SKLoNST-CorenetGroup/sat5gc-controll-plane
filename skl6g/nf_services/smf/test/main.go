@@ -34,7 +34,11 @@ func main() {
 	}
 	time.Sleep(time.Second * 10)
 	if upf.UPFStatus == context.HeartbeatSettingUp {
+<<<<<<< HEAD
 		cpNodeId := context.Cpaddr  // smf ip
+=======
+		cpNodeId := context.Cpaddr // smf ip
+>>>>>>> smf
 		upNodeId := context.UPFaddr // upf ip
 		//var CpSeid uint64 = 0
 		var CpSeid uint64 = uint64(ueIpNum)
