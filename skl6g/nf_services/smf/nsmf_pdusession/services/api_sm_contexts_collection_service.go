@@ -137,11 +137,7 @@ func PostSmContexts(ctx echo.Context) (err error) {
 func N4SessionEstablishment() error {
 	fmt.Println("N4 Session Establishment!")
 	log.Printf("Another thread beginning")
-<<<<<<< HEAD
-	udp.Run(dispatcher.Dispatch, smf.Cpaddr+":8805")
-=======
 	udp.Run(dispatcher.Dispatch, smf.Cpaddr + ":8805")
->>>>>>> smf
 	nodeId := smf.Upaddr
 	upf := context.NewUPF(nodeId)
 	transport.SendPfcpAssociationSetupRequest(nodeId)
@@ -170,10 +166,6 @@ func N4SessionEstablishment() error {
 		log.Printf("pfcpcontext.NodeId = %s", pfcpcontext.NodeID)
 		transport.SendPfcpSessionEstablishmentRequest(upNodeId, pfcpcontext)
 		time.Sleep(time.Second * 2)
-<<<<<<< HEAD
-		//pfcpcontext.CPDRs.PDI.UEIPAddress = "60.60.0.10"
-=======
->>>>>>> smf
 		transport.SendPfcpSessionModificationRequest(nodeId, pfcpcontext)
 	}
 	return nil
