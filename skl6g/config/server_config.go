@@ -14,4 +14,4 @@ const (
 	UpfPort string = "8085"
 )
 
-var NgapIPList = []string{"127.0.0.1"}
+var NgapIPList = []string{"10.200.200.101"}

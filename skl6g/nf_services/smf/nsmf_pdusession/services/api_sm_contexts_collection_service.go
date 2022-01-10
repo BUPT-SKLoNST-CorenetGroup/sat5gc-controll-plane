@@ -18,20 +18,21 @@ import (
 	"io/ioutil"
 	"log"
 	http "net/http"
+	"source/skl6g/nf_services/smf"
 	"source/skl6g/nf_services/smf/models"
 	models_amf "source/skl6g/nf_services/smf/models_amf"
 	"source/skl6g/nf_services/smf/nsmf_pdusession/handler"
+	"source/skl6g/nf_services/smf/pfcp/N4/dispatcher"
+	"source/skl6g/nf_services/smf/pfcp/N4/transport"
+	"source/skl6g/nf_services/smf/pfcp/N4/udp"
+	"source/skl6g/nf_services/smf/pfcp/context"
 	"source/skl6g/utils/nas/utils"
-	"source/skl6g/utils/pfcp/N4/dispatcher"
-	"source/skl6g/utils/pfcp/N4/transport"
-	"source/skl6g/utils/pfcp/N4/udp"
-	"source/skl6g/utils/pfcp/context"
 	"time"
 )
 
 // PostSmContexts - Create SM Context
 //step 5 - Nsmf_PDUSession_CreateSMContext Response
-func PostSmContexts(c echo.Context) error {
+func PostSmContexts(ctx echo.Context) (err error) {
 	/*
 		request data struct:{
 			Supi SelectedDnn Dnn SNssai PduSessionId
@@ -40,43 +41,37 @@ func PostSmContexts(c echo.Context) error {
 			RatType Pei Gpsi PresenceInLadn [subscription for pdu session status notification]
 			SelMode TraceData CpCiotEnabled CpOnlyInd
 	*/
-	fmt.Println("access PostSmContexts!")
+	log.Printf("context[%s] access PostSmContexts!", ctx)
 	var SmContextCreateData models.SmContextCreateData
 	var SmContextCreatedData models.SmContextCreatedData
 	var SmContextCreateError models.SmContextCreateError
-
-	var err error
-	err = nil
-
-	/*-------------------------------取出request的内容------------------------------*/
-	// request取body
 	var result []byte
-	result, err = ioutil.ReadAll(c.Request().Body) //result: request内容,SMContextCreateData类型
+	// result: request内容,SMContextCreateData类型
+	result, err = ioutil.ReadAll(ctx.Request().Body)
 	if err != nil {
-		fmt.Println("ioutil.ReadAll err:", err)
+		log.Printf("ctx[%s] ioutil.ReadAll err[%s]", ctx, err)
 		return err
 	}
 	//json解码为SMContextCreatedData类型的数据
 	err = json.Unmarshal(result, &SmContextCreateData)
 	if err != nil {
-		fmt.Println("json.Unmarshal err:", err)
+		log.Printf("ctx[%s] json.Unmarshal err[%s]", ctx, err)
 		return err
 	}
-	fmt.Println("request" + string(result))
-	var returncode = http.StatusOK
+	log.Printf("request[%s]", string(result))
+	returncode := http.StatusOK
 
-	/*-----------------------------------业务逻辑----------------------------------*/
 	//判断request是create还是update
 	if SmContextCreateData.RequestType == models.RequestType(models.INITIAL_REQUEST) &&
 		handler.IsSmfProcessPduSessionEstablishRequest() {
 		//创建sm context,保存在created格式结构中
 		SmContextCreatedData, err = handler.CreateSMContext(SmContextCreateData)
 		if err != nil {
-			fmt.Println("create sm context err:", err)
+			log.Printf("ctx[%s] create sm context err[%s]", ctx, err)
 			return err
-		} else {
-			fmt.Println("201 Created")
 		}
+		log.Printf("ctx[%s] 201 Created", ctx)
+
 		//将request中的PduSessionId映射到response中的SmContextId
 		smContextStruct.PduSessionId[SmContextCreateData.PduSessionId] = SmContextCreatedData.SmContextId
 		//状态码设为201
@@ -87,7 +82,7 @@ func PostSmContexts(c echo.Context) error {
 	if !handler.DecideWhetherAcceptPduSessionRequest(models.MAX_UE_RATE) {
 		//SMF不建立Pdu Session
 		SmContextCreateError.Error = models.ExtProblemDetails{
-			Cause: "SM_REJECT",
+			Cause: smf.SM_REJECT,
 		}
 		SmContextCreateError.SmContextId = SmContextCreatedData.SmContextId
 		SmContextCreateError.N1SmMsg = models.RefToBinaryData{
@@ -95,52 +90,43 @@ func PostSmContexts(c echo.Context) error {
 		}
 		SmContextCreateErrorJson, err := json.Marshal(SmContextCreateError)
 		if err != nil {
-			fmt.Println("json.Marshal(SmContextCreateError) err: ", err)
+			log.Printf("ctx[%s] json.Marshal(SmContextCreateError) err[%s] ", ctx, err)
+			return err
 		}
 		//TODO smf指令amf将pduSessionId转为released
 		//TODO pduSession建立流程中止，转step 20
 		returncode = http.StatusNotFound // 404
-		return c.JSON(returncode, SmContextCreateErrorJson)
+		return ctx.JSON(returncode, SmContextCreateErrorJson)
 	}
 
 	//step 10 - smf -- pfcp by n4
 	flag := 0
 	err = N4SessionEstablishment()
 	if err != nil {
-		fmt.Println("n4 session establishment error: ", err)
-	} else {
-		flag = 1
+		log.Printf("ctx[%s] n4 session establishment error[%s]", ctx, err)
+		return err
 	}
-	//switch SmContextCreateData.RequestType {
-	//case models.RequestType(models.INITIAL_REQUEST):
-	//	err := N4SessionEstablishment()
-	//	if err != nil {
-	//		fmt.Println("n4 session establishment error: ", err)
-	//	} else {
-	//		flag = 1
-	//	}
-	//default:
-	//	fmt.Println("Error request type!")
-	//}
+	flag = 1
 
 	//step 11
-	err = c.JSON(returncode, &SmContextCreatedData)
+	err = ctx.JSON(returncode, &SmContextCreatedData)
 	if err != nil {
-		fmt.Println("err:", err)
+		log.Printf("err[%s]", err)
+		return err
 	}
 
-	c.Request().Body.Close()
+	ctx.Request().Body.Close()
 	time.Sleep(3 * time.Second)
 
-	fmt.Println()
 	switch flag {
 	case 1:
 		err = N1N2MessageTransfer(SmContextCreateData)
 		if err != nil {
-			fmt.Println("N1 N2 message transfer err: ", err)
+			log.Printf("ctx[%s] N1 N2 message transfer err[%s]", ctx, err)
+			return err
 		}
 	case 0:
-		fmt.Println("Establishment of n4 failed!")
+		log.Printf("ctx[%s] Establishment of n4 failed!", ctx)
 		return nil
 	}
 	return nil
@@ -149,11 +135,10 @@ func PostSmContexts(c echo.Context) error {
 //N4SessionEstablishment
 //step 10 - N4 N4 Session Establishment/Modification Request/Response
 func N4SessionEstablishment() error {
-	fmt.Println("access N4 Session Establishment!")
-	addrsip := context.Cpaddr + ":8805"
+	fmt.Println("N4 Session Establishment!")
 	log.Printf("Another thread beginning")
-	udp.Run(dispatcher.Dispatch, addrsip)
-	nodeId := context.Upaddr
+	udp.Run(dispatcher.Dispatch, smf.Cpaddr + ":8805")
+	nodeId := smf.Upaddr
 	upf := context.NewUPF(nodeId)
 	transport.SendPfcpAssociationSetupRequest(nodeId)
 	time.Sleep(time.Second * 2)
@@ -173,20 +158,16 @@ func N4SessionEstablishment() error {
 	}
 	time.Sleep(time.Second * 10)
 	if upf.UPFStatus == context.HeartbeatSettingUp {
-		cpNodeId := context.Cpaddr
-		upNodeId := context.Upaddr
+		cpNodeId := smf.Cpaddr
+		upNodeId := smf.Upaddr
 		var CpSeid uint64 = 0
 		sm_context := context.NewSMContext(CpSeid)
 		pfcpcontext := context.NewPfcpContext(cpNodeId, sm_context.LocalSEID)
 		log.Printf("pfcpcontext.NodeId = %s", pfcpcontext.NodeID)
 		transport.SendPfcpSessionEstablishmentRequest(upNodeId, pfcpcontext)
 		time.Sleep(time.Second * 2)
-		pfcpcontext.CPDRs.PDI.UEIPAddress = "60.60.0.10"
 		transport.SendPfcpSessionModificationRequest(nodeId, pfcpcontext)
 	}
-	//for {
-	//	time.Sleep(time.Second * 1)
-	//}
 	return nil
 }
 
@@ -203,8 +184,7 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error {
 	fmt.Println("access N1N2MessageTransfer!")
 	var err error
 
-	/*-------------------------------request------------------------------*/
-	contentId, _, _ := handler.BuildDLNasTransport(utils.PDUSessionEstablishmentAccept, SmContextCreateData.PduSessionId, ueIp)
+	contentId, _, _ := handler.BuildDLNasTransport(utils.PDUSessionEstablishmentAccept, SmContextCreateData.PduSessionId, smf.UeIp)
 	var N1N2MessageTransferReqData = models_amf.N1N2MessageTransferReqData{
 		PduSessionId: SmContextCreateData.PduSessionId,
 		SkipInd:      false,
@@ -224,8 +204,8 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error {
 		SmContextId: smContextStruct.PduSessionId[SmContextCreateData.PduSessionId],
 	}
 	fmt.Println("pdusession id is :", SmContextCreateData.PduSessionId)
-	amfAdrress := fmt.Sprintf("https://%s:%s/namf-comm/v1/ue-contexts/%s/n1-n2-messages", destIp,
-		destPort, SmContextCreateData.G5GUTI)
+	amfAdrress := fmt.Sprintf("http://%s:%s/namf-comm/v1/ue-contexts/%s/n1-n2-messages", smf.AmfIp,
+		smf.DestPort, SmContextCreateData.G5GUTI)
 	//返回消息(Json格式)
 	N1N2MessageTransferReqDataJson, err := json.Marshal(N1N2MessageTransferReqData)
 	reader := bytes.NewReader(N1N2MessageTransferReqDataJson)
@@ -235,30 +215,29 @@ func N1N2MessageTransfer(SmContextCreateData models.SmContextCreateData) error {
 		"application/json;charset=utf-8",
 		reader)
 	if err != nil {
-		fmt.Println("SMF send NasMessage failed", err)
+		log.Printf("SMF send NasMessage failed err[%s]", err)
 		return err
 	}
 
 	defer resp.Body.Close()
 	body, err := ioutil.ReadAll(resp.Body)
-	fmt.Println("StatusCode ", resp.StatusCode)
+	log.Printf("StatusCode[%s]", resp.StatusCode)
 	if err != nil {
-		fmt.Println("ioutill readall err", err)
+		log.Printf("ioutill readall err[%s]", err)
 		return err
 	}
 	if resp.StatusCode != http.StatusOK || resp.StatusCode != http.StatusCreated {
 		fmt.Println(string(body))
 		return nil
 	}
-	/*-------------------------------response------------------------------*/
+
 	var N1N2MessageTransferRspData models_amf.N1N2MessageTransferRspData
 	err = json.Unmarshal(body, &N1N2MessageTransferRspData)
 	if err != nil {
-		fmt.Println("unmarshal err:", err)
+		log.Printf("unmarshal err[%s]", err)
 	}
-	fmt.Println("N1N2MessageTransferRspData: ", string(body))
+	log.Printf("N1N2MessageTransferRspData[%s]", string(body))
 
-	//return c.JSON(http.StatusOK, N1N2MessageTransferRspData)
 	return nil
 }
 
@@ -270,37 +249,28 @@ func UpdateSmContexts(c echo.Context) error {
 		}
 	*/
 	fmt.Println("access UpdateSmContexts!")
-	/*-----------------------------------request----------------------------------*/
 	var SmContextUpdateData models.SmContextUpdateData
 	var SmContextUpdatedData models.SmContextUpdatedData
 
 	//从request中取body
 	var result, err = ioutil.ReadAll(c.Request().Body)
 	if err != nil {
-		fmt.Println("ioutil.ReadAll", err)
+		log.Printf("ioutil.ReadAll err[%s]", err)
 		return err
 	}
 
 	//json解码为SmContextUpdateData类型的数据
 	err = json.Unmarshal(result, &SmContextUpdateData)
 	if err != nil {
-		fmt.Println("json.Unmarshal err:", err)
+		log.Printf("json.Unmarshal err[%s]", err)
 		return err
 	}
-	fmt.Println("request " + string(result))
-	var returncode = http.StatusOK
-	/*-----------------------------------response----------------------------------*/
+	log.Printf("request[%s]", string(result))
+	returncode := http.StatusOK
 	//TODO - invoke Namf_EventExposure_Subscribe service
 	//响应cause
 	SmContextUpdatedData = models.SmContextUpdatedData{
 		Cause: models.SMF_CONTEXT_TRANSFER,
 	}
 	return c.JSON(returncode, SmContextUpdatedData)
-}
-
-// SubscriptSmContexts - subscription retrieval or subscription for updates
-func SubscriptSmContexts(ExtAmfEventSubscription models_amf.ExtAmfEventSubscription) error {
-	if len(ExtAmfEventSubscription.Supi) == 0 {
-	}
-	return nil
 }

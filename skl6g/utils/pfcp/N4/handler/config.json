@@ -1,8 +1,8 @@
 {
-  "add_bash_path": "/home/wyh/桌面/libgtp5gnl/tools/add.sh",
-  "del_bash_path": "/home/wyh/桌面/libgtp5gnl/tools/del.sh",
+  "add_bash_path": "/home/aqzyy1998/Desktop/libgtp5gnl/tools/add.sh",
+  "del_bash_path": "/home/aqzyy1998/Desktop/libgtp5gnl/tools/del.sh",
   "DN_CIDR": "DN_CIDR=60.60.1.0/24",
   "DN_IP": "DN_IP=60.60.1.10",
-  "os_password": "1",
-  "tools_path": " /home/wyh/桌面/libgtp5gnl/tools/"
+  "os_password": "1126",
+  "tools_path": " /home/aqzyy1998/Desktop/libgtp5gnl/tools/"
 }

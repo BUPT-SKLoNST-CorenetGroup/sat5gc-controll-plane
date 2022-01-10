@@ -17,7 +17,7 @@ func SendPfcpHeartbeatRequest(ipaddr string) {
 	hbreq, err := message.NewHeartbeatRequest(
 		seq,
 		ie.NewRecoveryTimeStamp(time.Now()),
-		ie.NewSourceIPAddress(net.ParseIP("127.0.0.1"), net.ParseIP("2001::1"), 0),
+		ie.NewSourceIPAddress(net.ParseIP(context.Cpaddr), net.ParseIP("2001::1"), 0),
 	).Marshal()
 	if err != nil {
 		log.Fatal(err)
@@ -51,10 +51,10 @@ func SendPfcpAssociationSetupRequest(ipaddr string) {
 		ie.NewRecoveryTimeStamp(time.Now()),
 		ie.NewUPFunctionFeatures(0x01, 0x02),
 		ie.NewCPFunctionFeatures(0x3f),
-		ie.NewAlternativeSMFIPAddress(net.ParseIP("127.0.0.1"), net.ParseIP("2001::1")),
+		ie.NewAlternativeSMFIPAddress(net.ParseIP(context.Cpaddr), net.ParseIP("2001::1")),
 		ie.NewSMFSetID("go-pfcp.epc.3gppnetwork.org"),
 		ie.NewPFCPSessionRetentionInformation(
-			ie.NewCPPFCPEntityIPAddress(net.ParseIP("127.0.0.1"), nil),
+			ie.NewCPPFCPEntityIPAddress(net.ParseIP(context.Cpaddr), nil),
 		),
 		ie.NewUEIPAddressPoolInformation(
 			ie.NewUEIPAddressPoolIdentity("go-pfcp"),
@@ -81,7 +81,7 @@ func SendPfcpAssociationSetupResponse(ipaddr string) {
 		ie.NewRecoveryTimeStamp(time.Now()),
 		ie.NewUPFunctionFeatures(0x01, 0x02),
 		ie.NewCPFunctionFeatures(0x3f),
-		ie.NewAlternativeSMFIPAddress(net.ParseIP("127.0.0.1"), net.ParseIP("2001::1")),
+		ie.NewAlternativeSMFIPAddress(net.ParseIP(context.Cpaddr), net.ParseIP("2001::1")),
 		ie.NewPFCPASRspFlags(0x01),
 		ie.NewUEIPAddressPoolInformation(
 			ie.NewUEIPAddressPoolIdentity("go-pfcp"),
@@ -108,7 +108,7 @@ func SendPfcpSessionEstablishmentRequest(ipaddr string, ctx *context.PFCPSession
 	hbreq, err := message.NewSessionEstablishmentRequest(
 		mp, fo, seid, seq, pri,
 		ie.NewNodeID(ctx.NodeID, "", "go-pfcp.epc.3gppnetwork.org"),
-		ie.NewFSEID(ctx.LocalSEID, net.ParseIP("127.0.0.1"), nil),
+		ie.NewFSEID(ctx.LocalSEID, net.ParseIP(context.Cpaddr), nil),
 		ie.NewRecoveryTimeStamp(time.Now()),
 		ie.NewCreatePDR(
 			ie.NewPDRID(ctx.CPDRs.PDRID), //0xffff
@@ -132,7 +132,7 @@ func SendPfcpSessionEstablishmentRequest(ipaddr string, ctx *context.PFCPSession
 			ie.NewForwardingParameters(
 				ie.NewDestinationInterface(ctx.CPDRs.FAR.ForwardingParameters.DestinationInterface),
 				ie.NewNetworkInstance(ctx.CPDRs.FAR.ForwardingParameters.NetworkInstance),
-				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.Teid, "127.0.0.1", "", ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.PortNumber, 0, 0),
+				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.Teid, context.Cpaddr, "", ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.PortNumber, 0, 0),
 				ie.NewForwardingPolicy(ctx.CPDRs.FAR.ForwardingParameters.ForwardingPolicyID),
 			),
 			ie.NewBARID(0xff),
@@ -162,7 +162,7 @@ func SendPfcpSessionEstablishmentResponse(ipaddr string, ctx *context.PFCPSessio
 		ie.NewNodeID(context.Upaddr, "", "go-pfcp.epc.3gppnetwork.org"),
 		ie.NewCause(ie.CauseRequestAccepted),
 		ie.NewOffendingIE(ie.Cause),
-		ie.NewFSEID(ctx.LocalSEID, net.ParseIP("127.0.0.2"), nil),
+		ie.NewFSEID(ctx.LocalSEID, net.ParseIP(context.Upaddr), nil),
 		ie.NewCreatedPDR(
 			ie.NewPDRID(ctx.CPDRs.PDRID),
 			ie.NewFTEID(0x01, ctx.CPDRs.PDI.LocalFTeid.Teid, net.ParseIP(ctx.CPDRs.PDI.LocalFTeid.Ipv4Address), nil, 0),
@@ -186,7 +186,7 @@ func SendPfcpSessionModificationRequest(ipaddr string, ctx *context.PFCPSessionC
 	var pri uint8 = 12
 	hbreq, err := message.NewSessionModificationRequest(
 		mp, fo, seid, seq, pri,
-		ie.NewFSEID(ctx.LocalSEID, net.ParseIP("127.0.0.1"), nil),
+		ie.NewFSEID(ctx.LocalSEID, net.ParseIP(context.Cpaddr), nil),
 		ie.NewCreatePDR(
 			ie.NewPDRID(ctx.CPDRs.PDRID),
 			ie.NewPrecedence(ctx.CPDRs.Precedence),
@@ -207,7 +207,7 @@ func SendPfcpSessionModificationRequest(ipaddr string, ctx *context.PFCPSessionC
 			ie.NewForwardingParameters(
 				ie.NewDestinationInterface(ctx.CPDRs.FAR.ForwardingParameters.DestinationInterface),
 				ie.NewNetworkInstance(ctx.CPDRs.FAR.ForwardingParameters.NetworkInstance),
-				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.Teid, "127.0.0.1", "", ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.PortNumber, 0, 0),
+				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.Teid, context.Cpaddr, "", ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.PortNumber, 0, 0),
 				ie.NewForwardingPolicy(ctx.CPDRs.FAR.ForwardingParameters.ForwardingPolicyID),
 			),
 			ie.NewBARID(0xff),
@@ -232,7 +232,7 @@ func SendPfcpSessionModificationRequest(ipaddr string, ctx *context.PFCPSessionC
 			ie.NewUpdateForwardingParameters(
 				ie.NewDestinationInterface(ctx.UPDRs.FAR.ForwardingParameters.DestinationInterface),
 				ie.NewNetworkInstance(ctx.UPDRs.FAR.ForwardingParameters.NetworkInstance),
-				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.Teid, "127.0.0.1", "", ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.PortNumber, 0, 0),
+				ie.NewOuterHeaderCreation(ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription, ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.Teid, context.Cpaddr, "", ctx.CPDRs.FAR.ForwardingParameters.OuterHeaderCreation.PortNumber, 0, 0),
 			),
 			ie.NewBARID(0xff),
 		),
@@ -285,7 +285,7 @@ func SendPfcpAssociationUpdateRequest(ipaddr string) {
 		ie.NewPFCPAssociationReleaseRequest(1, 1),
 		ie.NewGracefulReleasePeriod(15*time.Minute),
 		ie.NewPFCPAUReqFlags(0x01),
-		ie.NewAlternativeSMFIPAddress(net.ParseIP("127.0.0.1"), net.ParseIP("2001::1")),
+		ie.NewAlternativeSMFIPAddress(net.ParseIP(context.Cpaddr), net.ParseIP("2001::1")),
 		ie.NewClockDriftControlInformation(
 			ie.NewRequestedClockDriftInformation(1, 1),
 			ie.NewTSNTimeDomainNumber(255),
@@ -297,7 +297,7 @@ func SendPfcpAssociationUpdateRequest(ipaddr string) {
 			ie.NewNetworkInstance("some.instance.example"),
 		),
 		ie.NewGTPUPathQoSControlInformation(
-			ie.NewRemoteGTPUPeer(0x0e, "127.0.0.1", "", ie.DstInterfaceAccess, "some.instance.example"),
+			ie.NewRemoteGTPUPeer(0x0e, context.Cpaddr, "", ie.DstInterfaceAccess, "some.instance.example"),
 			ie.NewGTPUPathInterfaceType(1, 1),
 			ie.NewQoSReportTrigger(1, 1, 1),
 			ie.NewTransportLevelMarking(0x1111),
@@ -449,7 +449,7 @@ func SendPfcpSessionSetDeletionRequest(ipaddr string) {
 	hbreq, err := message.NewSessionSetDeletionRequest(
 		seq,
 		ie.NewNodeID("", "", "go-pfcp.epc.3gppnetwork.org"),
-		ie.NewFQCSID("127.0.0.1", 1)).Marshal()
+		ie.NewFQCSID(context.Cpaddr, 1)).Marshal()
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -505,7 +505,7 @@ func SendPfcpSessionReportRequest(ipaddr string) {
 				ie.NewFlowInformation(ie.FlowDirectionDownlink, "go-pfcp"),
 				ie.NewPDRID(0xffff),
 			),
-			ie.NewUEIPAddress(0x02, "127.0.0.1", "", 0, 0),
+			ie.NewUEIPAddress(0x02, context.Cpaddr, "", 0, 0),
 			ie.NewTimeOfFirstPacket(time.Date(2019, time.January, 1, 0, 0, 0, 0, time.UTC)),
 			ie.NewTimeOfLastPacket(time.Date(2019, time.January, 1, 0, 0, 0, 0, time.UTC)),
 			ie.NewUsageInformation(1, 1, 1, 1),
@@ -524,16 +524,16 @@ func SendPfcpSessionReportRequest(ipaddr string) {
 				),
 			),
 			ie.NewJoinIPMulticastInformationWithinUsageReport(
-				ie.NewIPMulticastAddress(net.ParseIP("127.0.0.1"), nil, net.ParseIP("127.0.0.1"), nil),
-				ie.NewSourceIPAddress(net.ParseIP("127.0.0.1"), nil, 24),
+				ie.NewIPMulticastAddress(net.ParseIP(context.Cpaddr), nil, net.ParseIP(context.Cpaddr), nil),
+				ie.NewSourceIPAddress(net.ParseIP(context.Cpaddr), nil, 24),
 			),
 			ie.NewLeaveIPMulticastInformationWithinUsageReport(
-				ie.NewIPMulticastAddress(net.ParseIP("127.0.0.1"), nil, net.ParseIP("127.0.0.1"), nil),
-				ie.NewSourceIPAddress(net.ParseIP("127.0.0.1"), nil, 24),
+				ie.NewIPMulticastAddress(net.ParseIP(context.Cpaddr), nil, net.ParseIP(context.Cpaddr), nil),
+				ie.NewSourceIPAddress(net.ParseIP(context.Cpaddr), nil, 24),
 			),
 		),
 		ie.NewErrorIndicationReport(
-			ie.NewFTEID(0x01, 0x11111111, net.ParseIP("127.0.0.1"), nil, 0),
+			ie.NewFTEID(0x01, 0x11111111, net.ParseIP(context.Cpaddr), nil, 0),
 		),
 		ie.NewLoadControlInformation(ie.NewSequenceNumber(0xffffffff), ie.NewMetric(0x01)),
 		ie.NewOverloadControlInformation(
@@ -544,7 +544,7 @@ func SendPfcpSessionReportRequest(ipaddr string) {
 		),
 		ie.NewAdditionalUsageReportsInformation(0x00ff),
 		ie.NewPFCPSRReqFlags(0x01),
-		ie.NewFSEID(0x1111111122222222, net.ParseIP("127.0.0.1"), nil),
+		ie.NewFSEID(0x1111111122222222, net.ParseIP(context.Cpaddr), nil),
 		ie.NewPacketRateStatusReport(
 			ie.NewQERID(0xffffffff),
 			ie.NewPacketRateStatus(0x07, 0x1111, 0x2222, 0x3333, 0x4444, time.Date(2019, time.January, 1, 0, 0, 0, 0, time.UTC)),
@@ -590,9 +590,9 @@ func SendPfcpSessionReportResponse(ipaddr string) {
 			ie.NewSuggestedBufferingPacketsCount(0x01),
 		),
 		ie.NewPFCPSRRspFlags(0x01),
-		ie.NewFSEID(0x1111111122222222, net.ParseIP("127.0.0.1"), nil),
-		ie.NewFTEID(0x01, 0x11111111, net.ParseIP("127.0.0.1"), nil, 0),
-		ie.NewAlternativeSMFIPAddress(net.ParseIP("127.0.0.1"), nil)).Marshal()
+		ie.NewFSEID(0x1111111122222222, net.ParseIP(context.Cpaddr), nil),
+		ie.NewFTEID(0x01, 0x11111111, net.ParseIP(context.Cpaddr), nil, 0),
+		ie.NewAlternativeSMFIPAddress(net.ParseIP(context.Cpaddr), nil)).Marshal()
 	if err != nil {
 		log.Fatal(err)
 	}

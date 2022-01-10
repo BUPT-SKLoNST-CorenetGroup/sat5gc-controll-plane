@@ -14,7 +14,7 @@ func main() {
 	ueIpNum := 0
 	log.Printf("Another thread beginning")
 	udp.Run(dispatcher.Dispatch, "127.0.0.1:8805")
-	nodeId := "127.0.0.2"
+	nodeId := context.Upaddr
 	upf := context.NewUPF(nodeId)
 	transport.SendPfcpAssociationSetupRequest(nodeId)
 	time.Sleep(time.Second * 5)
@@ -34,8 +34,8 @@ func main() {
 	}
 	time.Sleep(time.Second * 10)
 	if upf.UPFStatus == context.HeartbeatSettingUp {
-		cpNodeId := "127.0.0.1" // smf ip
-		upNodeId := "127.0.0.2" // upf ip
+		cpNodeId := context.Cpaddr // smf ip
+		upNodeId := context.UPFaddr // upf ip
 		//var CpSeid uint64 = 0
 		var CpSeid uint64 = uint64(ueIpNum)
 		sm_context := context.NewSMContext(CpSeid)

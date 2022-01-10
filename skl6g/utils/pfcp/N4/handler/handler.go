@@ -7,6 +7,7 @@ import (
 	"net"
 	"source/skl6g/utils/pfcp/N4/transport"
 	"source/skl6g/utils/pfcp/context"
+	"source/skl6g/utils/pfcp/gtp"
 	"strconv"
 )
 
@@ -23,7 +24,7 @@ func HandlePfcpHeartbeatRequest(msg message.Message, addr *net.Addr) {
 		log.Printf("got: %s with TS: %s", ty, ts)
 	}
 
-	transport.SendPfcpHeartbeatResponse("127.0.0.1")
+	transport.SendPfcpHeartbeatResponse(context.Cpaddr)
 }
 
 func HandlePfcpHeartbeatResponse(msg message.Message, addr *net.Addr) {
@@ -38,7 +39,7 @@ func HandlePfcpHeartbeatResponse(msg message.Message, addr *net.Addr) {
 	} else {
 		log.Printf("got: %s with TS: %s", ty, ts)
 	}
-	upf := context.RetrieveUPFNodeByNodeID("127.0.0.2")
+	upf := context.RetrieveUPFNodeByNodeID("127.0.0.3")
 	upf.UPFStatus = context.HeartbeatSettingUp
 }
 
@@ -183,7 +184,7 @@ func HandlePfcpSessionModificationRequest(msg message.Message, addr *net.Addr) {
 	//pfcpcontext := sm_context.PFCPContext[UpNodeIp]
 	fmt.Println(pfcpcontext.CPDRs.PDI.UEIPAddress)
 
-	//gtp.Add_GTP_U(Smfpfcpcontext, pfcpcontext)
+	gtp.Add_GTP_U(Smfpfcpcontext, pfcpcontext)
 	//gtp.Del_GTP_U(Smfpfcpcontext, pfcpcontext)
 
 	transport.SendPfcpSessionModificationResponse(nodeId, pfcpcontext)
@@ -210,7 +211,7 @@ func createUeIp(ipNum int) string {
 //----------------------
 func HandlePfcpPfdManagementRequest(msg message.Message, addr *net.Addr) {
 	log.Printf("type the message: %s", msg.MessageTypeName())
-	transport.SendPfcpPfdManagementResponse("127.0.0.1")
+	transport.SendPfcpPfdManagementResponse(context.Cpaddr)
 }
 
 func HandlePfcpPfdManagementResponse(msg message.Message, addr *net.Addr) []byte {
@@ -221,7 +222,7 @@ func HandlePfcpPfdManagementResponse(msg message.Message, addr *net.Addr) []byte
 
 func HandlePfcpAssociationUpdateRequest(msg message.Message, addr *net.Addr) {
 	log.Printf("type the message: %s", msg.MessageTypeName())
-	transport.SendPfcpAssociationUpdateResponse("127.0.0.1")
+	transport.SendPfcpAssociationUpdateResponse(context.Cpaddr)
 }
 
 func HandlePfcpAssociationUpdateResponse(msg message.Message, addr *net.Addr) []byte {
@@ -232,7 +233,7 @@ func HandlePfcpAssociationUpdateResponse(msg message.Message, addr *net.Addr) []
 
 func HandlePfcpAssociationReleaseRequest(msg message.Message, addr *net.Addr) {
 	log.Printf("type the message: %s", msg.MessageTypeName())
-	transport.SendPfcpAssociationReleaseResponse("127.0.0.1")
+	transport.SendPfcpAssociationReleaseResponse(context.Cpaddr)
 }
 
 func HandlePfcpAssociationReleaseResponse(msg message.Message, addr *net.Addr) []byte {
@@ -243,7 +244,7 @@ func HandlePfcpAssociationReleaseResponse(msg message.Message, addr *net.Addr) [
 
 func HandlePfcpSessionDeletionResquest(msg message.Message, addr *net.Addr) {
 	log.Printf("type the message: %s", msg.MessageTypeName())
-	transport.SendPfcpSessionDeletionResponse("127.0.0.1")
+	transport.SendPfcpSessionDeletionResponse(context.Cpaddr)
 }
 
 func HandlePfcpSessionDeletionResponse(msg message.Message, addr *net.Addr) []byte {
@@ -254,7 +255,7 @@ func HandlePfcpSessionDeletionResponse(msg message.Message, addr *net.Addr) []by
 
 func HandlePfcpSessionSetDeletionRequest(msg message.Message, addr *net.Addr) {
 	log.Printf("type the message: %s", msg.MessageTypeName())
-	transport.SendPfcpSessionSetDeletionResponse("127.0.0.1")
+	transport.SendPfcpSessionSetDeletionResponse(context.Cpaddr)
 }
 
 func HandlePfcpSessionSetDeletionResponse(msg message.Message, addr *net.Addr) []byte {
@@ -265,7 +266,7 @@ func HandlePfcpSessionSetDeletionResponse(msg message.Message, addr *net.Addr) [
 
 func HandlePfcpSessionReportRequest(msg message.Message, addr *net.Addr) {
 	log.Printf("type the message: %s", msg.MessageTypeName())
-	transport.SendPfcpSessionReportResponse("127.0.0.1")
+	transport.SendPfcpSessionReportResponse(context.Cpaddr)
 }
 
 func HandlePfcpSessionReportResponse(msg message.Message, addr *net.Addr) []byte {
