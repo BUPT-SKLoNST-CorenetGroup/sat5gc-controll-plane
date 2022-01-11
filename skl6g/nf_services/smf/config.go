@@ -13,6 +13,8 @@ const (
 
 	RANaddr string = "10.200.200.101"
 	UPFaddr string = "10.200.200.101"
+
+	SM_REJECT string = "SM_REJECT"
 )
 
 var IPnum int = 0

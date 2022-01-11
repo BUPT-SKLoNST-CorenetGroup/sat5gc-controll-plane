@@ -27,15 +27,17 @@ import (
 * Return		:	the bash command string
  *******************************************/
 
+
 var config *context.Config
 
-func add_in_GTP(prefix, m_name, r_name, l_name, r_id string, paras map[string]string) string {
-	var result string = prefix + config.ToolsPath + m_name + " add " + r_name + " " + l_name + " " + r_id + " "
+func add_in_GTP(prefix, m_name, r_name, l_name, r_id string,paras map[string]string) string {
+	var result string=prefix+config.ToolsPath+ m_name +" add "+ r_name +" "+ l_name +" "+ r_id +" "
 	for k, v := range paras {
-		result += k + " " + v + " "
+		result+=k+" "+v+" "
 	}
-	return result + "\n"
+	return result+"\n"
 }
+
 
 /*******************************************
 *
@@ -47,9 +49,9 @@ func add_in_GTP(prefix, m_name, r_name, l_name, r_id string, paras map[string]st
 * Return		:	the bash command string
  *******************************************/
 
-func upf_context_to_rule(upfsc, ransc *context.PFCPSessionContext) string {
-	var prefix, result string
-	link_paras := map[string]string{}
+func upf_context_to_rule(upfsc,ransc *context.PFCPSessionContext)  string{
+	var prefix,result string
+	link_paras:=map[string]string{}
 
 	prefix = "${EXEC_NS2}"
 	link_paras["&"] = ""
@@ -57,20 +59,21 @@ func upf_context_to_rule(upfsc, ransc *context.PFCPSessionContext) string {
 	result += add_in_GTP(prefix, "gtp5g-link", "", "gtp5gtest", "", link_paras) + "sleep 0.1\n"
 
 	//far
-	pdr1 := ransc.CPDRs
-	pdr2 := upfsc.UPDRs
+	pdr1:=ransc.CPDRs
+	pdr2:=upfsc.UPDRs
 
-	far1_paras := map[string]string{}
-	far1_paras["--action"] = strconv.Itoa(int(pdr2.FAR.ApplyAction))
+	far1_paras:= map[string]string{}
+	far1_paras["--action"]= strconv.Itoa(int(pdr2.FAR.ApplyAction))
 
-	far2_paras := map[string]string{}
-	far2_paras["--action"] = strconv.Itoa(int(pdr1.FAR.ApplyAction))
-	far2_paras["--hdr-creation"] = strconv.Itoa(int(pdr1.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription)) + " " +
-		strconv.Itoa(int(pdr1.FAR.ForwardingParameters.OuterHeaderCreation.Teid)) + " " + "${RAN_IP}" + " " +
-		strconv.Itoa(int(pdr1.FAR.ForwardingParameters.OuterHeaderCreation.PortNumber))
 
-	s_far := add_in_GTP(prefix, "gtp5g-tunnel", "far", "gtp5gtest", strconv.Itoa(int(pdr2.FAR.FARID)), far1_paras) +
-		add_in_GTP(prefix, "gtp5g-tunnel", "far", "gtp5gtest", strconv.Itoa(int(pdr1.FAR.FARID)), far2_paras)
+	far2_paras:= map[string]string{}
+	far2_paras["--action"]= strconv.Itoa(int(pdr1.FAR.ApplyAction))
+	far2_paras["--hdr-creation"]= strconv.Itoa(int(pdr1.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription))+" "+
+			strconv.Itoa(int(pdr1.FAR.ForwardingParameters.OuterHeaderCreation.Teid))+" "+"${RAN_IP}"+" "+
+			strconv.Itoa(int(pdr1.FAR.ForwardingParameters.OuterHeaderCreation.PortNumber))
+
+	s_far:= add_in_GTP(prefix,"gtp5g-tunnel","far","gtp5gtest",strconv.Itoa(int(pdr2.FAR.FARID)),far1_paras)+
+			add_in_GTP(prefix,"gtp5g-tunnel","far","gtp5gtest",strconv.Itoa(int(pdr1.FAR.FARID)),far2_paras)
 
 	/*
 		sudo ./gtp5g-tunnel add far gtp5gtest 1 --action 2
@@ -80,48 +83,50 @@ func upf_context_to_rule(upfsc, ransc *context.PFCPSessionContext) string {
 	*/
 
 	//pdr
-	pdr1_paras := map[string]string{}
-	pdr1_paras["--pcd"] = strconv.Itoa(int(pdr1.Precedence))
-	pdr1_paras["--ue-ipv4"] = "${UE_IP}"
-	pdr1_paras["--far-id"] = strconv.Itoa(int(pdr1.FAR.FARID))
+	pdr1_paras:= map[string]string{}
+	pdr1_paras["--pcd"]= strconv.Itoa(int(pdr1.Precedence))
+	pdr1_paras["--ue-ipv4"]= "${UE_IP}"
+	pdr1_paras["--far-id"]= strconv.Itoa(int(pdr1.FAR.FARID))
 
-	pdr2_paras := map[string]string{}
-	pdr2_paras["--pcd"] = strconv.Itoa(int(pdr2.Precedence))
-	pdr2_paras["--hdr-rm"] = strconv.Itoa(int(pdr2.OuterHeaderRemoval.Desc))
-	pdr2_paras["--ue-ipv4"] = "${UE_IP}"
-	pdr2_paras["--f-teid"] = strconv.Itoa(int(pdr2.PDI.LocalFTeid.Teid)) + " " + "${UPF_IP}"
-	pdr2_paras["--far-id"] = strconv.Itoa(int(pdr2.FAR.FARID))
+	pdr2_paras:= map[string]string{}
+	pdr2_paras["--pcd"]= strconv.Itoa(int(pdr2.Precedence))
+	pdr2_paras["--hdr-rm"]=strconv.Itoa(int(pdr2.OuterHeaderRemoval.Desc))
+	pdr2_paras["--ue-ipv4"]= "${UE_IP}"
+	pdr2_paras["--f-teid"]=strconv.Itoa(int(pdr2.PDI.LocalFTeid.Teid))+" "+"${UPF_IP}"
+	pdr2_paras["--far-id"]= strconv.Itoa(int(pdr2.FAR.FARID))
 
-	s_pdr := add_in_GTP(prefix, "gtp5g-tunnel", "pdr", "gtp5gtest", strconv.Itoa(int(pdr1.PDRID)), pdr1_paras) +
-		add_in_GTP(prefix, "gtp5g-tunnel", "pdr", "gtp5gtest", strconv.Itoa(int(pdr2.PDRID)), pdr2_paras)
-	result += s_far + s_pdr
+	s_pdr:= add_in_GTP(prefix,"gtp5g-tunnel","pdr","gtp5gtest",strconv.Itoa(int(pdr1.PDRID)),pdr1_paras)+
+		add_in_GTP(prefix,"gtp5g-tunnel","pdr","gtp5gtest",strconv.Itoa(int(pdr2.PDRID)),pdr2_paras)
+	result+=s_far + s_pdr
 	return result
 }
 
-func ran_context_to_rule(upfsc, ransc *context.PFCPSessionContext) string {
-	var prefix, result string
-	link_paras := map[string]string{}
+func ran_context_to_rule(upfsc, ransc *context.PFCPSessionContext)  string{
+	var prefix,result string
+	link_paras:=map[string]string{}
 
-	prefix = "echo " + config.OsPassword + " |sudo -S"
-	link_paras["--ran"] = "&"
+	prefix="echo "+ config.OsPassword +" |sudo -S"
+	link_paras["--ran"]="&"
 
 	//result+= add_in_GTP(prefix,"gtp5g-link","","gtp5gtest","",link_paras)+"sleep 0.1\n"
 
+
 	//far
-	pdr1 := upfsc.UPDRs
-	pdr2 := ransc.CPDRs
+	pdr1:=upfsc.UPDRs
+	pdr2:=ransc.CPDRs
 
-	far1_paras := map[string]string{}
-	far1_paras["--action"] = strconv.Itoa(int(pdr2.FAR.ApplyAction))
+	far1_paras:= map[string]string{}
+	far1_paras["--action"]= strconv.Itoa(int(pdr2.FAR.ApplyAction))
 
-	far2_paras := map[string]string{}
-	far2_paras["--action"] = strconv.Itoa(int(pdr1.FAR.ApplyAction))
-	far2_paras["--hdr-creation"] = strconv.Itoa(int(pdr1.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription)) + " " +
-		strconv.Itoa(int(pdr1.FAR.ForwardingParameters.OuterHeaderCreation.Teid)) + " " + "${UPF_IP}" + " " +
+
+	far2_paras:= map[string]string{}
+	far2_paras["--action"]= strconv.Itoa(int(pdr1.FAR.ApplyAction))
+	far2_paras["--hdr-creation"]= strconv.Itoa(int(pdr1.FAR.ForwardingParameters.OuterHeaderCreation.OuterHeaderCreationDescription))+" "+
+		strconv.Itoa(int(pdr1.FAR.ForwardingParameters.OuterHeaderCreation.Teid))+" "+"${UPF_IP}"+" "+
 		strconv.Itoa(int(pdr1.FAR.ForwardingParameters.OuterHeaderCreation.PortNumber))
 
-	s_far := add_in_GTP(prefix, "gtp5g-tunnel", "far", "gtp5gtest", strconv.Itoa(int(pdr2.FAR.FARID)), far1_paras) +
-		add_in_GTP(prefix, "gtp5g-tunnel", "far", "gtp5gtest", strconv.Itoa(int(pdr1.FAR.FARID)), far2_paras)
+	s_far:= add_in_GTP(prefix,"gtp5g-tunnel","far","gtp5gtest",strconv.Itoa(int(pdr2.FAR.FARID)),far1_paras)+
+		add_in_GTP(prefix,"gtp5g-tunnel","far","gtp5gtest",strconv.Itoa(int(pdr1.FAR.FARID)),far2_paras)
 
 	/*
 		sudo ./gtp5g-tunnel add far gtp5gtest 1 --action 2
@@ -131,21 +136,21 @@ func ran_context_to_rule(upfsc, ransc *context.PFCPSessionContext) string {
 	*/
 
 	//pdr
-	pdr1_paras := map[string]string{}
-	pdr1_paras["--pcd"] = strconv.Itoa(int(pdr1.Precedence))
-	pdr1_paras["--ue-ipv4"] = "${UE_IP}"
-	pdr1_paras["--far-id"] = strconv.Itoa(int(pdr1.FAR.FARID))
+	pdr1_paras:= map[string]string{}
+	pdr1_paras["--pcd"]= strconv.Itoa(int(pdr1.Precedence))
+	pdr1_paras["--ue-ipv4"]= "${UE_IP}"
+	pdr1_paras["--far-id"]= strconv.Itoa(int(pdr1.FAR.FARID))
 
-	pdr2_paras := map[string]string{}
-	pdr2_paras["--pcd"] = strconv.Itoa(int(pdr2.Precedence))
-	pdr2_paras["--hdr-rm"] = strconv.Itoa(int(pdr2.OuterHeaderRemoval.Desc))
-	pdr2_paras["--ue-ipv4"] = "${UE_IP}"
-	pdr2_paras["--f-teid"] = strconv.Itoa(int(pdr2.PDI.LocalFTeid.Teid)) + " " + "${RAN_IP}"
-	pdr2_paras["--far-id"] = strconv.Itoa(int(pdr2.FAR.FARID))
+	pdr2_paras:= map[string]string{}
+	pdr2_paras["--pcd"]= strconv.Itoa(int(pdr2.Precedence))
+	pdr2_paras["--hdr-rm"]=strconv.Itoa(int(pdr2.OuterHeaderRemoval.Desc))
+	pdr2_paras["--ue-ipv4"]= "${UE_IP}"
+	pdr2_paras["--f-teid"]=strconv.Itoa(int(pdr2.PDI.LocalFTeid.Teid))+" "+"${RAN_IP}"
+	pdr2_paras["--far-id"]= strconv.Itoa(int(pdr2.FAR.FARID))
 
-	s_pdr := add_in_GTP(prefix, "gtp5g-tunnel", "pdr", "gtp5gtest", strconv.Itoa(int(pdr1.PDRID)), pdr1_paras) +
-		add_in_GTP(prefix, "gtp5g-tunnel", "pdr", "gtp5gtest", strconv.Itoa(int(pdr2.PDRID)), pdr2_paras)
-	result += s_far + s_pdr
+	s_pdr:= add_in_GTP(prefix,"gtp5g-tunnel","pdr","gtp5gtest",strconv.Itoa(int(pdr1.PDRID)),pdr1_paras)+
+		add_in_GTP(prefix,"gtp5g-tunnel","pdr","gtp5gtest",strconv.Itoa(int(pdr2.PDRID)),pdr2_paras)
+	result+= s_far + s_pdr
 	return result
 }
 
@@ -197,10 +202,10 @@ func Add_GTP_U(ran_side, upf_side *context.PFCPSessionContext) {
 	//NF_CIDR:="NF_CIDR=10.200.0.0/16\n"//+upf_side.PDRs[1].PDI.UEIPAddress.String()
 	//DN_CIDR:=config.DN_CIDR+"\n"
 
-	UE_CIDR := "UE_CIDR=" + ran_side.CPDRs.PDI.UEIPAddress[:8] + "0/24\n\n" //"UE_CIDR=60.60.0.0/24\n\n"
+	UE_CIDR:="UE_CIDR="+ran_side.CPDRs.PDI.UEIPAddress[:8]+"0/24\n\n"//"UE_CIDR=60.60.0.0/24\n\n"
 
-	RAN_IP := "RAN_IP=" + ran_side.CPDRs.PDI.LocalFTeid.Ipv4Address + "\n"   //"RAN_IP=10.200.200.10\n"
-	UPF_IP := "UPF_IP=" + upf_side.UPDRs.PDI.LocalFTeid.Ipv4Address + "\n\n" //"UPF_IP=10.200.200.101\n"
+	RAN_IP:="RAN_IP="+ran_side.CPDRs.PDI.LocalFTeid.Ipv4Address+"\n"//"RAN_IP=10.200.200.10\n"
+	UPF_IP:="UPF_IP="+upf_side.UPDRs.PDI.LocalFTeid.Ipv4Address+"\n\n"//"UPF_IP=10.200.200.101\n"
 
 	UE_IP := "UE_IP=" + upf_side.UPDRs.PDI.UEIPAddress + "\n" //60.60.0.10\n\n"
 	//DN_IP:=config.DN_IP+"\n\n"
@@ -247,11 +252,11 @@ func Add_GTP_U(ran_side, upf_side *context.PFCPSessionContext) {
 	fmt.Println(string(output))
 }
 
-func Modify_GTP_U(upf_side, ran_side *context.PFCPSessionContext) {
+func Modify_GTP_U(upf_side,ran_side *context.PFCPSessionContext)  {
 	//todo:
 }
 
-func Del_GTP_U(upf_side, ran_side *context.PFCPSessionContext) {
+func Del_GTP_U(upf_side,ran_side *context.PFCPSessionContext){
 	// file path
 	bash_path := config.DelBashPath
 	// open bash_file
@@ -283,7 +288,7 @@ func Del_GTP_U(upf_side, ran_side *context.PFCPSessionContext) {
 
 	// run
 	bash_file.Close()
-	output, err := exec.Command(bash_path).CombinedOutput()
+	output,err := exec.Command(bash_path).CombinedOutput()
 
 	if err != nil {
 		fmt.Println("Error when running command.  Output:")
@@ -347,3 +352,4 @@ func Del_GTP_U(upf_side, ran_side *context.PFCPSessionContext) {
 	//Del_GTP_U(upfsc, ransc)
 	//Modify_GTP_U(upfsc,upfsc)
 }*/
+
