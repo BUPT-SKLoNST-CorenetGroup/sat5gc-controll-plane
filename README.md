@@ -15,15 +15,16 @@
 
 ## 2. 目录结构
 
-	源代码位于skl6g下，目录树结构为如下。为了尽可能的减少网络依赖，目前已尽可能的将依赖的文件get到了项目目录下，方便直接开发调试。
+源代码位于skl6g下，目录树结构为如下。为了尽可能的减少网络依赖，目前已尽可能的将依赖的文件get到了项目目录下，方便直接开发调试。
 
-	/config下为基础组件和各微服务的配置，暂时还没有写成yaml的格式，后续改进。
+/config下为基础组件和各微服务的配置，暂时还没有写成yaml的格式，后续改进。
 
-	/log下为生成的log，echo的log会自行记录，各微服务的log需自行记录，格式见后文。
+/log下为生成的log，echo的log会自行记录，各微服务的log需自行记录，格式见后文。
 
-	/nf_services为各网元微服务的源码，其中一级目录为网元名称（如/amf，/smf）。一级目录下包含/models，为该网元微服务的yaml集合生成的model文件集合，目前为了防止出现同名冲突，暂时不合并。其余文件夹为各微服务归属文件夹。以/nf_services/smf/nsmf_pdusession为例，其中/auth为支持TLS的pem文件，/service为其接口服务，也是**服务化接口开发的同学主要负则的部分**，同名的go文件包含微服务的main函数，即配置和部署。
+/nf_services为各网元微服务的源码，其中一级目录为网元名称（如/amf，/smf）。一级目录下包含/models，为该网元微服务的yaml集合生成的model文件集合，目前为了防止出现同名冲突，暂时不合并。其余文件夹为各微服务归属文件夹。以/nf_services/smf/nsmf_pdusession为例，其中/auth为支持TLS的pem文件，/service为其接口服务，也是**服务化接口开发的同学主要负则的部分**，同名的go文件包含微服务的main函数，即配置和部署。
 
-	/util目录下为其他工具组件，其中**包含协议栈开发的同学主要负责的各个目录**，后续依赖包整合之后也会放在这里。
+/util目录下为其他工具组件，其中**包含协议栈开发的同学主要负责的各个目录**，后续依赖包整合之后也会放在这里。
+
 目录树如下：
 ```
 ROOT PATH OF THE PROJECT, BOTH ON WINDOWS AND LINUX (using Goland) !
@@ -49,7 +50,7 @@ ROOT PATH OF THE PROJECT, BOTH ON WINDOWS AND LINUX (using Goland) !
 
 文件树更新为上图所示，暂时使用go mod进行包管理。为了一致性，大家在构建module的时候可以考虑用go mod的特性，参考命令如下：
 
-```
+```bash
 // 初始化module
 go mod init __MODULE_NAME__
 
@@ -58,7 +59,6 @@ go mod tidy
 
 // 下载依赖module
 go mod download
-
 ```
 
 ## 3. 编译和安装
@@ -75,7 +75,8 @@ go mod download
 1. 将对应目录下的.c文件编译为动态链接库.so文件：
 2. 将对应动态链接库放入默认读取的目录下：
 3. 将对应.h头文件放入默认读取的目录下：（似乎是需要的,不太确定了）
-```shell
+
+```bash
 # for ngap:
 cd ./skl6g/utils/ngap
 sudo cp -r asn /usr/local/include/
@@ -135,13 +136,13 @@ cd ~
 
 #### 5.1.1 生成文件的分离
 
- 	OpenAPI生成的文件一共两类，一类是model_XXX.go，即model文件，统一放在/models目录下；另一类为api_XXX.go，即接口文件，统一放在各网元微服务的/services目录下。服务化接口开发的主要工作是**完善api中的消息处理逻辑**。
+OpenAPI生成的文件一共两类，一类是model_XXX.go，即model文件，统一放在/models目录下；另一类为api_XXX.go，即接口文件，统一放在各网元微服务的/services目录下。服务化接口开发的主要工作是**完善api中的消息处理逻辑**。
 
 #### 5.1.2 api文件的修改
 
-	由于只使用OpenAPI生成的接口文件，并不使用OpenAPI的Server，所以接口函数文件要重写，服务器的路由也需要重写，即删除XXX_collection.go文件并重写XXX_service.go文件。具体如下，以api_pdu_sessions_collection_service为例：
+由于只使用OpenAPI生成的接口文件，并不使用OpenAPI的Server，所以接口函数文件要重写，服务器的路由也需要重写，即删除XXX_collection.go文件并重写XXX_service.go文件。具体如下，以api_pdu_sessions_collection_service为例：
 
-```
+```go
 // 原先的func
 //PostPduSessions - Create
 //func PostPduSessions(ctx context.Context, pduSessionCreateData models.PduSessionCreateData) (openapi.ImplResponse, error) {
@@ -184,18 +185,15 @@ func PostPDUSession(c echo.Context) error{
 
 ### 5.2 Logger的使用
 
-		目前写了一个CommonLogger.go，位于/logs目录下。使用Go开发的同学可以参照这个来写各个微服务自己使用的Logger，使用相对路径作为文件地址，打印自己的日志方便后续挑错，go-pfcp的部分也可以这么用，避免stdout输出信息爆炸。
+CommonLogger.go位于/logs目录下。使用Go开发的同学可以参照这个来写各个微服务自己使用的Logger，使用相对路径作为文件地址，打印自己的日志方便后续挑错，go-pfcp的部分也可以这么用，避免stdout输出信息爆炸。
 
-```
-
+```go
 // 调用形式基本就是类似的，用package中定义变量的Get方法，后续的接口为zap.SugaredLogger类的接口
 // 可以参考文档
 logs.GetCommonLogger().Infow("From AMF" + string(result))
 ```
 
 ## 5. 相关链接
-
-		目前文档还比较简单，后续会整理成完整的文档，放到doc代码库的目录下。
 
 **Echo Go Server：**
 
