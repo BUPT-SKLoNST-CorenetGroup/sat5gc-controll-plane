@@ -238,7 +238,11 @@ func Add_GTP_U(ran_side, upf_side *context.PFCPSessionContext) {
 
 	// run
 	bash_file.Close()
+<<<<<<< HEAD
 	output, err := exec.Command("/bin/sh", "-c", "/home/aqzyy1998/Desktop/libgtp5gnl/tools/add.sh").CombinedOutput()
+=======
+	output,err := exec.Command("/bin/sh", "-c", "/home/aqzyy1998/Desktop/libgtp5gnl/tools/add.sh").CombinedOutput()
+>>>>>>> smf
 
 	if err != nil {
 		fmt.Println("Error when running command.  Output:")
@@ -248,11 +252,19 @@ func Add_GTP_U(ran_side, upf_side *context.PFCPSessionContext) {
 	fmt.Println(string(output))
 }
 
+<<<<<<< HEAD
 func Modify_GTP_U(upf_side, ran_side *context.PFCPSessionContext) {
 	//todo:
 }
 
 func Del_GTP_U(upf_side, ran_side *context.PFCPSessionContext) {
+=======
+func Modify_GTP_U(upf_side,ran_side *context.PFCPSessionContext)  {
+	//todo:
+}
+
+func Del_GTP_U(upf_side,ran_side *context.PFCPSessionContext){
+>>>>>>> smf
 	// file path
 	bash_path := config.DelBashPath
 	// open bash_file
@@ -263,12 +275,21 @@ func Del_GTP_U(upf_side, ran_side *context.PFCPSessionContext) {
 	}
 	defer bash_file.Close()
 
+<<<<<<< HEAD
 	bash_content := "#!/bin/bash\n" + "echo \"############## Stopping ##############\"\n" +
 		"sleep 1\necho " + config.OsPassword + " |sudo -S killall -15 gtp5g-link\nsleep 1\n" +
 		"echo " + config.OsPassword + " |sudo -S ip link del gtp5gtest\n" +
 		//"echo "+ config.OsPassword +" |sudo -S ip link del veth0\n" +
 		//"echo "+ config.OsPassword +" |sudo -S ip netns del ns2\n" +
 		"echo " + config.OsPassword + " |sudo -S ip addr del " + upf_side.UPDRs.PDI.UEIPAddress + "/32 dev lo\n"
+=======
+	bash_content:="#!/bin/bash\n"+"echo \"############## Stopping ##############\"\n" +
+		"sleep 1\necho "+config.OsPassword+" |sudo -S killall -15 gtp5g-link\nsleep 1\n"+
+		"echo "+ config.OsPassword +" |sudo -S ip link del gtp5gtest\n" +
+		//"echo "+ config.OsPassword +" |sudo -S ip link del veth0\n" +
+		//"echo "+ config.OsPassword +" |sudo -S ip netns del ns2\n" +
+		"echo "+ config.OsPassword +" |sudo -S ip addr del "+upf_side.UPDRs.PDI.UEIPAddress+"/32 dev lo\n"
+>>>>>>> smf
 
 	// write to bash
 	_, err = bash_file.WriteString(bash_content)
@@ -284,7 +305,11 @@ func Del_GTP_U(upf_side, ran_side *context.PFCPSessionContext) {
 
 	// run
 	bash_file.Close()
+<<<<<<< HEAD
 	output, err := exec.Command(bash_path).CombinedOutput()
+=======
+	output,err := exec.Command(bash_path).CombinedOutput()
+>>>>>>> smf
 
 	if err != nil {
 		fmt.Println("Error when running command.  Output:")
@@ -350,3 +375,7 @@ func Del_GTP_U(upf_side, ran_side *context.PFCPSessionContext) {
 
 
 }*/
+<<<<<<< HEAD
+=======
+
+>>>>>>> smf
