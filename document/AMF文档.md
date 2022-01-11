@@ -156,15 +156,15 @@ AMF（Access and Mobility Management function，接入移动性管理功能）�
 ### UE初始注册流程
 
 - TS 23.502 4.2.2.2
-  ![UE注册流程图](/images/image-23502UE注册.png "UE注册")
+  ![UE注册流程图](images/image-23502UE注册.png "UE注册")
   **由于目前只实现了AMF、SMF这两个网元及初始注册流程，所以注册流程目前只实现了step 1, 3, 9（部分）,21,22**
 - UE初始注册过程图
-  ![UE注册过程图](/images/image-UE注册.png "UE注册过程")
+  ![UE注册过程图](images/image-UE注册.png "UE注册过程")
 ### pdu会话建立流程
 - TS 23.502 4.3.2.2
-  ![PDU会话建立流程图](/images/image-PDU会话建立.png "PDU会话建立")
+  ![PDU会话建立流程图](images/image-PDU会话建立.png "PDU会话建立")
   **由于目前只实现了AMF、SMF这两个网元及初始PDU会话建立流程，所以会话建立流程目前只实现了step 1, 3, 5, 10, 12, 13, 14**
 ### AMF侧UE状态转换图
 - 核心网侧UE状态转换图
-  ![网络侧UE状态转换](/images/image-网络侧UE状态机.png "网络侧UE状态机")
+  ![网络侧UE状态转换](images/image-网络侧UE状态机.png "网络侧UE状态机")
   目前仅实现了一部分网络状态转换，具体见NAS文件夹下init.go文件代码所示。

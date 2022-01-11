@@ -3,7 +3,6 @@ package main
 import (
 	"github.com/labstack/echo"
 	"go.uber.org/zap"
-	"os"
 	config2 "source/skl6g/config"
 	handler2 "source/skl6g/nf_services/amf/namf_communication/handler"
 	communication2 "source/skl6g/nf_services/amf/namf_communication/services"
@@ -12,7 +11,7 @@ import (
 )
 
 func main() {
-	amfPort := os.Args[1]
+	amfPort := "8080"
 	e := echo.New()
 
 	//Init AMF
@@ -26,10 +25,13 @@ func main() {
 		zap.String("ip", amfIP),
 		zap.String("port", amfPort),
 	)
-	certFilePath := "./auth/cert.pem"
-	ketFilePath := "./auth/key.pem"
+	
+	//certFilePath := "./auth/cert.pem"
+	//ketFilePath := "./auth/key.pem"
+	//e.StartTLS(AMFAddress, certFilePath, ketFilePath)
 
-	e.StartTLS(AMFAddress, certFilePath, ketFilePath)
+	e.Start(AMFAddress)
+	
 	//open ngap server
 	service2.Run(config2.NgapIPList, 38412, ngap2.Dispatch)
 }

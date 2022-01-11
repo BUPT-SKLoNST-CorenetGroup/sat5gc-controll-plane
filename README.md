@@ -1,21 +1,19 @@
-# AMF说明
+# tiny5gc
 
-简单说明，待补充
+## 1. 需求清单
 
-# 实现流程
+### 1.1 实现流程
 
 1. UE注册——TS23.502 4.2.2.2.2
 2. PDU会话建立——TS23.502 4.3.2.2.1
 
-# 实现服务
+### 1.2 实现服务
 
 1. UEContextTransfer，用于UE注册step4,5——TS29.518 5.2.2.2.1
 2. RegistrationStatusUpdate，用于UE注册step4,5——TS29.518 5.2.2.2.2
 3. N1N2MessageTransfer，用于PDU会话建立step11——TS29.518 5.2.2.3.1
 
-# 开发文档
-
-## 1. 目录结构
+## 2. 目录结构
 
 	源代码位于skl6g下，目录树结构为如下。为了尽可能的减少网络依赖，目前已尽可能的将依赖的文件get到了项目目录下，方便直接开发调试。
 
@@ -47,8 +45,6 @@ ROOT PATH OF THE PROJECT, BOTH ON WINDOWS AND LINUX (using Goland) !
 │   └── go.mod 
 ```
 
-
-
 **10.18 更新**
 
 文件树更新为上图所示，暂时使用go mod进行包管理。为了一致性，大家在构建module的时候可以考虑用go mod的特性，参考命令如下：
@@ -65,9 +61,9 @@ go mod download
 
 ```
 
-## 2. 编译和安装
+## 3. 编译和安装
 
-### 2.1 推荐环境
+### 3.1 推荐环境
 
 > - OS：Ubuntu 18.04 (暂定，具体由UPF的要求决定)
 > - GO 1.16.5 linux/amd64
@@ -75,7 +71,7 @@ go mod download
 > - cmake version 3.20.5 or higher
 > - kernel version 5.4.0-84-generic (暂定，具体由UPF的要求决定)
 
-### 2.2 ngap和nas的CGO部分编译
+### 3.2 ngap和nas的CGO部分编译
 1. 将对应目录下的.c文件编译为动态链接库.so文件：
 2. 将对应动态链接库放入默认读取的目录下：
 3. 将对应.h头文件放入默认读取的目录下：（似乎是需要的,不太确定了）
@@ -83,6 +79,8 @@ go mod download
 # for ngap:
 cd ./skl6g/utils/ngap
 sudo cp -r asn /usr/local/include/
+# if still fail, try
+sudo cp asn/* /usr/local/include/
 gcc -fPIC -shared *.c ./asn/*.c ./utils/*.c -o libngap.so  
 sudo cp libngap.so /usr/lib/libngap.so
 
@@ -91,15 +89,55 @@ gcc -fPIC -shared nasDecode.c nasEncode.c nasMessage.c aes.c -o libnas.so
 sudo cp libnas.so /usr/lib/libnas.so
 ```
 
-## 3. Detail修改
+## 4. 使用说明
 
-### 3.1 OpenAPI生成的文件
+```bash
+# 每次重启后。安装gtp5g内核模块
+cd ~/Desktop/gtp5g
+make
+sudo make install
 
-#### 3.1.1 生成文件的分离
+cd ~
+# 设定好网络配置，实验开始最先执行
+./setup-link.sh
+
+# 以下命令也可以在goland执行
+# 启动AMF
+cd ~/source/skl6g/nf_services/amf/namf_communication
+sudo ip netns exec ns2 /usr/local/go/bin/go run namf_communication.go 8082
+
+# 启动SMF
+cd ~/source/skl6g/nf_services/smf/nsmf_pdusession
+sudo ip netns exec ns2 /usr/local/go/bin/go run nsmf_pdusession.go
+
+# 启动UPF
+cd ~/source/skl6g/utils/pfcp/test/upf
+sudo ip netns exec ns2 /usr/local/go/bin/go run main.go
+
+# 启动UE和gNB
+cd ~/UERANSIM
+sudo build/nr-gnb -c config/free5gc-gnb.yaml
+sudo build/nr-ue -c config/free5gc-ue.yaml
+
+# 进行ping连通性测试
+ping -I uesimtun0 60.60.1.10
+
+cd ~
+# 不要手动执行！UPF接收到PFCP报文后自动执行此脚本，调用此脚本的代码在~/source/skl6g/utils/pfcp/gtp/main.go
+./setup-tunnel.sh
+# 删除网络环境，实验做完后执行
+./remove-env.sh
+```
+
+## 5. Detail修改
+
+### 5.1 OpenAPI生成的文件
+
+#### 5.1.1 生成文件的分离
 
  	OpenAPI生成的文件一共两类，一类是model_XXX.go，即model文件，统一放在/models目录下；另一类为api_XXX.go，即接口文件，统一放在各网元微服务的/services目录下。服务化接口开发的主要工作是**完善api中的消息处理逻辑**。
 
-#### 3.1.2 api文件的修改
+#### 5.1.2 api文件的修改
 
 	由于只使用OpenAPI生成的接口文件，并不使用OpenAPI的Server，所以接口函数文件要重写，服务器的路由也需要重写，即删除XXX_collection.go文件并重写XXX_service.go文件。具体如下，以api_pdu_sessions_collection_service为例：
 
@@ -144,7 +182,7 @@ func PostPDUSession(c echo.Context) error{
 }
 ```
 
-### 3.2 Logger的使用
+### 5.2 Logger的使用
 
 		目前写了一个CommonLogger.go，位于/logs目录下。使用Go开发的同学可以参照这个来写各个微服务自己使用的Logger，使用相对路径作为文件地址，打印自己的日志方便后续挑错，go-pfcp的部分也可以这么用，避免stdout输出信息爆炸。
 
@@ -155,15 +193,7 @@ func PostPDUSession(c echo.Context) error{
 logs.GetCommonLogger().Infow("From AMF" + string(result))
 ```
 
-### 3.3 MongoDB
-
-		暂时用不上。
-
-### 3.4 Neo4j
-
-		暂时用不上。
-
-### 4. 相关链接
+## 5. 相关链接
 
 		目前文档还比较简单，后续会整理成完整的文档，放到doc代码库的目录下。
 

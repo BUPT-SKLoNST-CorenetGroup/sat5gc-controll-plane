@@ -209,11 +209,7 @@ func BuildPDUSessionResourceSetupRequest(ue *models.AMFUe, nasMsg []byte) ([]byt
 	//most hardcode now
 	var result *C.OCTET_STRING_t
 	result = (*C.OCTET_STRING_t)(unsafe.Pointer(C.calloc(1, C.sizeof_OCTET_STRING_t)))
-<<<<<<< HEAD
 	var transportLayerAddress = [4]C.uint8_t{0x7f, 0x00, 0x00, 0x08} //hardcode now
-=======
-	var transportLayerAddress = [4]C.uint8_t{0x0a, 0xc8, 0xc8, 0x65} //const
->>>>>>> smf
 	var gtpTEID = [4]C.uint8_t{0, 0, 0, 1}
 
 	var pduSesssionType C.PDUSessionType_t = 0

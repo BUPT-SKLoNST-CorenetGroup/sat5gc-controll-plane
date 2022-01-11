@@ -1,6 +1,6 @@
-# TS29.518
+# 
 
-## Namf_Communication支持的服务
+## TS29.518 Namf_Communication支持的服务
 
 > The Namf_Communication service supports following service operations:
 >
