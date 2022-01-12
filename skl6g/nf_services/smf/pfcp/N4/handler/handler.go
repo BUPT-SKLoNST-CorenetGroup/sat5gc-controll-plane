@@ -8,7 +8,6 @@ import (
 	"source/skl6g/nf_services/smf"
 	"source/skl6g/nf_services/smf/pfcp/N4/transport"
 	"source/skl6g/nf_services/smf/pfcp/context"
-	"source/skl6g/nf_services/smf/pfcp/gtp"
 	"strconv"
 )
 
@@ -184,9 +183,6 @@ func HandlePfcpSessionModificationRequest(msg message.Message, addr *net.Addr) {
 	//sm_context := context.GetSMContextBySEID(UpfSeid)
 	//pfcpcontext := sm_context.PFCPContext[UpNodeIp]
 	fmt.Println(pfcpcontext.CPDRs.PDI.UEIPAddress)
-
-	gtp.Add_GTP_U(Smfpfcpcontext, pfcpcontext)
-	gtp.Del_GTP_U(Smfpfcpcontext, pfcpcontext)
 
 	transport.SendPfcpSessionModificationResponse(nodeId, pfcpcontext)
 }

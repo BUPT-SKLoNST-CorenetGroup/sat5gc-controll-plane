@@ -195,7 +195,7 @@ func CommonProcedureULNASTransport(ue *models.AMFUe, nasMessage *NasMessage, fiv
 				handler.Logger.Fatal("[AMF]Json Marshal Err", zap.Error(err))
 			}
 			reader := bytes.NewReader(smContextCreateDataJson)
-			resp, err := http.Post(SmfSelection(),
+			resp, err := http.Post(SmfSelection()+"/1",
 				"application/json;charset=utf-8",
 				reader)
 			handler.Logger.Info("[AMF]Pdu Session Establishment Step 3:Send Pdu Session Create SM Context Request")

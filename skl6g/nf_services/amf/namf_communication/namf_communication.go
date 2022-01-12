@@ -11,7 +11,7 @@ import (
 )
 
 func main() {
-	amfPort := "8080"
+	amfPort := "8082"
 	e := echo.New()
 
 	//Init AMF
@@ -30,7 +30,7 @@ func main() {
 	//ketFilePath := "./auth/key.pem"
 	//e.StartTLS(AMFAddress, certFilePath, ketFilePath)
 
-	e.Start(AMFAddress)
+	go e.Start(AMFAddress)
 	
 	//open ngap server
 	service2.Run(config2.NgapIPList, 38412, ngap2.Dispatch)

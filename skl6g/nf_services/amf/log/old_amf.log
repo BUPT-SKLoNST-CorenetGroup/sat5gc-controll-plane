@@ -1,4 +1,0 @@
-{"level":"INFO","ts":"2021-09-13T16:40:01.030+0800","caller":"handler/init.go:92","msg":"[AMFContext]Initialization"}
-{"level":"INFO","ts":"2021-09-13T16:40:01.042+0800","caller":"handler/routers.go:15","msg":"[AMF]Customized Function Routers Registration"}
-{"level":"INFO","ts":"2021-09-13T16:40:01.042+0800","caller":"services/routers.go:31","msg":"[AMF]Services Routers Registration"}
-{"level":"INFO","ts":"2021-09-13T16:40:01.042+0800","caller":"namf_communication/namf_communication.go:25","msg":"[AMF]Bind IP Address","ip":"","port":"8083"}

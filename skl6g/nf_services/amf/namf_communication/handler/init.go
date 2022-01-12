@@ -31,7 +31,6 @@ var AMFContext models.AMFContext
 var ChinaMCC = "460"
 var ChinaMobileMNC = []string{"00", "02", "04", "07", "08"}
 var Logger *zap.Logger
-var FilePath = "../../../log/"
 var AMFUENGAPIDGenerator = autoinc.New(1, 1, 1)
 var TMSIGenerator = autoinc.New(1, 1, 1)
 

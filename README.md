@@ -46,8 +46,6 @@ ROOT PATH OF THE PROJECT, BOTH ON WINDOWS AND LINUX (using Goland) !
 │   └── go.mod 
 ```
 
-**10.18 更新**
-
 文件树更新为上图所示，暂时使用go mod进行包管理。为了一致性，大家在构建module的时候可以考虑用go mod的特性，参考命令如下：
 
 ```bash
@@ -65,13 +63,61 @@ go mod download
 
 ### 3.1 推荐环境
 
-> - OS：Ubuntu 18.04 (暂定，具体由UPF的要求决定)
+> - OS：Ubuntu 18.04.5 (暂定，具体由UPF的要求决定)
 > - GO 1.16.5 linux/amd64
 > - gcc version 9.3.0 or higher
 > - cmake version 3.20.5 or higher
 > - kernel version 5.4.0-84-generic (暂定，具体由UPF的要求决定)
 
-### 3.2 ngap和nas的CGO部分编译
+### 3.2 安装UPF依赖
+
+1. 编译工具安装
+
+```bash
+sudo apt install git gcc make autoconf libtool
+```
+
+2. 安装 gtp5g
+
+默认在~路径下安装，下同
+
+```bash
+git clone https://github.com.cnpmjs.org/PrinzOwO/gtp5g.git
+cd gtp5g
+git tag 
+git checkout 
+make clean && make
+sudo make install
+```
+
+3. 安装 libmnl
+
+```bash
+git clone git://git.netfilter.org/libmnl
+cd libmnl
+sh autogen.sh
+./configure
+sudo make
+sudo make install
+
+ldd /usr/local/lib/libmnl.so
+sudo apt install -y aptitude
+sudo aptitude install -y pkg-config libgmp3-dev
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+export PKG_CONFIG_PATH
+```
+
+4. 安装 libgtp5gnl
+
+```bash
+git clone https://github.com.cnpmjs.org/PrinzOwO/libgtp5gnl.git
+cd libgtp5gnl
+autoreconf -iv
+./configure --prefix=`pwd`
+sudo make
+```
+
+### 3.3 ngap和nas的CGO部分编译
 1. 将对应目录下的.c文件编译为动态链接库.so文件：
 2. 将对应动态链接库放入默认读取的目录下：
 3. 将对应.h头文件放入默认读取的目录下：（似乎是需要的,不太确定了）
@@ -92,30 +138,31 @@ sudo cp libnas.so /usr/lib/libnas.so
 
 ## 4. 使用说明
 
+![自研核心网网络拓扑](document/images/自研核心网网络拓扑_220112_214622_1.jpg)
+上图展示了脚本setup-link.sh所构建的网络拓扑
+
 ```bash
-# 每次重启后。安装gtp5g内核模块
-cd ~/Desktop/gtp5g
+# 每次重启后需要重新安装gtp5g内核模块
+cd ~/gtp5g
 make
 sudo make install
 
-cd ~
-# 设定好网络配置，实验开始最先执行
+cd ~/source
+# 实验开始最先执行此脚本，用途是设定网络配置，以普通用户身份执行
 ./setup-link.sh
 
 # 以下命令也可以在goland执行
 # 启动AMF
-cd ~/source/skl6g/nf_services/amf/namf_communication
-sudo ip netns exec ns2 /usr/local/go/bin/go run namf_communication.go 8082
+sudo ip netns exec ns2 /usr/local/go/bin/go run skl6g/nf_services/amf/namf_communication/namf_communication.go
 
 # 启动SMF
-cd ~/source/skl6g/nf_services/smf/nsmf_pdusession
-sudo ip netns exec ns2 /usr/local/go/bin/go run nsmf_pdusession.go
+sudo ip netns exec ns2 /usr/local/go/bin/go run skl6g/nf_services/smf/nsmf_pdusession/nsmf_pdusession.go
 
 # 启动UPF
-cd ~/source/skl6g/utils/pfcp/test/upf
-sudo ip netns exec ns2 /usr/local/go/bin/go run main.go
+sudo ip netns exec ns2 /usr/local/go/bin/go run skl6g/nf_services/upf/main.go
 
 # 启动UE和gNB
+# 应预先安装好UERANSIM，并修改配置，官网有详细教程
 cd ~/UERANSIM
 sudo build/nr-gnb -c config/free5gc-gnb.yaml
 sudo build/nr-ue -c config/free5gc-ue.yaml
@@ -123,10 +170,12 @@ sudo build/nr-ue -c config/free5gc-ue.yaml
 # 进行ping连通性测试
 ping -I uesimtun0 60.60.1.10
 
-cd ~
-# 不要手动执行！UPF接收到PFCP报文后自动执行此脚本，调用此脚本的代码在~/source/skl6g/utils/pfcp/gtp/main.go
+# 禁止手动执行setup-tunnel.sh
+# 该脚本中的绝对路径需要手动修改！！！
+# UPF接收到PFCP报文后自动执行此脚本，调用此脚本的代码在~/source/skl6g/upf/main.go
 ./setup-tunnel.sh
-# 删除网络环境，实验做完后执行
+
+# 实验做完后执行remove-env.sh，用于删除网络环境
 ./remove-env.sh
 ```
 
@@ -134,11 +183,11 @@ cd ~
 
 ### 5.1 OpenAPI生成的文件
 
-#### 5.1.1 生成文件的分离
+1. 生成文件的分离
 
 OpenAPI生成的文件一共两类，一类是model_XXX.go，即model文件，统一放在/models目录下；另一类为api_XXX.go，即接口文件，统一放在各网元微服务的/services目录下。服务化接口开发的主要工作是**完善api中的消息处理逻辑**。
 
-#### 5.1.2 api文件的修改
+2. api文件的修改
 
 由于只使用OpenAPI生成的接口文件，并不使用OpenAPI的Server，所以接口函数文件要重写，服务器的路由也需要重写，即删除XXX_collection.go文件并重写XXX_service.go文件。具体如下，以api_pdu_sessions_collection_service为例：
 
@@ -193,7 +242,7 @@ CommonLogger.go位于/logs目录下。使用Go开发的同学可以参照这个�
 logs.GetCommonLogger().Infow("From AMF" + string(result))
 ```
 
-## 5. 相关链接
+## 6. 相关链接
 
 **Echo Go Server：**
 
