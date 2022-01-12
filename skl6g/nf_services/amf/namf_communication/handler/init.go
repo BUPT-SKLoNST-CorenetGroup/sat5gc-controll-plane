@@ -81,6 +81,8 @@ func initAMF() {
 	}
 	AMFContext.PlmnId = generateRandomPlmnId()
 	AMFContext.AllowedNssai = make([]models.Snssai, 1)
+	AMFContext.AllowedNssai[0].Sst = 1
+	AMFContext.AllowedNssai[0].Sd = "010203"
 
 	Logger.Info("[AMFContext]Initialization")
 }
@@ -234,6 +236,11 @@ func NewRANUE(ran *models.AMFRan, ranuengapid int64) (*models.AMFUe, error) {
 	ranUE.Guti.PlmnId.Mcc = "208"
 	ranUE.Guti.PlmnId.Mnc = "93"
 	ranUE.SmContextList = make(map[int32]*models.SmContext)
+
+	ranUE.T3512Value = 6
+	ranUE.T3502Value = 54
+	ranUE.AllowedNssai.AccessType = "3GPP_ACCESS"
+
 	tmsi, ok := TMSIGenerator.ID()
 	if ok == false {
 		Logger.Error("[NGAP]Allocate AMF UE NGAP ID error")

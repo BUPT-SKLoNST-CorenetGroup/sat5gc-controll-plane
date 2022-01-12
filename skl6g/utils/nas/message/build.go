@@ -61,7 +61,7 @@ func BuildRegistrationAccept(ue *models.AMFUe, accessType models.AccessType) ([]
 		taiList = (*C.struct_FiveGSTrackingAreaIdentityList)(unsafe.Pointer(C.calloc(1, C.sizeof_struct_FiveGSTrackingAreaIdentityList)))
 		taiList.ieId = C.FIVEGS_TRACKING_AREA_IDENTITY_LIST
 		taiList.listElementType = C.NON_CONSECUTIVE_TAC_LIST_FOR_ONE_PLMN_OR_SNPN
-		taiList.elementNum = 0x01
+		taiList.elementNum = 0x00
 		taiList.mcc = C.uint32_t(utils.SetMCC(ue.Guti.PlmnId.Mcc, ue.Guti.PlmnId.Mnc)) //类型转换 uint32
 		taiList.mnc = C.uint32_t(utils.SetMNC(ue.Guti.PlmnId.Mcc, ue.Guti.PlmnId.Mnc)) //类型转换 uint32
 		taiList.tai = 0x0001

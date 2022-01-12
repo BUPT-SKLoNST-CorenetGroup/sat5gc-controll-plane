@@ -79,7 +79,7 @@ func Dispatch(ue *models.AMFUe, accessType models.AccessType, procedureCode unsa
 		}
 	case utils.AuthenticationResponse:
 		handler.HandleAuthenticationResponse(ue, accessType, procedureCode, plainMsg)
-	case utils.SecurityModeCommand:
+	case utils.SecurityModeComplete:
 		if err := handler.HandleSecurityModeComplete(ue, accessType, procedureCode, plainMsg); err != nil {
 			return err
 		}
